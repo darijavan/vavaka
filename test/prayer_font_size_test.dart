@@ -11,6 +11,8 @@ import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
+import 'package:vavaka/theme.dart';
+import 'package:vavaka/widgets/frosted_surface.dart';
 
 class _MemoryFontSizeStore implements FontSizeStore {
   _MemoryFontSizeStore(this.fontSize);
@@ -61,6 +63,56 @@ void main() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues({});
   });
+
+  testWidgets(
+    'the floating font toolbar leaves the end of the prayer readable',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 400);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.reset);
+
+      final store = _MemoryFontSizeStore(18);
+      store.loadCompleter.complete(store.fontSize);
+      await _pumpReader(tester, store, prayerId: 'fiarovana-01');
+      await tester.pumpAndSettle();
+
+      final reader = find.byType(ListView);
+      final toolbar = find.ancestor(
+        of: find.byTooltip(Copy.increaseTextSize),
+        matching: find.byType(FrostedSurface),
+      );
+      final toolbarRect = tester.getRect(toolbar);
+      expect(tester.getRect(reader).bottom, 400);
+      expect(toolbarRect.bottom, 400 - 34);
+      final filter = find.descendant(
+        of: toolbar,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(tester.widget<BackdropFilter>(filter).enabled, isTrue);
+      final material = tester.widget<Material>(
+        find.descendant(of: toolbar, matching: find.byType(Material)).first,
+      );
+      expect(
+        material.color,
+        VavakaColors.of(
+          tester.element(toolbar),
+        ).surfaceRaised.withValues(alpha: 0.60),
+      );
+
+      final author = find.text("— Bahá'u'lláh");
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      position.jumpTo(tester.getCenter(author).dy - toolbarRect.center.dy);
+      await tester.pumpAndSettle();
+      expect(toolbarRect.contains(tester.getCenter(author)), isTrue);
+
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(author).dy, lessThan(toolbarRect.top - 16));
+    },
+  );
 
   testWidgets('pinching resizes within the limits and saves on release', (
     tester,

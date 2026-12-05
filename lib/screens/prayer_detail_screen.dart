@@ -12,6 +12,7 @@ import '../data/prayer_repository.dart';
 import '../data/prayer_sharer.dart';
 import '../theme.dart';
 import '../widgets/error_message.dart';
+import '../widgets/frosted_surface.dart';
 import '../widgets/prayer_row.dart';
 import '../widgets/vavaka_app_bar.dart';
 
@@ -229,7 +230,7 @@ class PrayerDetailScreen extends HookWidget {
               inset,
               MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
               inset,
-              16,
+              MediaQuery.paddingOf(context).bottom + 16,
             ),
             children: [
               if (MediaQuery.disableAnimationsOf(context))
@@ -250,6 +251,7 @@ class PrayerDetailScreen extends HookWidget {
         ),
       },
       bottomNavigationBar: SafeArea(
+        top: false,
         minimum: EdgeInsets.fromLTRB(inset, 0, inset, 20),
         child: _FontSizeBar(
           fontSize: fontSize.value,
@@ -503,36 +505,36 @@ class _FontSizeBar extends StatelessWidget {
       color: onPressed == null ? colors.textMuted : colors.text,
     );
 
-    return Container(
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: colors.surfaceRaised,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            tooltip: Copy.decreaseTextSize,
-            onPressed: onDecrease,
-            icon: Text('A−', style: labelStyle(onDecrease)),
-          ),
-          Text(
-            fontSize?.round().toString() ?? '',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: colors.accent,
+    return FrostedSurface(
+      tint: colors.surfaceRaised,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              tooltip: Copy.decreaseTextSize,
+              onPressed: onDecrease,
+              icon: Text('A−', style: labelStyle(onDecrease)),
             ),
-          ),
-          IconButton(
-            tooltip: Copy.increaseTextSize,
-            onPressed: onIncrease,
-            icon: Text('A+', style: labelStyle(onIncrease)),
-          ),
-        ],
+            Text(
+              fontSize?.round().toString() ?? '',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: colors.accent,
+              ),
+            ),
+            IconButton(
+              tooltip: Copy.increaseTextSize,
+              onPressed: onIncrease,
+              icon: Text('A+', style: labelStyle(onIncrease)),
+            ),
+          ],
+        ),
       ),
     );
   }

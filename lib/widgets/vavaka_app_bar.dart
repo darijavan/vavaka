@@ -5,8 +5,8 @@ import '../copy.dart';
 import '../theme.dart';
 import 'frosted_surface.dart';
 
-/// Gives scrollable bodies the space beneath the app bar. Build the body below
-/// the Scaffold so its top padding includes the actual app bar and status bar.
+/// Lets content scroll behind the app bar and any floating bottom bar.
+/// The body builder receives padding for the bars and system UI.
 class VavakaScaffold extends StatelessWidget {
   const VavakaScaffold({
     super.key,
@@ -21,6 +21,7 @@ class VavakaScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    extendBody: bottomNavigationBar != null,
     extendBodyBehindAppBar: true,
     appBar: appBar,
     body: Builder(builder: body),
