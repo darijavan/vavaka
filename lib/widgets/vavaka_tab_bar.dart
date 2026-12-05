@@ -16,6 +16,8 @@ const vavakaTabs = [
   VavakaTab('Tsiahy', Icons.notifications_none),
 ];
 
+const _tabHighlightRadius = BorderRadius.all(Radius.circular(27));
+
 /// Floating pill tab bar from the Figma "TabBar" component.
 class VavakaTabBar extends StatelessWidget {
   const VavakaTabBar({
@@ -44,16 +46,44 @@ class VavakaTabBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(39),
           child: Padding(
             padding: const EdgeInsets.all(6),
-            child: Row(
+            child: Stack(
               children: [
-                for (var index = 0; index < vavakaTabs.length; index++)
-                  Expanded(
-                    child: _TabButton(
-                      tab: vavakaTabs[index],
-                      selected: index == currentIndex,
-                      onTap: () => onSelected(index),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedAlign(
+                      alignment: AlignmentDirectional(
+                        2 * currentIndex / (vavakaTabs.length - 1) - 1,
+                        0,
+                      ),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 240),
+                      curve: Curves.easeInOutCubic,
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / vavakaTabs.length,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.tabSelectedBackground,
+                            borderRadius: _tabHighlightRadius,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
+                ),
+                Row(
+                  children: [
+                    for (var index = 0; index < vavakaTabs.length; index++)
+                      Expanded(
+                        child: _TabButton(
+                          tab: vavakaTabs[index],
+                          selected: index == currentIndex,
+                          onTap: () => onSelected(index),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -82,11 +112,10 @@ class _TabButton extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? colors.tabSelectedBackground : Colors.transparent,
-        borderRadius: BorderRadius.circular(27),
+        type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(27),
+          borderRadius: _tabHighlightRadius,
           child: Padding(
             padding: const EdgeInsets.all(6),
             child: Column(

@@ -20,6 +20,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  final tabBar = find.byType(VavakaTabBar);
+  final highlight = find.descendant(
+    of: tabBar,
+    matching: find.byType(FractionallySizedBox),
+  );
+  Finder tabLabel(String label) =>
+      find.descendant(of: tabBar, matching: find.text(label));
+
   for (final width in [390.0, 1194.0]) {
     testWidgets('tab bar floats and leaves the last row reachable at $width', (
       tester,
@@ -32,7 +40,6 @@ void main() {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
 
-      final tabBar = find.byType(VavakaTabBar);
       final pill = find.descendant(
         of: tabBar,
         matching: find.byWidgetPredicate(
@@ -74,7 +81,58 @@ void main() {
       );
       expect(lastCategory.hitTestable(), findsOneWidget);
     });
+
+    testWidgets(
+      'tab highlight slides and can reverse mid-animation at $width',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        SharedPreferences.setMockInitialValues({});
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+
+        double highlightX() => tester.getCenter(highlight).dx;
+        final homeX = tester.getCenter(tabLabel('Vavaka')).dx;
+        final remindersX = tester.getCenter(tabLabel('Tsiahy')).dx;
+        expect(highlightX(), closeTo(homeX, 0.01));
+
+        await tester.tap(tabLabel('Tsiahy'));
+        await tester.pump();
+        expect(highlightX(), closeTo(homeX, 0.01));
+        await tester.pump(const Duration(milliseconds: 120));
+        final halfwayX = highlightX();
+        expect(halfwayX, inExclusiveRange(homeX, remindersX));
+
+        await tester.tap(tabLabel('Vavaka'));
+        await tester.pump();
+        expect(highlightX(), closeTo(halfwayX, 0.01));
+        await tester.pumpAndSettle();
+        expect(highlightX(), closeTo(homeX, 0.01));
+
+        await openTab(tester, 'Tsiahy');
+        expect(highlightX(), closeTo(remindersX, 0.01));
+      },
+    );
   }
+
+  testWidgets('tab highlight jumps directly when animations are disabled', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(tabLabel('Tiana'));
+    await tester.pump();
+    expect(
+      tester.getCenter(highlight).dx,
+      closeTo(tester.getCenter(tabLabel('Tiana')).dx, 0.01),
+    );
+  });
 
   testWidgets('favorites tab lists bookmarked prayers', (tester) async {
     SharedPreferences.setMockInitialValues({
