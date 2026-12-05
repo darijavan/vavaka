@@ -138,6 +138,58 @@ void main() {
     );
   });
 
+  testWidgets(
+    'copies a selection and preserves paragraph breaks in Select all',
+    (tester) async {
+      String? copiedText;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copiedText = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PrayerDetailScreen(
+            repository: _ShareRepository(),
+            bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
+            recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
+            fontSizeStore: SharedPreferencesFontSizeStore(),
+            prayerId: 'share-test',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final paragraph = find.text('Vavaka fitsapana.');
+      final localizations = MaterialLocalizations.of(tester.element(paragraph));
+      final firstWord = tester.getTopLeft(paragraph) + const Offset(20, 15);
+      final copy = find.text(localizations.copyButtonLabel);
+
+      await tester.longPressAt(firstWord);
+      await tester.pumpAndSettle();
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(copiedText, 'Vavaka');
+
+      await tester.longPressAt(firstWord);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(localizations.selectAllButtonLabel));
+      await tester.pumpAndSettle();
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(
+        copiedText,
+        "Vavaka fitsapana.\n\nHazavao ny foko.\n\n— 'Abdu'l-Bahá",
+      );
+    },
+  );
+
   testWidgets('recovers from a share failure and allows a successful retry', (
     tester,
   ) async {

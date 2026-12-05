@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SelectedContent;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
@@ -266,7 +267,7 @@ class PrayerDetailScreen extends HookWidget {
   }
 }
 
-class _PrayerCard extends StatelessWidget {
+class _PrayerCard extends HookWidget {
   const _PrayerCard({required this.prayer, required this.fontSize});
 
   final Prayer prayer;
@@ -274,6 +275,8 @@ class _PrayerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selection = useMemoized(_PrayerSelectionDelegate.new);
+    useEffect(() => selection.dispose, [selection]);
     final colors = VavakaColors.of(context);
     final paragraphStyle = TextStyle(
       fontFamily: readingFont,
@@ -296,26 +299,46 @@ class _PrayerCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (index, paragraph) in prayer.paragraphs.indexed)
-              Padding(
-                padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
-                child: Text(paragraph, style: paragraphStyle),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: Text(
-                '— ${prayer.author}',
-                textAlign: TextAlign.right,
-                style: VavakaText.attribution.copyWith(color: colors.text),
-              ),
+        child: SelectionArea(
+          child: SelectionContainer(
+            delegate: selection,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, paragraph) in prayer.paragraphs.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
+                    child: Text(paragraph, style: paragraphStyle),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Text(
+                    '— ${prayer.author}',
+                    textAlign: TextAlign.right,
+                    style: VavakaText.attribution.copyWith(color: colors.text),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
+  }
+}
+
+class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
+  @override
+  SelectedContent? getSelectedContent() {
+    // The visible spacing between text widgets is absent from selection text.
+    final passages = [
+      for (final selectable in selectables)
+        if (selectable.getSelectedContent() case final SelectedContent passage)
+          passage.plainText,
+    ];
+    return passages.isEmpty
+        ? null
+        : SelectedContent(plainText: passages.join('\n\n'));
   }
 }
 
