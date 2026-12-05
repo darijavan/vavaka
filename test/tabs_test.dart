@@ -6,6 +6,8 @@ import 'package:vavaka/copy.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/recent_store.dart';
+import 'package:vavaka/theme.dart';
+import 'package:vavaka/widgets/empty_state.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 import 'package:vavaka/widgets/vavaka_tab_bar.dart';
 
@@ -201,12 +203,21 @@ void main() {
 
     expect(find.text('1 VAVAKA VOATAHIRY'), findsOneWidget);
     expect(find.textContaining('Ry Andriamanitro! Tariho aho'), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.star)).color,
+      VavakaColors.light.text,
+    );
 
     await tester.tap(find.byTooltip(Copy.removeBookmark));
     await tester.pumpAndSettle();
 
     expect(find.text('0 VAVAKA VOATAHIRY'), findsOneWidget);
     expect(find.text(Copy.favoritesEmpty), findsOneWidget);
+    final emptyStar = find.descendant(
+      of: find.byType(EmptyState),
+      matching: find.byIcon(Icons.star_border),
+    );
+    expect(tester.widget<Icon>(emptyStar).color, VavakaColors.light.text);
     expect(await SharedPreferencesBookmarkStore().loadBookmarkedIds(), isEmpty);
   });
 

@@ -117,7 +117,7 @@ class BookmarkStar extends StatelessWidget {
                 }),
           icon: Icon(
             bookmarked ? Icons.star : Icons.star_border,
-            color: bookmarked ? colors.accent : colors.textMuted,
+            color: colors.text,
           ),
         );
       },

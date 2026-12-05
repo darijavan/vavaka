@@ -8,10 +8,15 @@ import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
+import 'package:vavaka/theme.dart';
 
-Future<void> _pumpReader(WidgetTester tester) async {
+Future<void> _pumpReader(
+  WidgetTester tester, {
+  Brightness brightness = Brightness.light,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
+      theme: buildVavakaTheme(brightness),
       home: PrayerDetailScreen(
         repository: PrayerRepository(),
         bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
@@ -31,6 +36,10 @@ void main() {
   testWidgets('bookmarks and unbookmarks the current prayer', (tester) async {
     await _pumpReader(tester);
 
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.star_border)).color,
+      VavakaColors.light.text,
+    );
     await tester.tap(find.byTooltip(Copy.bookmark));
     await tester.pumpAndSettle();
 
@@ -39,6 +48,10 @@ void main() {
       isTrue,
     );
     expect(find.byTooltip(Copy.removeBookmark), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.star)).color,
+      VavakaColors.light.text,
+    );
 
     await tester.tap(find.byTooltip(Copy.removeBookmark));
     await tester.pumpAndSettle();
@@ -56,9 +69,12 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SharedPreferencesBookmarkStore.preferenceKey: ['ankizy-01'],
     });
-    await _pumpReader(tester);
+    await _pumpReader(tester, brightness: Brightness.dark);
 
     expect(find.byTooltip(Copy.removeBookmark), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.star)).color,
+      VavakaColors.dark.text,
+    );
   });
 }

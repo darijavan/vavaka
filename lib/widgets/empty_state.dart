@@ -4,9 +4,16 @@ import '../theme.dart';
 
 /// Centred icon bubble with a short message, used by empty tabs.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, this.message, this.action});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    this.iconColor,
+    this.message,
+    this.action,
+  });
 
   final IconData icon;
+  final Color? iconColor;
   final String? message;
   final Widget? action;
 
@@ -27,7 +34,7 @@ class EmptyState extends StatelessWidget {
             CircleAvatar(
               radius: 32,
               backgroundColor: colors.surfaceRaised,
-              child: Icon(icon, size: 28, color: colors.accent),
+              child: Icon(icon, size: 28, color: iconColor ?? colors.accent),
             ),
             if (message != null) ...[
               const SizedBox(height: 24),

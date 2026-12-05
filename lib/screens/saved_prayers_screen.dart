@@ -6,6 +6,7 @@ import '../data/models/prayer.dart';
 import '../data/models/prayer_category.dart';
 import '../data/prayer_lists.dart';
 import '../data/prayer_repository.dart';
+import '../theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_message.dart';
 import '../widgets/prayer_row.dart';
@@ -36,8 +37,9 @@ class FavoritesScreen extends StatelessWidget {
             if (ids.contains(prayer.id)) (prayer, null),
       ],
       label: (count) => '$count vavaka voatahiry',
-      empty: const EmptyState(
+      empty: EmptyState(
         icon: Icons.star_border,
+        iconColor: VavakaColors.of(context).text,
         message: Copy.favoritesEmpty,
       ),
     );
