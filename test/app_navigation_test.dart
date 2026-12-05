@@ -10,6 +10,7 @@ import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/screens/category_detail_screen.dart';
 import 'package:vavaka/screens/category_list_screen.dart';
+import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
   @override
@@ -101,6 +102,30 @@ void main() {
     await tester.tap(increaseButton);
     await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
+  });
+
+  testWidgets('back navigation accepts taps outside the chevron', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpAndSettle();
+
+    final back = find.byType(BackAction);
+    final target = tester.getRect(back);
+    expect(target.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+    expect(target.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+
+    final chevron = find.descendant(
+      of: back,
+      matching: find.byIcon(Icons.chevron_left),
+    );
+    final tapPosition = target.topRight + const Offset(-4, 4);
+    expect(tester.getRect(chevron).contains(tapPosition), isFalse);
+    await tester.tapAt(tapPosition);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryListScreen), findsOneWidget);
+    expect(find.byType(BackAction), findsNothing);
   });
 
   testWidgets('debounces search and highlights matches case-insensitively', (
