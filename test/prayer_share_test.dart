@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/copy.dart';
@@ -12,6 +13,7 @@ import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/prayer_sharer.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
+import 'package:vavaka/theme.dart';
 
 class _RecordingPrayerSharer implements PrayerSharer {
   String? text;
@@ -39,7 +41,10 @@ class _ShareRepository extends PrayerRepository {
       title: 'Vavaka fitsapana',
       category: 'fitsapana',
       author: "'Abdu'l-Bahá",
-      content: PrayerContent(schema: 'dast', paragraphs: ['Vavaka fitsapana.']),
+      content: PrayerContent(
+        schema: 'dast',
+        paragraphs: ['Vavaka fitsapana.', 'Hazavao ny foko.'],
+      ),
     ),
   );
 }
@@ -53,14 +58,63 @@ Future<void> _tapShare(WidgetTester tester) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    rootBundle.clear();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'reader menu uses the ${brightness.name} palette below the button',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildVavakaTheme(brightness),
+            home: PrayerDetailScreen(
+              repository: _ShareRepository(),
+              bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
+              recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
+              fontSizeStore: SharedPreferencesFontSizeStore(),
+              prayerSharer: _RecordingPrayerSharer(),
+              prayerId: 'share-test',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final trigger = find.byType(PopupMenuButton<void>);
+        final colors = VavakaColors.of(tester.element(trigger));
+        final buttonBottom = tester.getRect(trigger).bottom;
+        await tester.tap(trigger);
+        await tester.pumpAndSettle();
+
+        final menu = find
+            .ancestor(
+              of: find.byType(PopupMenuItem<void>),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Material &&
+                    widget.shape is RoundedRectangleBorder,
+              ),
+            )
+            .first;
+        expect(tester.widget<Material>(menu).color, colors.surface);
+        expect(tester.getRect(menu).top, greaterThanOrEqualTo(buttonBottom));
+        expect(tester.getSize(menu).height, kMinInteractiveDimension);
+        expect(
+          tester.widget<Text>(find.text('Zarao')).style?.fontFamily,
+          uiFont,
+        );
+      },
+    );
+  }
 
   testWidgets('shares the loaded prayer title, author, and all paragraphs', (
     tester,
   ) async {
     final sharer = _RecordingPrayerSharer();
-    final repository = PrayerRepository();
-    final prayer = await repository.findPrayerById('ankizy-01');
+    final repository = _ShareRepository();
+    final prayer = await repository.findPrayerById('share-test');
 
     await tester.pumpWidget(
       MaterialApp(
@@ -70,7 +124,7 @@ void main() {
           recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
           fontSizeStore: SharedPreferencesFontSizeStore(),
           prayerSharer: sharer,
-          prayerId: 'ankizy-01',
+          prayerId: 'share-test',
         ),
       ),
     );

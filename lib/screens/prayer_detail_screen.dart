@@ -165,13 +165,42 @@ class PrayerDetailScreen extends HookWidget {
             tooltip: Copy.moreOptions,
             enabled: prayer != null,
             icon: const Icon(Icons.more_vert),
+            position: PopupMenuPosition.under,
+            offset: const Offset(0, 12),
+            color: colors.surface,
+            surfaceTintColor: Colors.transparent,
+            shadowColor: Colors.black.withValues(alpha: 0.12),
+            elevation: 3,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: colors.divider),
+            ),
+            clipBehavior: Clip.antiAlias,
+            constraints: const BoxConstraints(minWidth: 144),
+            menuPadding: EdgeInsets.zero,
             itemBuilder: (context) => [
               PopupMenuItem(
                 enabled: !isSharing.value,
                 onTap: () => share(prayer!),
-                child: const ListTile(
-                  leading: Icon(Icons.share_outlined),
-                  title: Text('Zarao'),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.share_outlined,
+                      size: 20,
+                      color: isSharing.value
+                          ? colors.textMuted
+                          : colors.textSecondary,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Zarao',
+                      style: VavakaText.callout.copyWith(
+                        color: isSharing.value ? colors.textMuted : colors.text,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
