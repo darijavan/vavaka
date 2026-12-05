@@ -83,7 +83,9 @@ class AdaptiveShell extends HookWidget {
                   scaffoldBackgroundColor: colors.surface,
                   appBarTheme: theme.appBarTheme.copyWith(
                     centerTitle: false,
-                    shape: Border(bottom: BorderSide(color: colors.divider)),
+                    shape: theme.brightness == Brightness.dark
+                        ? Border(bottom: BorderSide(color: colors.divider))
+                        : theme.appBarTheme.shape,
                   ),
                 ),
                 child: PrayerSelection(notifier: selection, child: tabScaffold),

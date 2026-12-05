@@ -30,7 +30,7 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
     accent: Color(0xFFA9781F),
     divider: Color(0xFFE4D6BD),
     dividerStrong: Color(0xFFD3C09F),
-    border: Color(0xFF3A2C34),
+    border: Color(0xFFC9C4BC),
     tabSelected: Color(0xFF8B5E3C),
     tabSelectedBackground: Color(0x1F8B5E3C),
   );
