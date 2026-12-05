@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/font_size_store.dart';
@@ -36,8 +38,9 @@ class _MemoryFontSizeStore implements FontSizeStore {
 
 Future<void> _pumpReader(
   WidgetTester tester,
-  FontSizeStore fontSizeStore,
-) async {
+  FontSizeStore fontSizeStore, {
+  String prayerId = 'ankizy-01',
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       home: PrayerDetailScreen(
@@ -45,13 +48,80 @@ Future<void> _pumpReader(
         bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
         recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
         fontSizeStore: fontSizeStore,
-        prayerId: 'ankizy-01',
+        prayerId: prayerId,
       ),
     ),
   );
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    rootBundle.clear();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('pinching resizes within the limits and saves on release', (
+    tester,
+  ) async {
+    final store = _MemoryFontSizeStore(18);
+    store.loadCompleter.complete(store.fontSize);
+    await _pumpReader(tester, store, prayerId: 'fiarovana-01');
+    await tester.pumpAndSettle();
+
+    final reader = find.byType(ListView);
+    final paragraph = find.textContaining('arotsahy avy eny');
+    double? displayedSize() => tester.widget<Text>(paragraph).style?.fontSize;
+
+    // One finger changes scroll position, never the font size.
+    await tester.drag(reader, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    double scrollOffset() =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+    final offsetBeforePinch = scrollOffset();
+    expect(offsetBeforePinch, greaterThan(0));
+    expect(displayedSize(), 18.0);
+    expect(store.savedValues, isEmpty);
+
+    final center = tester.getCenter(reader);
+    final left = await tester.startGesture(center - const Offset(100, 0));
+    final right = await tester.startGesture(center + const Offset(100, 0));
+    await tester.pump();
+    await left.moveBy(const Offset(-80, -90));
+    await right.moveBy(const Offset(80, 90));
+    await tester.pump();
+    expect(displayedSize(), FontSizeStore.maximumFontSize);
+    expect(scrollOffset(), offsetBeforePinch);
+    expect(store.savedValues, isEmpty);
+    await left.up();
+    await right.up();
+    await tester.pumpAndSettle();
+    expect(store.savedValues, [FontSizeStore.maximumFontSize]);
+
+    final inwardLeft = await tester.startGesture(center - const Offset(100, 0));
+    final inwardRight = await tester.startGesture(
+      center + const Offset(100, 0),
+    );
+    await tester.pump();
+    await inwardLeft.moveBy(const Offset(80, 0));
+    await inwardRight.moveBy(const Offset(-80, 0));
+    await tester.pump();
+    expect(displayedSize(), FontSizeStore.minimumFontSize);
+    await inwardLeft.up();
+    await inwardRight.up();
+    await tester.pumpAndSettle();
+    expect(store.savedValues, [
+      FontSizeStore.maximumFontSize,
+      FontSizeStore.minimumFontSize,
+    ]);
+
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
+    await tester.pump();
+    expect(displayedSize(), 16.0);
+    expect(store.fontSize, 16.0);
+  });
+
   testWidgets('waits for the saved size, then persists reader changes', (
     tester,
   ) async {

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -44,6 +45,8 @@ class PrayerDetailScreen extends HookWidget {
     final localFontSize = useState<double?>(null);
     final fontSize = sharedFontSize ?? localFontSize;
     useValueListenable(fontSize);
+    final touches = useRef(<int, Offset>{}).value;
+    final pinch = useState<({double span, double fontSize})?>(null);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
@@ -92,12 +95,44 @@ class PrayerDetailScreen extends HookWidget {
       }
     }
 
-    void changeFontSize(double delta) {
-      final nextValue = (fontSize.value! + delta)
+    void setFontSize(double value) {
+      fontSize.value = value
           .clamp(FontSizeStore.minimumFontSize, FontSizeStore.maximumFontSize)
           .toDouble();
-      fontSize.value = nextValue;
-      fontSizeStore.saveFontSize(nextValue);
+    }
+
+    void changeFontSize(double delta) {
+      setFontSize(fontSize.value! + delta);
+      fontSizeStore.saveFontSize(fontSize.value!);
+    }
+
+    double touchSpan() => (touches.values.first - touches.values.last).distance;
+
+    void trackTouch(PointerDownEvent event) {
+      if (event.kind != PointerDeviceKind.touch || touches.length == 2) return;
+      touches[event.pointer] = event.localPosition;
+      if (touches.length == 2 && touchSpan() > 0) {
+        pinch.value = (span: touchSpan(), fontSize: fontSize.value!);
+      }
+    }
+
+    void resizeWithPinch(PointerMoveEvent event) {
+      if (!touches.containsKey(event.pointer)) return;
+      touches[event.pointer] = event.localPosition;
+      final start = pinch.value;
+      if (start == null) return;
+      final delta = start.fontSize * (touchSpan() / start.span - 1);
+      setFontSize(start.fontSize + delta.roundToDouble());
+    }
+
+    void endTouch(PointerEvent event) {
+      if (touches.remove(event.pointer) == null) return;
+      final start = pinch.value;
+      pinch.value = null;
+      final size = fontSize.value!;
+      if (start != null && start.fontSize != size) {
+        fontSizeStore.saveFontSize(size);
+      }
     }
 
     final canResize = prayer != null && fontSize.value != null;
@@ -150,9 +185,19 @@ class PrayerDetailScreen extends HookWidget {
           const Center(child: Text(Copy.prayerNotFound)),
         _ when prayer == null || fontSize.value == null =>
           const SizedBox.shrink(),
-        _ => ListView(
-          padding: EdgeInsets.fromLTRB(inset, embedded ? 48 : 16, inset, 16),
-          children: [_PrayerCard(prayer: prayer, fontSize: fontSize.value!)],
+        // Observe two touches without competing with the reader's drag gesture.
+        _ => Listener(
+          onPointerDown: trackTouch,
+          onPointerMove: resizeWithPinch,
+          onPointerUp: endTouch,
+          onPointerCancel: endTouch,
+          child: ListView(
+            physics: pinch.value == null
+                ? null
+                : const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(inset, embedded ? 48 : 16, inset, 16),
+            children: [_PrayerCard(prayer: prayer, fontSize: fontSize.value!)],
+          ),
         ),
       },
       bottomNavigationBar: SafeArea(
