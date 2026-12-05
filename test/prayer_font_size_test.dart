@@ -42,9 +42,11 @@ Future<void> _pumpReader(
   WidgetTester tester,
   FontSizeStore fontSizeStore, {
   String prayerId = 'ankizy-01',
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       home: PrayerDetailScreen(
         repository: PrayerRepository(),
         bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
@@ -90,16 +92,6 @@ void main() {
         matching: find.byType(BackdropFilter),
       );
       expect(tester.widget<BackdropFilter>(filter).enabled, isTrue);
-      final material = tester.widget<Material>(
-        find.descendant(of: toolbar, matching: find.byType(Material)).first,
-      );
-      expect(
-        material.color,
-        VavakaColors.of(
-          tester.element(toolbar),
-        ).surfaceRaised.withValues(alpha: 0.60),
-      );
-
       final author = find.text("— Bahá'u'lláh");
       final position = tester
           .state<ScrollableState>(find.byType(Scrollable))
@@ -113,6 +105,45 @@ void main() {
       expect(tester.getBottomLeft(author).dy, lessThan(toolbarRect.top - 16));
     },
   );
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'font toolbar labels stay readable in ${brightness.name} mode',
+      (tester) async {
+        final store = _MemoryFontSizeStore(18);
+        store.loadCompleter.complete(store.fontSize);
+        await _pumpReader(tester, store, theme: buildVavakaTheme(brightness));
+        await tester.pumpAndSettle();
+
+        final toolbar = find.ancestor(
+          of: find.byTooltip(Copy.increaseTextSize),
+          matching: find.byType(FrostedSurface),
+        );
+        final material = tester.widget<Material>(
+          find.descendant(of: toolbar, matching: find.byType(Material)).first,
+        );
+        final tint = material.color!;
+        expect(tint.a, lessThan(1));
+
+        final isLight = brightness == Brightness.light;
+        // Use a stronger backdrop than even an unblurred line of prayer text.
+        final background = Color.alphaBlend(
+          tint,
+          isLight ? Colors.black : Colors.white,
+        ).computeLuminance();
+        for (final label in ['A−', '18', 'A+']) {
+          final text = tester.widget<Text>(
+            find.descendant(of: toolbar, matching: find.text(label)),
+          );
+          final foreground = text.style!.color!.computeLuminance();
+          final contrast = isLight
+              ? (background + 0.05) / (foreground + 0.05)
+              : (foreground + 0.05) / (background + 0.05);
+          expect(contrast, greaterThanOrEqualTo(4.5), reason: label);
+        }
+      },
+    );
+  }
 
   testWidgets('pinching resizes within the limits and saves on release', (
     tester,

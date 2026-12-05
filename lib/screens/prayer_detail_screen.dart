@@ -499,14 +499,16 @@ class _FontSizeBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
+    final isLight = Theme.of(context).brightness == Brightness.light;
     TextStyle labelStyle(VoidCallback? onPressed) => TextStyle(
       fontSize: 20,
       fontWeight: FontWeight.w700,
-      color: onPressed == null ? colors.textMuted : colors.text,
+      color: onPressed == null ? colors.textSecondary : colors.text,
     );
 
     return FrostedSurface(
       tint: colors.surfaceRaised,
+      tintOpacity: isLight ? 0.86 : 0.80,
       borderRadius: const BorderRadius.all(Radius.circular(8)),
       child: Container(
         height: 54,
@@ -523,9 +525,9 @@ class _FontSizeBar extends StatelessWidget {
               fontSize?.round().toString() ?? '',
               style: TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 fontFeatures: const [FontFeature.tabularFigures()],
-                color: colors.accent,
+                color: colors.text,
               ),
             ),
             IconButton(

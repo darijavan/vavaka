@@ -6,11 +6,13 @@ class FrostedSurface extends StatelessWidget {
   const FrostedSurface({
     super.key,
     required this.tint,
+    this.tintOpacity = 0.60,
     this.borderRadius,
     required this.child,
   });
 
   final Color tint;
+  final double tintOpacity;
   final BorderRadius? borderRadius;
   final Widget child;
 
@@ -21,7 +23,7 @@ class FrostedSurface extends StatelessWidget {
       filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
       enabled: !highContrast,
       child: Material(
-        color: highContrast ? tint : tint.withValues(alpha: 0.60),
+        color: highContrast ? tint : tint.withValues(alpha: tintOpacity),
         borderRadius: borderRadius,
         child: child,
       ),
