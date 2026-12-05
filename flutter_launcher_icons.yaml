@@ -6,8 +6,7 @@ flutter_launcher_icons:
   min_sdk_android: 21
   adaptive_icon_background: "#59343F"
   adaptive_icon_foreground: "assets/icon/foreground.png"
-  # The foreground is already sized for the adaptive icon safe zone.
-  adaptive_icon_foreground_inset: 0
+  adaptive_icon_foreground_inset: 7
 
   # Older Xcode versions use these PNGs. Newer versions use Runner/AppIcon.icon.
   ios: true
