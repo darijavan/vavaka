@@ -128,6 +128,34 @@ void main() {
     expect(find.byType(BackAction), findsNothing);
   });
 
+  testWidgets('back chevron and labels have balanced horizontal padding', (
+    tester,
+  ) async {
+    const chevron = Icons.chevron_left;
+    for (final label in [null, 'Ankizy', "Vavaka ho an'ny firenena drehetra"]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: VavakaAppBar(
+              leading: BackAction(label: label, onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final target = tester.getRect(find.byType(BackAction));
+      final icon = tester.getRect(find.byIcon(chevron));
+      final content = label == null
+          ? icon
+          : icon.expandToInclude(tester.getRect(find.text(label)));
+      expect(target.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+      expect(icon.center.dy, target.center.dy);
+      expect(content.left - target.left, 12);
+      expect(target.right - content.right, 12);
+    }
+  });
+
   testWidgets('debounces search and highlights matches case-insensitively', (
     tester,
   ) async {

@@ -65,10 +65,7 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: 140,
       leading: leading == null
           ? null
-          : Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Align(alignment: Alignment.centerLeft, child: leading),
-            ),
+          : Align(alignment: AlignmentDirectional.centerStart, child: leading),
       titleSpacing: 16,
       title: title,
       actions: [...actions, const SizedBox(width: 8)],
@@ -125,23 +122,29 @@ class BackAction extends StatelessWidget {
             minWidth: kMinInteractiveDimension,
             minHeight: kMinInteractiveDimension,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.chevron_left, size: 24, color: color),
-              if (label != null) ...[
-                const SizedBox(width: 4),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 96),
-                  child: Text(
-                    label!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: VavakaText.action.copyWith(color: color),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.chevron_left, size: 24, color: color),
+                if (label != null) ...[
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 96),
+                      child: Text(
+                        label!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: VavakaText.action.copyWith(color: color),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

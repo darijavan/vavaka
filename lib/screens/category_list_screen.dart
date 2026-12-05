@@ -39,7 +39,13 @@ class CategoryListScreen extends HookWidget {
     return VavakaScaffold(
       appBar: isInMasterPane(context)
           ? VavakaAppBar(actions: [searchButton, settingsButton])
-          : VavakaAppBar(leading: settingsButton, actions: [searchButton]),
+          : VavakaAppBar(
+              leading: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12),
+                child: settingsButton,
+              ),
+              actions: [searchButton],
+            ),
       body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(
           error: error,
