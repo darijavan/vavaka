@@ -103,9 +103,9 @@ class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
     );
     final currentIds = useValueListenable(ids);
 
-    return Scaffold(
+    return VavakaScaffold(
       appBar: const VavakaAppBar(),
-      body: switch (snapshot) {
+      body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(error: error),
         AsyncSnapshot(data: final List<PrayerCategory> categories)
             when currentIds != null =>
@@ -123,23 +123,28 @@ class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
             child: SectionLabel(label!(rows.length)),
           );
     if (rows.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (header != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: header,
-            ),
-          Expanded(child: empty),
-        ],
+      return SafeArea(
+        left: false,
+        right: false,
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (header != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: header,
+              ),
+            Expanded(child: empty),
+          ],
+        ),
       );
     }
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
         16,
-        0,
+        MediaQuery.paddingOf(context).top,
         16,
         MediaQuery.paddingOf(context).bottom,
       ),

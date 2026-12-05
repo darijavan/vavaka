@@ -36,11 +36,11 @@ class CategoryListScreen extends HookWidget {
       icon: const Icon(Icons.search, size: 22),
     );
 
-    return Scaffold(
+    return VavakaScaffold(
       appBar: isInMasterPane(context)
           ? VavakaAppBar(actions: [searchButton, settingsButton])
           : VavakaAppBar(leading: settingsButton, actions: [searchButton]),
-      body: switch (snapshot) {
+      body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(
           error: error,
           onRetry: () => retryAttempt.value++,
@@ -49,7 +49,7 @@ class CategoryListScreen extends HookWidget {
           ListView.separated(
             padding: EdgeInsets.fromLTRB(
               12,
-              0,
+              MediaQuery.paddingOf(context).top,
               12,
               MediaQuery.paddingOf(context).bottom,
             ),

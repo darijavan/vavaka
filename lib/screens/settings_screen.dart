@@ -41,7 +41,7 @@ class SettingsScreen extends HookWidget {
     final colors = VavakaColors.of(context);
     final rowStyle = VavakaText.callout.copyWith(color: colors.text);
 
-    return Scaffold(
+    return VavakaScaffold(
       appBar: VavakaAppBar(
         actions: [
           TextButton(
@@ -51,11 +51,11 @@ class SettingsScreen extends HookWidget {
           ),
         ],
       ),
-      body: fontSize.value == null
+      body: (context) => fontSize.value == null
           ? const SizedBox.shrink()
           : ListView(
               padding: EdgeInsets.only(
-                top: 16,
+                top: 16 + MediaQuery.paddingOf(context).top,
                 bottom: MediaQuery.paddingOf(context).bottom,
               ),
               children: [

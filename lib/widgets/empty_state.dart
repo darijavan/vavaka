@@ -17,7 +17,7 @@ class EmptyState extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           48,
-          48,
+          48 + MediaQuery.paddingOf(context).top,
           48,
           48 + MediaQuery.paddingOf(context).bottom,
         ),

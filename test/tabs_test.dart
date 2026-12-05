@@ -6,6 +6,7 @@ import 'package:vavaka/copy.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/recent_store.dart';
+import 'package:vavaka/widgets/vavaka_app_bar.dart';
 import 'package:vavaka/widgets/vavaka_tab_bar.dart';
 
 void main() {
@@ -54,7 +55,7 @@ void main() {
       );
       final list = find.byType(ListView);
       expect(tester.widget<BackdropFilter>(blur).enabled, isTrue);
-      expect(tester.widget<Material>(pill).color!.a, lessThan(1));
+      expect(tester.widget<Material>(pill).color!.a, closeTo(0.60, 0.01));
       expect(
         tester.getRect(list).bottom,
         greaterThan(tester.getRect(pill).bottom),
@@ -86,6 +87,40 @@ void main() {
         lessThan(tester.getRect(pill).top),
       );
       expect(lastCategory.hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('rows start below the app bar and scroll behind it at $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 32);
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+
+      final appBar = find.byType(VavakaAppBar);
+      final appBarBlur = find.descendant(
+        of: appBar,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(tester.widget<BackdropFilter>(appBarBlur).enabled, isTrue);
+      final barRect = tester.getRect(appBar);
+      final firstCategory = find.text('Andro manelanelana');
+      expect(tester.getRect(firstCategory).top, greaterThan(barRect.bottom));
+      expect(
+        tester.getRect(find.byType(ListView)).top,
+        lessThan(barRect.bottom),
+      );
+
+      tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .jumpTo(24);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(firstCategory).top, lessThan(barRect.bottom));
+      expect(tester.getRect(appBar), barRect);
     });
 
     testWidgets(

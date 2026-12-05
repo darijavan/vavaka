@@ -139,7 +139,7 @@ class PrayerDetailScreen extends HookWidget {
     final inset = embedded ? 40.0 : 16.0;
     final colors = VavakaColors.of(context);
 
-    return Scaffold(
+    return VavakaScaffold(
       appBar: VavakaAppBar(
         leading: embedded
             ? null
@@ -178,7 +178,7 @@ class PrayerDetailScreen extends HookWidget {
           ),
         ],
       ),
-      body: switch (snapshot) {
+      body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(error: error),
         AsyncSnapshot(connectionState: ConnectionState.done)
             when prayer == null =>
@@ -195,7 +195,12 @@ class PrayerDetailScreen extends HookWidget {
             physics: pinch.value == null
                 ? null
                 : const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(inset, embedded ? 48 : 16, inset, 16),
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
+              inset,
+              16,
+            ),
             children: [_PrayerCard(prayer: prayer, fontSize: fontSize.value!)],
           ),
         ),

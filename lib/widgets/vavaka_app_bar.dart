@@ -1,7 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../copy.dart';
 import '../theme.dart';
+import 'frosted_surface.dart';
+
+/// Gives scrollable bodies the space beneath the app bar. Build the body below
+/// the Scaffold so its top padding includes the actual app bar and status bar.
+class VavakaScaffold extends StatelessWidget {
+  const VavakaScaffold({
+    super.key,
+    required this.appBar,
+    required this.body,
+    this.bottomNavigationBar,
+  });
+
+  final VavakaAppBar appBar;
+  final WidgetBuilder body;
+  final Widget? bottomNavigationBar;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    extendBodyBehindAppBar: true,
+    appBar: appBar,
+    body: Builder(builder: body),
+    bottomNavigationBar: bottomNavigationBar,
+  );
+}
 
 /// App bar from the Figma "AppBar" component: an optional leading control,
 /// the brand lockup (or a custom [title]), and optional trailing actions.
@@ -22,7 +47,20 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return AppBar(
+      backgroundColor: Colors.transparent,
+      systemOverlayStyle:
+          theme.appBarTheme.systemOverlayStyle ??
+          (theme.brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark),
+      flexibleSpace: FrostedSurface(
+        tint:
+            theme.appBarTheme.backgroundColor ??
+            VavakaColors.of(context).surface,
+        child: const SizedBox.expand(),
+      ),
       automaticallyImplyLeading: false,
       leadingWidth: 140,
       leading: leading == null

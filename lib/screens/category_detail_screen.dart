@@ -33,7 +33,7 @@ class CategoryDetailScreen extends HookWidget {
     final category = snapshot.data;
     void back() => Navigator.maybePop(context);
 
-    return Scaffold(
+    return VavakaScaffold(
       // The tablet master pane shows the category in its header instead of
       // the brand, like the Figma "ipad-prayer-list" frames.
       appBar: isInMasterPane(context)
@@ -48,7 +48,7 @@ class CategoryDetailScreen extends HookWidget {
               ],
             )
           : VavakaAppBar(leading: BackAction(onPressed: back)),
-      body: switch (snapshot) {
+      body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(error: error),
         AsyncSnapshot(data: final PrayerCategory category) => _CategoryBody(
           category: category,
@@ -78,7 +78,7 @@ class _CategoryBody extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         16,
-        showHeader ? 0 : 8,
+        MediaQuery.paddingOf(context).top + (showHeader ? 0 : 8),
         16,
         16 + MediaQuery.paddingOf(context).bottom,
       ),

@@ -34,9 +34,9 @@ class RemindersScreen extends HookWidget {
 
     final addButton = _AddReminderButton(onPressed: edit);
 
-    return Scaffold(
+    return VavakaScaffold(
       appBar: const VavakaAppBar(),
-      body: switch (items) {
+      body: (context) => switch (items) {
         null => const SizedBox.shrink(),
         [] => EmptyState(
           icon: Icons.notifications_none,
@@ -45,7 +45,7 @@ class RemindersScreen extends HookWidget {
         ),
         _ => ListView(
           padding: EdgeInsets.only(
-            top: 16,
+            top: 16 + MediaQuery.paddingOf(context).top,
             bottom: 16 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [
