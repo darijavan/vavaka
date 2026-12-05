@@ -24,6 +24,13 @@ abstract final class Copy {
   static const remindersLabel = "Fampahatsiahivana isan'andro";
   static const daily = "Isan'andro";
   static const addReminder = 'Hanampy fampahatsiahivana';
+  static const editReminder = 'Ovay ny fampahatsiahivana';
+  static const reminderLabel = 'Lohateny';
+  static const reminderTime = 'Ora';
+  static const saveReminder = 'Tehirizo';
+  static const cancelReminderEdit = 'Hanafoana';
+  static const reminderTimeInUse = 'Efa misy fampahatsiahivana amin’io ora io.';
+  static const reminderSaveFailed = 'Tsy voatahiry ny fampahatsiahivana.';
   static const deleteReminder = 'Fafao';
   static const permissionDenied =
       'Tsy nahazo alalana handefa fampahatsiahivana.';

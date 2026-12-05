@@ -27,21 +27,12 @@ class RemindersScreen extends HookWidget {
       }
     }
 
-    Future<void> add() async {
-      final time = await showTimePicker(
-        context: context,
-        initialTime: const TimeOfDay(hour: 6, minute: 0),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-          child: child!,
-        ),
-      );
-      if (time != null) {
-        notifyIfDenied(await reminders.add(time.hour, time.minute));
-      }
-    }
+    Future<void> edit([Reminder? reminder]) => showDialog<void>(
+      context: context,
+      builder: (_) => _ReminderEditor(reminders: reminders, reminder: reminder),
+    );
 
-    final addButton = _AddReminderButton(onPressed: add);
+    final addButton = _AddReminderButton(onPressed: edit);
 
     return Scaffold(
       appBar: const VavakaAppBar(),
@@ -74,6 +65,7 @@ class RemindersScreen extends HookWidget {
                       onEnabledChanged: (enabled) async => notifyIfDenied(
                         await reminders.setEnabled(reminder, enabled),
                       ),
+                      onEdit: () => edit(reminder),
                       onDelete: () => reminders.remove(reminder),
                     ),
                   ],
@@ -88,54 +80,188 @@ class RemindersScreen extends HookWidget {
   }
 }
 
+class _ReminderEditor extends HookWidget {
+  const _ReminderEditor({required this.reminders, required this.reminder});
+
+  final Reminders reminders;
+  final Reminder? reminder;
+
+  @override
+  Widget build(BuildContext context) {
+    final existing = reminder;
+    final time = useState(
+      TimeOfDay(hour: existing?.hour ?? 6, minute: existing?.minute ?? 0),
+    );
+    final label = useTextEditingController(text: existing?.label);
+    final saving = useState(false);
+    final error = useState<String?>(null);
+
+    Future<void> pickTime() async {
+      FocusScope.of(context).unfocus();
+      final selected = await showTimePicker(
+        context: context,
+        initialTime: time.value,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: child!,
+        ),
+      );
+      if (selected != null && context.mounted) {
+        time.value = selected;
+        error.value = null;
+      }
+    }
+
+    Future<void> save() async {
+      if (saving.value) return;
+      final TimeOfDay(:hour, :minute) = time.value;
+      final inUse = reminders.value?.any(
+        (r) =>
+            r.hour == hour &&
+            r.minute == minute &&
+            (r.hour != existing?.hour || r.minute != existing?.minute),
+      );
+      if (inUse == true) {
+        error.value = Copy.reminderTimeInUse;
+        return;
+      }
+      saving.value = true;
+      error.value = null;
+      try {
+        final saved = existing == null
+            ? await reminders.add(hour, minute, label: label.text)
+            : await reminders.edit(
+                existing,
+                hour: hour,
+                minute: minute,
+                label: label.text,
+              );
+        if (!context.mounted) return;
+        if (saved) {
+          Navigator.of(context).pop();
+        } else {
+          error.value = existing == null
+              ? Copy.permissionDenied
+              : Copy.reminderTimeInUse;
+        }
+      } catch (_) {
+        if (context.mounted) error.value = Copy.reminderSaveFailed;
+      } finally {
+        if (context.mounted) saving.value = false;
+      }
+    }
+
+    final timeLabel = MaterialLocalizations.of(
+      context,
+    ).formatTimeOfDay(time.value, alwaysUse24HourFormat: true);
+    return AlertDialog(
+      title: Text(existing == null ? Copy.addReminder : Copy.editReminder),
+      scrollable: true,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OutlinedButton.icon(
+            onPressed: saving.value ? null : pickTime,
+            icon: const Icon(Icons.schedule),
+            label: Text('${Copy.reminderTime} · $timeLabel'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: label,
+            enabled: !saving.value,
+            decoration: const InputDecoration(
+              labelText: Copy.reminderLabel,
+              hintText: Copy.reminderTitle,
+            ),
+          ),
+          if (error.value case final message?)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                message,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: saving.value ? null : () => Navigator.of(context).pop(),
+          child: const Text(Copy.cancelReminderEdit),
+        ),
+        FilledButton(
+          onPressed: saving.value ? null : save,
+          child: const Text(Copy.saveReminder),
+        ),
+      ],
+    );
+  }
+}
+
 class _ReminderRow extends StatelessWidget {
   const _ReminderRow({
     required this.reminder,
     required this.onEnabledChanged,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final Reminder reminder;
   final ValueChanged<bool> onEnabledChanged;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  reminder.label,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: reminder.enabled ? colors.text : colors.textMuted,
+    return InkWell(
+      onTap: onEdit,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    reminder.timeLabel,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: reminder.enabled ? colors.text : colors.textMuted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  Copy.daily,
-                  style: VavakaText.footnote.copyWith(
-                    color: colors.textSecondary,
+                  if (reminder.label.isNotEmpty)
+                    Text(
+                      reminder.label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: reminder.enabled
+                            ? colors.text
+                            : colors.textMuted,
+                      ),
+                    ),
+                  const SizedBox(height: 2),
+                  Text(
+                    Copy.daily,
+                    style: VavakaText.footnote.copyWith(
+                      color: colors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Switch(value: reminder.enabled, onChanged: onEnabledChanged),
-          IconButton(
-            tooltip: Copy.deleteReminder,
-            onPressed: onDelete,
-            icon: Icon(Icons.delete_outline, color: colors.textMuted),
-          ),
-        ],
+            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
+            IconButton(
+              tooltip: Copy.deleteReminder,
+              onPressed: onDelete,
+              icon: Icon(Icons.delete_outline, color: colors.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }

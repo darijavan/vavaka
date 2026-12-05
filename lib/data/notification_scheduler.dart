@@ -26,7 +26,9 @@ class LocalNotificationScheduler implements ReminderScheduler {
   Future<void> _init() => _ready ??= () async {
     tz_data.initializeTimeZones();
     final zone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(zone.identifier));
+    tz.setLocalLocation(
+      zone.identifier == 'UTC' ? tz.UTC : tz.getLocation(zone.identifier),
+    );
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -64,7 +66,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   Future<void> schedule(List<Reminder> reminders) async {
     await _init();
-    await _plugin.cancelAll();
+    await _plugin.cancelAllPendingNotifications();
     final now = tz.TZDateTime.now(tz.local);
     for (final (index, reminder) in reminders.indexed) {
       if (!reminder.enabled) continue;
@@ -79,7 +81,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
       if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
       await _plugin.zonedSchedule(
         id: index,
-        title: Copy.reminderTitle,
+        title: reminder.label.isEmpty ? Copy.reminderTitle : reminder.label,
         body: Copy.reminderBody,
         scheduledDate: next,
         notificationDetails: _details,
