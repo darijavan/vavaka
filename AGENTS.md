@@ -103,6 +103,7 @@ domain models and repositories independent of Flutter hooks.
 
 ## Commit style
 
+- Commit your changes when you finish a task, after verifying them.
 - Use conventional commits: `feat:`, `fix:`, `chore:`, `docs:`.
 - Keep commit messages in English even though content is in Malagasy.
 - Scope commits narrowly — one category or one concern per commit.
