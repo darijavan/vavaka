@@ -34,6 +34,15 @@ class _ControllablePrayerSharer implements PrayerSharer {
 }
 
 class _ShareRepository extends PrayerRepository {
+  _ShareRepository({this.dropCap = true});
+
+  static const opening =
+      'Vavaka fitsapana. Vavaka fitsapana. '
+      'Vavaka fitsapana. Vavaka fitsapana. Vavaka fitsapana. '
+      'Vavaka fitsapana. Vavaka fitsapana.';
+
+  final bool dropCap;
+
   @override
   Future<Prayer?> findPrayerById(String id) => Future.value(
     Prayer(
@@ -41,9 +50,10 @@ class _ShareRepository extends PrayerRepository {
       title: 'Vavaka fitsapana',
       category: 'fitsapana',
       author: "'Abdu'l-Bahá",
+      dropCap: dropCap,
       content: PrayerContent(
         schema: 'dast',
-        paragraphs: ['Vavaka fitsapana.', 'Hazavao ny foko.'],
+        paragraphs: [opening, 'Hazavao ny foko.'],
       ),
     ),
   );
@@ -166,9 +176,36 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final paragraph = find.text('Vavaka fitsapana.');
-      final localizations = MaterialLocalizations.of(tester.element(paragraph));
-      final firstWord = tester.getTopLeft(paragraph) + const Offset(20, 15);
+      final firstLines = find.textContaining('Vavaka fitsapana.').first;
+      final cap = find.text('V');
+      final opening = tester.widget<Text>(firstLines);
+      final remaining = find.text(
+        _ShareRepository.opening.substring(
+          opening.textSpan!.toPlainText().length,
+        ),
+      );
+      expect(
+        tester.widget<Text>(cap).style!.fontSize,
+        opening.style!.fontSize! * 3.6,
+      );
+      expect(
+        tester.widget<Text>(cap).style!.color,
+        VavakaColors.of(tester.element(cap)).accent,
+      );
+      expect(
+        tester.getTopLeft(firstLines).dx,
+        greaterThan(tester.getTopLeft(cap).dx),
+      );
+      expect(tester.getTopLeft(remaining).dx, tester.getTopLeft(cap).dx);
+      expect(
+        tester.getTopLeft(remaining).dy,
+        tester.getBottomLeft(firstLines).dy,
+      );
+
+      final localizations = MaterialLocalizations.of(
+        tester.element(firstLines),
+      );
+      final firstWord = tester.getTopLeft(firstLines) + const Offset(20, 15);
       final copy = find.text(localizations.copyButtonLabel);
 
       await tester.longPressAt(firstWord);
@@ -185,10 +222,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         copiedText,
-        "Vavaka fitsapana.\n\nHazavao ny foko.\n\n— 'Abdu'l-Bahá",
+        "${_ShareRepository.opening}\n\nHazavao ny foko.\n\n— 'Abdu'l-Bahá",
       );
     },
   );
+
+  testWidgets('a prayer can opt out of the drop cap', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PrayerDetailScreen(
+          repository: _ShareRepository(dropCap: false),
+          bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
+          recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
+          fontSizeStore: SharedPreferencesFontSizeStore(),
+          prayerId: 'share-test',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('V'), findsNothing);
+    expect(find.text(_ShareRepository.opening), findsOneWidget);
+  });
 
   testWidgets('recovers from a share failure and allows a successful retry', (
     tester,

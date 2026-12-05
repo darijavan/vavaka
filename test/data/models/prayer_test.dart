@@ -4,7 +4,7 @@ import 'package:vavaka/data/models/prayer.dart';
 void main() {
   group('Prayer', () {
     test('parses DAST paragraphs without losing boundaries', () {
-      final prayer = Prayer.fromJson({
+      final json = {
         'id': 'ankizy-01',
         'title': 'Ry Andriamanitro!',
         'category': 'ankizy',
@@ -31,10 +31,17 @@ void main() {
             ],
           },
         },
-      });
+      };
+      final prayer = Prayer.fromJson(json);
 
       expect(prayer.paragraphs, ['Andalana voalohany.', 'Andalana faharoa.']);
       expect(prayer.plainText, 'Andalana voalohany.\n\nAndalana faharoa.');
+      expect(prayer.dropCap, isTrue);
+      expect(Prayer.fromJson({...json, 'dropCap': false}).dropCap, isFalse);
+      expect(
+        () => Prayer.fromJson({...json, 'dropCap': 'false'}),
+        throwsFormatException,
+      );
     });
 
     test('rejects unsupported content schemas', () {

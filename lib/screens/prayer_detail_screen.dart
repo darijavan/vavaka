@@ -306,10 +306,13 @@ class _PrayerCard extends HookWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, paragraph) in prayer.paragraphs.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
-                    child: Text(paragraph, style: paragraphStyle),
-                  ),
+                  if (index == 0 && prayer.dropCap)
+                    _DropCapParagraph(text: paragraph, style: paragraphStyle)
+                  else
+                    Padding(
+                      padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
+                      child: Text(paragraph, style: paragraphStyle),
+                    ),
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
                   child: Text(
@@ -327,7 +330,145 @@ class _PrayerCard extends HookWidget {
   }
 }
 
+class _DropCapParagraph extends HookWidget {
+  const _DropCapParagraph({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final selection = useMemoized(
+      () => _PrayerSelectionDelegate(separator: ''),
+    );
+    useEffect(() => selection.dispose, [selection]);
+    if (text.isEmpty || text.startsWith(RegExp(r'\s'))) {
+      return Text(text, style: style);
+    }
+
+    final initial = text.characters.first;
+    if (initial.length == text.length) return Text(text, style: style);
+
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaledFontSize = textScaler.scale(style.fontSize!);
+    final capStyle = style.copyWith(
+      fontSize: scaledFontSize * 3.6,
+      fontWeight: FontWeight.w600,
+      height: 1,
+      color: VavakaColors.of(context).accent,
+    );
+    // Keep the initial in the selectable word while drawing it at drop-cap size.
+    final initialSpan = TextSpan(
+      text: initial,
+      style: const TextStyle(fontSize: 0.01, color: Colors.transparent),
+    );
+    TextSpan openingSpan(String rest) => TextSpan(
+      children: [
+        initialSpan,
+        TextSpan(text: rest),
+      ],
+    );
+
+    final direction = Directionality.of(context);
+    final defaults = DefaultTextStyle.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    final gap = scaledFontSize / 4;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cap = TextPainter(
+          text: TextSpan(text: initial, style: defaults.style.merge(capStyle)),
+          textDirection: direction,
+          locale: locale,
+        )..layout();
+        final inset = cap.width + gap;
+        final capBaseline = cap.computeDistanceToActualBaseline(
+          TextBaseline.alphabetic,
+        );
+        cap.dispose();
+        final openingWidth = constraints.maxWidth - inset;
+        if (openingWidth < scaledFontSize * 3) {
+          return Text(text, style: style);
+        }
+
+        final opening = TextPainter(
+          text: TextSpan(
+            style: defaults.style.merge(style),
+            children: [openingSpan(text.substring(initial.length))],
+          ),
+          textDirection: direction,
+          textScaler: textScaler,
+          locale: locale,
+          textHeightBehavior: defaults.textHeightBehavior,
+        )..layout(maxWidth: openingWidth);
+        final lines = opening.computeLineMetrics();
+        final split = lines.length > 2
+            ? opening
+                  .getLineBoundary(
+                    opening.getPositionForOffset(
+                      Offset(
+                        direction == TextDirection.ltr ? 0 : openingWidth,
+                        lines[2].baseline,
+                      ),
+                    ),
+                  )
+                  .start
+            : text.length;
+        final baseline = lines.length > 1
+            ? lines[1].baseline
+            : lines.first.baseline + lines.first.height;
+        opening.dispose();
+        if (split <= initial.length) return Text(text, style: style);
+
+        return SelectionContainer(
+          delegate: selection,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: inset,
+                      bottom: lines.length == 1 ? lines.first.height : 0,
+                    ),
+                    child: Text.rich(
+                      openingSpan(text.substring(initial.length, split)),
+                      style: style,
+                      maxLines: 2,
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: 0,
+                    top: baseline - capBaseline,
+                    child: ExcludeSemantics(
+                      child: SelectionContainer.disabled(
+                        child: Text(
+                          initial,
+                          style: capStyle,
+                          textScaler: TextScaler.noScaling,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (split < text.length)
+                Text(text.substring(split), style: style),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
+  _PrayerSelectionDelegate({this.separator = '\n\n'});
+
+  final String separator;
+
   @override
   SelectedContent? getSelectedContent() {
     // The visible spacing between text widgets is absent from selection text.
@@ -338,7 +479,7 @@ class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
     ];
     return passages.isEmpty
         ? null
-        : SelectedContent(plainText: passages.join('\n\n'));
+        : SelectedContent(plainText: passages.join(separator));
   }
 }
 

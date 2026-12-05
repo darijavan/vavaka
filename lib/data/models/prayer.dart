@@ -7,9 +7,14 @@ class Prayer {
     required this.content,
     this.notes,
     this.transliteration,
+    this.dropCap = true,
   });
 
   factory Prayer.fromJson(Map<String, dynamic> json) {
+    final dropCap = json['dropCap'];
+    if (dropCap != null && dropCap is! bool) {
+      throw const FormatException('Expected "dropCap" to be a boolean.');
+    }
     return Prayer(
       id: _requiredString(json, 'id'),
       title: _requiredString(json, 'title'),
@@ -18,6 +23,7 @@ class Prayer {
       notes: _optionalString(json, 'notes'),
       transliteration: _optionalString(json, 'transliteration'),
       content: PrayerContent.fromJson(json['content']),
+      dropCap: dropCap as bool? ?? true,
     );
   }
 
@@ -28,6 +34,7 @@ class Prayer {
   final String? notes;
   final String? transliteration;
   final PrayerContent content;
+  final bool dropCap;
 
   List<String> get paragraphs => content.paragraphs;
 

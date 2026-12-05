@@ -31,7 +31,7 @@ void main() {
 
     // The list stays visible while the detail pane shows the reader.
     expect(find.textContaining('Beazo ireto zaza'), findsOneWidget);
-    expect(find.textContaining('fanaovanjiro hanazava'), findsOneWidget);
+    expect(find.textContaining('mamirapiratra'), findsOneWidget);
     expect(find.text('Sokajy: Ankizy'), findsOneWidget);
     expect(find.text('Vavaka Baháʼí'), findsNothing);
   });
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Beazo ireto zaza'), findsNothing);
-    expect(find.textContaining('fanaovanjiro hanazava'), findsOneWidget);
+    expect(find.textContaining('mamirapiratra'), findsOneWidget);
   });
 
   testWidgets('settings slider updates an open tablet reader', (tester) async {
@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.textContaining('Tariho aho').first);
     await tester.pumpAndSettle();
 
-    final paragraph = find.textContaining('fanaovanjiro hanazava');
+    final paragraph = find.textContaining('mamirapiratra');
     expect(tester.widget<Text>(paragraph).style?.fontSize, 18);
 
     await tester.tap(find.byIcon(Icons.menu_book_outlined));
