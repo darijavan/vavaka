@@ -114,7 +114,12 @@ class _Results extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        16 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: matches.length + 1,
       separatorBuilder: (context, index) => index == 0
           ? const SizedBox(height: 8)

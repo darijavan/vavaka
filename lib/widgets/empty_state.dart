@@ -15,7 +15,12 @@ class EmptyState extends StatelessWidget {
     final colors = VavakaColors.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(48),
+        padding: EdgeInsets.fromLTRB(
+          48,
+          48,
+          48,
+          48 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

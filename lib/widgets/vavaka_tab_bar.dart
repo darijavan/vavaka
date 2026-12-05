@@ -34,30 +34,27 @@ class VavakaTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
-    return ColoredBox(
-      color: inPane ? colors.surface : colors.background,
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 16),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-          child: Material(
-            color: inPane ? colors.background : colors.surface,
-            borderRadius: BorderRadius.circular(39),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Row(
-                children: [
-                  for (var index = 0; index < vavakaTabs.length; index++)
-                    Expanded(
-                      child: _TabButton(
-                        tab: vavakaTabs[index],
-                        selected: index == currentIndex,
-                        onTap: () => onSelected(index),
-                      ),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+        child: Material(
+          color: inPane ? colors.background : colors.surface,
+          borderRadius: BorderRadius.circular(39),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Row(
+              children: [
+                for (var index = 0; index < vavakaTabs.length; index++)
+                  Expanded(
+                    child: _TabButton(
+                      tab: vavakaTabs[index],
+                      selected: index == currentIndex,
+                      onTap: () => onSelected(index),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),

@@ -51,16 +51,19 @@ class AdaptiveShell extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final selection = useState<String?>(null);
-    final tabBar = VavakaTabBar(
-      currentIndex: shell.currentIndex,
-      inPane: MediaQuery.sizeOf(context).width >= splitViewBreakpoint,
-      onSelected: (index) =>
-          shell.goBranch(index, initialLocation: index == shell.currentIndex),
+    final inPane = MediaQuery.sizeOf(context).width >= splitViewBreakpoint;
+    final tabScaffold = Scaffold(
+      extendBody: true,
+      body: shell,
+      bottomNavigationBar: VavakaTabBar(
+        currentIndex: shell.currentIndex,
+        inPane: inPane,
+        onSelected: (index) =>
+            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+      ),
     );
 
-    if (MediaQuery.sizeOf(context).width < splitViewBreakpoint) {
-      return Scaffold(body: shell, bottomNavigationBar: tabBar);
-    }
+    if (!inPane) return tabScaffold;
 
     final theme = Theme.of(context);
     final colors = VavakaColors.of(context);
@@ -83,15 +86,7 @@ class AdaptiveShell extends HookWidget {
                     shape: Border(bottom: BorderSide(color: colors.divider)),
                   ),
                 ),
-                child: PrayerSelection(
-                  notifier: selection,
-                  child: Column(
-                    children: [
-                      Expanded(child: shell),
-                      tabBar,
-                    ],
-                  ),
-                ),
+                child: PrayerSelection(notifier: selection, child: tabScaffold),
               ),
             ),
           ),

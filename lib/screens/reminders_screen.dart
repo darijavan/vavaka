@@ -53,7 +53,10 @@ class RemindersScreen extends HookWidget {
           action: addButton,
         ),
         _ => ListView(
-          padding: const EdgeInsets.only(top: 16, bottom: 16),
+          padding: EdgeInsets.only(
+            top: 16,
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 8),

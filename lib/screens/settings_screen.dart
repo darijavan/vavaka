@@ -54,7 +54,10 @@ class SettingsScreen extends HookWidget {
       body: fontSize.value == null
           ? const SizedBox.shrink()
           : ListView(
-              padding: const EdgeInsets.only(top: 16),
+              padding: EdgeInsets.only(
+                top: 16,
+                bottom: MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 const _SectionHeader('Fisehoana', top: 0),
                 Material(

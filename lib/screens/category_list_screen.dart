@@ -47,7 +47,12 @@ class CategoryListScreen extends HookWidget {
         ),
         AsyncSnapshot(data: final List<PrayerCategory> categories) =>
           ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.fromLTRB(
+              12,
+              0,
+              12,
+              MediaQuery.paddingOf(context).bottom,
+            ),
             itemCount: categories.length,
             separatorBuilder: (context, index) =>
                 const Divider(height: 1, indent: 8, endIndent: 8),

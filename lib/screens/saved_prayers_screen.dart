@@ -137,7 +137,12 @@ class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         ?header,
         for (final (index, (prayer, categoryName)) in rows.indexed) ...[
