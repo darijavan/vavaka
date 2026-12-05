@@ -21,6 +21,10 @@ void main() {
   }
 
   final tabBar = find.byType(VavakaTabBar);
+  final blur = find.descendant(
+    of: tabBar,
+    matching: find.byType(BackdropFilter),
+  );
   final highlight = find.descendant(
     of: tabBar,
     matching: find.byType(FractionallySizedBox),
@@ -49,6 +53,8 @@ void main() {
         ),
       );
       final list = find.byType(ListView);
+      expect(tester.widget<BackdropFilter>(blur).enabled, isTrue);
+      expect(tester.widget<Material>(pill).color!.a, lessThan(1));
       expect(
         tester.getRect(list).bottom,
         greaterThan(tester.getRect(pill).bottom),
@@ -132,6 +138,21 @@ void main() {
       tester.getCenter(highlight).dx,
       closeTo(tester.getCenter(tabLabel('Tiana')).dx, 0.01),
     );
+  });
+
+  testWidgets('high contrast uses a solid tab bar', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(highContrast: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    final surface = find
+        .descendant(of: blur, matching: find.byType(Material))
+        .first;
+    expect(tester.widget<BackdropFilter>(blur).enabled, isFalse);
+    expect(tester.widget<Material>(surface).color!.a, 1);
   });
 
   testWidgets('favorites tab lists bookmarked prayers', (tester) async {

@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -16,6 +18,7 @@ const vavakaTabs = [
   VavakaTab('Tsiahy', Icons.notifications_none),
 ];
 
+const _tabBarRadius = BorderRadius.all(Radius.circular(39));
 const _tabHighlightRadius = BorderRadius.all(Radius.circular(27));
 
 /// Floating pill tab bar from the Figma "TabBar" component.
@@ -36,55 +39,64 @@ class VavakaTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
+    final tint = inPane ? colors.background : colors.surface;
+    final highContrast = MediaQuery.highContrastOf(context);
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 16),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-        child: Material(
-          color: inPane ? colors.background : colors.surface,
-          borderRadius: BorderRadius.circular(39),
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedAlign(
-                      alignment: AlignmentDirectional(
-                        2 * currentIndex / (vavakaTabs.length - 1) - 1,
-                        0,
-                      ),
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 240),
-                      curve: Curves.easeInOutCubic,
-                      child: FractionallySizedBox(
-                        widthFactor: 1 / vavakaTabs.length,
-                        heightFactor: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: colors.tabSelectedBackground,
-                            borderRadius: _tabHighlightRadius,
+        child: ClipRRect(
+          borderRadius: _tabBarRadius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            enabled: !highContrast,
+            child: Material(
+              color: highContrast ? tint : tint.withValues(alpha: 0.82),
+              borderRadius: _tabBarRadius,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: AnimatedAlign(
+                          alignment: AlignmentDirectional(
+                            2 * currentIndex / (vavakaTabs.length - 1) - 1,
+                            0,
+                          ),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 240),
+                          curve: Curves.easeInOutCubic,
+                          child: FractionallySizedBox(
+                            widthFactor: 1 / vavakaTabs.length,
+                            heightFactor: 1,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.tabSelectedBackground,
+                                borderRadius: _tabHighlightRadius,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                Row(
-                  children: [
-                    for (var index = 0; index < vavakaTabs.length; index++)
-                      Expanded(
-                        child: _TabButton(
-                          tab: vavakaTabs[index],
-                          selected: index == currentIndex,
-                          onTap: () => onSelected(index),
-                        ),
-                      ),
+                    Row(
+                      children: [
+                        for (var index = 0; index < vavakaTabs.length; index++)
+                          Expanded(
+                            child: _TabButton(
+                              tab: vavakaTabs[index],
+                              selected: index == currentIndex,
+                              onTap: () => onSelected(index),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
