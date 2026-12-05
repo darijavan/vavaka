@@ -1,0 +1,29 @@
+{
+  "fill": {
+    "solid": "extended-srgb:0.34902,0.20392,0.24706,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "Nine-pointed star.svg",
+          "name": "Nine-pointed star"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}
