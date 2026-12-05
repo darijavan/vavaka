@@ -39,6 +39,7 @@ class PrayerDetailScreen extends HookWidget {
   final bool embedded;
 
   static const _fontSizeStep = 2.0;
+  static const _fontSizeAnimationDuration = Duration(milliseconds: 140);
 
   @override
   Widget build(BuildContext context) {
@@ -121,8 +122,7 @@ class PrayerDetailScreen extends HookWidget {
       touches[event.pointer] = event.localPosition;
       final start = pinch.value;
       if (start == null) return;
-      final delta = start.fontSize * (touchSpan() / start.span - 1);
-      setFontSize(start.fontSize + delta.roundToDouble());
+      setFontSize(start.fontSize * touchSpan() / start.span);
     }
 
     void endTouch(PointerEvent event) {
@@ -201,7 +201,21 @@ class PrayerDetailScreen extends HookWidget {
               inset,
               16,
             ),
-            children: [_PrayerCard(prayer: prayer, fontSize: fontSize.value!)],
+            children: [
+              if (MediaQuery.disableAnimationsOf(context))
+                _PrayerCard(prayer: prayer, fontSize: fontSize.value!)
+              else
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: fontSize.value!),
+                  // A pinch already moves continuously with the user's fingers.
+                  duration: pinch.value == null
+                      ? _fontSizeAnimationDuration
+                      : Duration.zero,
+                  curve: Curves.easeOutCubic,
+                  builder: (context, size, _) =>
+                      _PrayerCard(prayer: prayer, fontSize: size),
+                ),
+            ],
           ),
         ),
       },

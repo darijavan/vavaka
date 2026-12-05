@@ -99,7 +99,7 @@ void main() {
     final increaseButton = find.byTooltip(Copy.increaseTextSize);
     await tester.ensureVisible(increaseButton);
     await tester.tap(increaseButton);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
   });
 

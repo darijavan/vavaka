@@ -88,6 +88,10 @@ void main() {
     final left = await tester.startGesture(center - const Offset(100, 0));
     final right = await tester.startGesture(center + const Offset(100, 0));
     await tester.pump();
+    await left.moveBy(const Offset(-2, 0));
+    await right.moveBy(const Offset(2, 0));
+    await tester.pump();
+    expect(displayedSize(), closeTo(18.36, 0.01));
     await left.moveBy(const Offset(-80, -90));
     await right.moveBy(const Offset(80, 90));
     await tester.pump();
@@ -117,7 +121,7 @@ void main() {
     ]);
 
     await tester.tap(find.byTooltip(Copy.increaseTextSize));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(displayedSize(), 16.0);
     expect(store.fontSize, 16.0);
   });
@@ -145,6 +149,13 @@ void main() {
 
     await tester.tap(find.byTooltip(Copy.increaseTextSize));
     await tester.pump();
+    expect(tester.widget<Text>(paragraph).style?.fontSize, 24.0);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(
+      tester.widget<Text>(paragraph).style?.fontSize,
+      inExclusiveRange(24.0, 26.0),
+    );
+    await tester.pumpAndSettle();
     expect(tester.widget<Text>(paragraph).style?.fontSize, 26.0);
     expect(store.savedValues, [26.0]);
 
@@ -162,11 +173,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(reopenedParagraph).style?.fontSize, 31);
     await tester.tap(find.byTooltip(Copy.increaseTextSize));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(store.savedValues.last, FontSizeStore.maximumFontSize);
     expect(
       tester.widget<Text>(reopenedParagraph).style?.fontSize,
       FontSizeStore.maximumFontSize,
     );
+  });
+
+  testWidgets('reduced motion applies the target size without a transition', (
+    tester,
+  ) async {
+    final store = _MemoryFontSizeStore(22);
+    store.loadCompleter.complete(store.fontSize);
+    await _pumpReader(tester, store);
+    await tester.pumpAndSettle();
+
+    final paragraph = find.textContaining('fanaovanjiro hanazava');
+    double? displayedSize() => tester.widget<Text>(paragraph).style?.fontSize;
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(displayedSize(), inExclusiveRange(22.0, 24.0));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    expect(displayedSize(), 24.0);
+
+    await tester.tap(find.byTooltip(Copy.decreaseTextSize));
+    await tester.pump();
+    expect(displayedSize(), 22.0);
+    expect(store.savedValues, [24.0, 22.0]);
   });
 }
