@@ -23,8 +23,8 @@
                         <constraints>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="1a2-6s-vTC"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="4X2-HB-R7a"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" constant="144" id="Wd3-Kq-1Lb"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" constant="144" id="Ht7-Pz-9Xc"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" constant="173" id="Wd3-Kq-1Lb"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" constant="173" id="Ht7-Pz-9Xc"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -34,6 +34,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchImage" width="144" height="144"/>
+        <image name="LaunchImage" width="173" height="173"/>
     </resources>
 </document>
