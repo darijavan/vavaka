@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
@@ -235,6 +236,16 @@ class MyApp extends HookWidget {
       scheduler.onOpenPrayer((id) => router.push('/prayers/$id'));
       return null;
     }, [scheduler, router]);
+    useEffect(() {
+      // Windows schedules four weeks ahead and Linux only while running.
+      if (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux) {
+        reminders.reschedule().catchError(
+          (Object e) => debugPrint('Reminder scheduling failed: $e'),
+        );
+      }
+      return null;
+    }, [reminders]);
     final lightTheme = useMemoized(() => buildVavakaTheme(Brightness.light));
     final darkTheme = useMemoized(() => buildVavakaTheme(Brightness.dark));
 
