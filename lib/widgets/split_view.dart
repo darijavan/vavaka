@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show DisplayFeatureType;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -7,27 +8,81 @@ import 'package:go_router/go_router.dart';
 import '../theme.dart';
 import 'vavaka_tab_bar.dart';
 
-/// Width from which the app switches to the iPad master–detail layout.
-const splitViewBreakpoint = 720.0;
+const _splitViewWidth = 720.0;
+const _splitViewHeight = 500.0;
 const _masterPaneWidth = 384.0;
+const _minimumFoldPaneWidth = 320.0;
 
-/// The prayer shown in the detail pane. Only present in the split layout, so
-/// its presence also tells widgets they are rendered inside the master pane.
+List<Rect> _displayPanes(MediaQueryData media) =>
+    DisplayFeatureSubScreen.subScreensInBounds(
+      Offset.zero & media.size,
+      media.displayFeatures
+          .where(
+            (feature) =>
+                feature.type == DisplayFeatureType.hinge ||
+                feature.type == DisplayFeatureType.fold,
+          )
+          .map((feature) => feature.bounds),
+    ).toList();
+
+Rect _largestPane(List<Rect> panes) => panes.reduce(
+  (first, next) =>
+      next.width * next.height > first.width * first.height ? next : first,
+);
+
+MediaQueryData _paneMedia(MediaQueryData media, Rect pane) =>
+    media.removeDisplayFeatures(pane).copyWith(size: pane.size);
+
+/// Keeps a standalone route within one panel when a fold divides the display.
+class SingleDisplayPane extends StatelessWidget {
+  const SingleDisplayPane({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final pane = _largestPane(_displayPanes(media));
+    return ColoredBox(
+      color: VavakaColors.of(context).background,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          pane.left,
+          pane.top,
+          media.size.width - pane.right,
+          media.size.height - pane.bottom,
+        ),
+        child: MediaQuery(data: _paneMedia(media, pane), child: child),
+      ),
+    );
+  }
+}
+
+/// The selected prayer is opened inside the detail pane when one is available.
 class PrayerSelection extends InheritedNotifier<ValueNotifier<String?>> {
   const PrayerSelection({
     super.key,
-    required ValueNotifier<String?> super.notifier,
+    required super.notifier,
+    required this.enabled,
     required super.child,
   });
 
-  static ValueNotifier<String?>? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<PrayerSelection>()?.notifier;
+  final bool enabled;
+
+  static ValueNotifier<String?>? maybeOf(BuildContext context) {
+    final selection = context
+        .dependOnInheritedWidgetOfExactType<PrayerSelection>();
+    return selection != null && selection.enabled ? selection.notifier : null;
+  }
+
+  @override
+  bool updateShouldNotify(PrayerSelection oldWidget) =>
+      enabled != oldWidget.enabled || super.updateShouldNotify(oldWidget);
 }
 
 bool isInMasterPane(BuildContext context) =>
     PrayerSelection.maybeOf(context) != null;
 
-/// Opens a prayer in the detail pane when there is one, else in the reader.
 void openPrayer(BuildContext context, String prayerId) {
   final selection = PrayerSelection.maybeOf(context);
   if (selection != null) {
@@ -37,7 +92,6 @@ void openPrayer(BuildContext context, String prayerId) {
   }
 }
 
-/// Tab shell: bottom tab bar on phones; master pane + detail pane on tablets.
 class AdaptiveShell extends HookWidget {
   const AdaptiveShell({
     super.key,
@@ -46,58 +100,124 @@ class AdaptiveShell extends HookWidget {
   });
 
   final StatefulNavigationShell shell;
-  final Widget Function(String prayerId) readerBuilder;
+  final Widget Function(String prayerId, bool embedded, VoidCallback onBack)
+  readerBuilder;
 
   @override
   Widget build(BuildContext context) {
     final selection = useState<String?>(null);
-    final inPane = MediaQuery.sizeOf(context).width >= splitViewBreakpoint;
-    final tabScaffold = Scaffold(
-      extendBody: true,
-      body: shell,
-      bottomNavigationBar: VavakaTabBar(
-        currentIndex: shell.currentIndex,
-        inPane: inPane,
-        onSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-      ),
-    );
-
-    if (!inPane) return tabScaffold;
-
+    final media = MediaQuery.of(context);
+    final panes = _displayPanes(media);
+    final largest = _largestPane(panes);
+    final (Rect master, Rect? detail) = switch (panes) {
+      [final left, final right]
+          when left.right <= right.left &&
+              left.top == right.top &&
+              left.width >= _minimumFoldPaneWidth &&
+              right.width >= _minimumFoldPaneWidth =>
+        (left, right),
+      _
+          when largest.width >= _splitViewWidth &&
+              largest.height >= _splitViewHeight =>
+        (
+          Rect.fromLTWH(
+            largest.left,
+            largest.top,
+            _masterPaneWidth,
+            largest.height,
+          ),
+          Rect.fromLTRB(
+            largest.left + _masterPaneWidth,
+            largest.top,
+            largest.right,
+            largest.bottom,
+          ),
+        ),
+      _ => (largest, null),
+    };
+    final inPane = detail != null;
+    final prayerId = selection.value;
+    final readerCoversTabs = !inPane && prayerId != null;
     final theme = Theme.of(context);
     final colors = VavakaColors.of(context);
-    return Scaffold(
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: _masterPaneWidth,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(right: BorderSide(color: colors.divider)),
-              ),
-              child: Theme(
-                data: theme.copyWith(
-                  scaffoldBackgroundColor: colors.surface,
-                  appBarTheme: theme.appBarTheme.copyWith(
-                    centerTitle: false,
-                    shape: theme.brightness == Brightness.dark
-                        ? Border(bottom: BorderSide(color: colors.divider))
-                        : theme.appBarTheme.shape,
+    final masterTheme = inPane
+        ? theme.copyWith(
+            scaffoldBackgroundColor: colors.surface,
+            appBarTheme: theme.appBarTheme.copyWith(
+              centerTitle: false,
+              shape: theme.brightness == Brightness.dark
+                  ? Border(bottom: BorderSide(color: colors.divider))
+                  : theme.appBarTheme.shape,
+            ),
+          )
+        : theme;
+
+    void closeReader() => selection.value = null;
+
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        if (!readerCoversTabs || ModalRoute.isCurrentOf(context) == false) {
+          return false;
+        }
+        closeReader();
+        return true;
+      },
+      child: ColoredBox(
+        color: colors.background,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fromRect(
+              rect: master,
+              child: Offstage(
+                offstage: readerCoversTabs,
+                child: ExcludeFocus(
+                  excluding: readerCoversTabs,
+                  child: MediaQuery(
+                    data: _paneMedia(media, master),
+                    child: Theme(
+                      data: masterTheme,
+                      child: PrayerSelection(
+                        notifier: selection,
+                        enabled: inPane,
+                        child: Scaffold(
+                          extendBody: true,
+                          body: shell,
+                          bottomNavigationBar: VavakaTabBar(
+                            currentIndex: shell.currentIndex,
+                            inPane: inPane,
+                            onSelected: (index) => shell.goBranch(
+                              index,
+                              initialLocation: index == shell.currentIndex,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                child: PrayerSelection(notifier: selection, child: tabScaffold),
               ),
             ),
-          ),
-          Expanded(
-            child: selection.value == null
-                ? const _Welcome()
-                : readerBuilder(selection.value!),
-          ),
-        ],
+            if (inPane || prayerId != null)
+              Positioned.fromRect(
+                rect: detail ?? master,
+                child: MediaQuery(
+                  data: _paneMedia(media, detail ?? master),
+                  child: prayerId == null
+                      ? const _Welcome()
+                      : readerBuilder(prayerId, inPane, closeReader),
+                ),
+              ),
+            if (detail != null && master.right == detail.left)
+              Positioned(
+                left: master.right - 1,
+                top: master.top,
+                height: master.height,
+                width: 1,
+                child: IgnorePointer(child: ColoredBox(color: colors.divider)),
+              ),
+          ],
+        ),
       ),
     );
   }

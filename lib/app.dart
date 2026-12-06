@@ -105,7 +105,7 @@ class MyApp extends HookWidget {
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => AdaptiveShell(
               shell: shell,
-              readerBuilder: (prayerId) => PrayerDetailScreen(
+              readerBuilder: (prayerId, embedded, onBack) => PrayerDetailScreen(
                 key: ValueKey(prayerId),
                 repository: resolvedRepository,
                 bookmarks: bookmarks,
@@ -114,7 +114,8 @@ class MyApp extends HookWidget {
                 sharedFontSize: readerFontSize,
                 prayerSharer: resolvedPrayerSharer,
                 prayerId: prayerId,
-                embedded: true,
+                embedded: embedded,
+                onBack: onBack,
               ),
             ),
             branches: [
@@ -194,14 +195,16 @@ class MyApp extends HookWidget {
           // font-size bar, as in the Figma "Prayer Reader" frames.
           GoRoute(
             path: '/prayers/:id',
-            builder: (context, state) => PrayerDetailScreen(
-              repository: resolvedRepository,
-              bookmarks: bookmarks,
-              recentPrayers: recentPrayers,
-              fontSizeStore: resolvedFontSizeStore,
-              sharedFontSize: readerFontSize,
-              prayerSharer: resolvedPrayerSharer,
-              prayerId: state.pathParameters['id']!,
+            builder: (context, state) => SingleDisplayPane(
+              child: PrayerDetailScreen(
+                repository: resolvedRepository,
+                bookmarks: bookmarks,
+                recentPrayers: recentPrayers,
+                fontSizeStore: resolvedFontSizeStore,
+                sharedFontSize: readerFontSize,
+                prayerSharer: resolvedPrayerSharer,
+                prayerId: state.pathParameters['id']!,
+              ),
             ),
           ),
         ],

@@ -27,6 +27,7 @@ class PrayerDetailScreen extends HookWidget {
     this.prayerSharer = const PlatformPrayerSharer(),
     required this.prayerId,
     this.embedded = false,
+    this.onBack,
   });
 
   final PrayerRepository repository;
@@ -39,6 +40,7 @@ class PrayerDetailScreen extends HookWidget {
 
   /// Shown in the tablet detail pane: no back navigation, category as title.
   final bool embedded;
+  final VoidCallback? onBack;
 
   static const _fontSizeStep = 2.0;
   static const _fontSizeAnimationDuration = Duration(milliseconds: 140);
@@ -147,11 +149,15 @@ class PrayerDetailScreen extends HookWidget {
             ? null
             : BackAction(
                 label: categoryName,
-                onPressed: () => context.canPop()
-                    ? context.pop()
-                    : context.go(
-                        prayer == null ? '/' : '/categories/${prayer.category}',
-                      ),
+                onPressed:
+                    onBack ??
+                    (() => context.canPop()
+                        ? context.pop()
+                        : context.go(
+                            prayer == null
+                                ? '/'
+                                : '/categories/${prayer.category}',
+                          )),
               ),
         title: embedded
             ? Text(
