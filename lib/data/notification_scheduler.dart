@@ -13,14 +13,15 @@ import 'reminders.dart';
 /// set up on first use, which is at launch once [onOpenPrayer] is called.
 /// Without the plugin (tests) that setup fails quietly.
 ///
-/// The plugin can't repeat notifications on Windows or schedule any on Linux.
+/// The plugin can't repeat notifications on Windows or schedule any on Linux
+/// or web.
 /// Windows instead gets one-off notifications for the next [_windowsDays]
-/// days, renewed by [Reminders.reschedule] at launch. Linux shows each
-/// reminder from a timer, so only while the app is running.
+/// days, renewed by [Reminders.reschedule] at launch. Linux and web show
+/// each reminder from a timer, so only while the app (or tab) is open.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
-  Timer? _linuxTicker;
+  Timer? _ticker;
 
   // ponytail: reminders stop if the app isn't opened for four weeks; schedule
   // further ahead if that turns out to matter.
@@ -44,11 +45,14 @@ class LocalNotificationScheduler implements ReminderScheduler {
   );
 
   Future<void> _init() => _ready ??= () async {
-    tz_data.initializeTimeZones();
-    final zone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(
-      zone.identifier == 'UTC' ? tz.UTC : tz.getLocation(zone.identifier),
-    );
+    // Web only shows reminders from a timer, so it needs no time zones.
+    if (!kIsWeb) {
+      tz_data.initializeTimeZones();
+      final zone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(
+        zone.identifier == 'UTC' ? tz.UTC : tz.getLocation(zone.identifier),
+      );
+    }
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -57,6 +61,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
         linux: LinuxInitializationSettings(
           defaultActionName: Copy.openReminder,
         ),
+        web: WebInitializationSettings(),
         windows: WindowsInitializationSettings(
           appName: 'Vavaka',
           appUserModelId: 'Ridjvan.Vavaka',
@@ -93,6 +98,17 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   Future<bool> requestPermission() async {
     await _init();
+    // defaultTargetPlatform is the browser's OS on web, so check web first.
+    if (kIsWeb) {
+      // e.g. iOS Safari outside a home-screen app: no Notification API.
+      if (!WebFlutterLocalNotificationsPlugin.isSupported) return false;
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                WebFlutterLocalNotificationsPlugin
+              >()
+              ?.requestNotificationsPermission() ??
+          false;
+    }
     return switch (defaultTargetPlatform) {
       TargetPlatform.android =>
         await _plugin
@@ -124,9 +140,10 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   Future<void> schedule(List<Reminder> reminders) async {
     await _init();
+    if (kIsWeb) return _tickWhileOpen(reminders);
     switch (defaultTargetPlatform) {
       case TargetPlatform.linux:
-        _tickOnLinux(reminders);
+        _tickWhileOpen(reminders);
       case TargetPlatform.windows:
         await _scheduleOnWindows(reminders);
       case _:
@@ -198,33 +215,59 @@ class LocalNotificationScheduler implements ReminderScheduler {
     }
   }
 
-  /// Checks every 20 seconds, so no minute is missed while awake.
-  void _tickOnLinux(List<Reminder> reminders) {
-    _linuxTicker?.cancel();
+  /// Checks every 20 seconds, so no minute is missed while awake. A hidden
+  /// browser tab runs timers only about once a minute, so each tick covers
+  /// every minute since the last one, up to [_catchUp] back: after the
+  /// computer sleeps, old reminders don't all ring at once.
+  void _tickWhileOpen(List<Reminder> reminders) {
+    _ticker?.cancel();
     if (!reminders.any((r) => r.enabled)) return;
-    var last = DateTime.now();
-    _linuxTicker = Timer.periodic(const Duration(seconds: 20), (_) {
-      final now = DateTime.now();
-      final sameMinute = now.minute == last.minute && now.hour == last.hour;
-      last = now;
-      if (sameMinute) return;
-      for (final (index, reminder) in reminders.indexed) {
-        if (reminder.enabled &&
-            reminder.hour == now.hour &&
-            reminder.minute == now.minute &&
-            reminder.ringsOn(now.weekday)) {
-          _plugin
-              .show(
-                id: index,
-                title: _title(reminder),
-                body: _body(reminder),
-                notificationDetails: _details,
-                payload: reminder.prayer?.id,
-              )
-              .catchError((Object e) => debugPrint('Reminder failed: $e'));
+    var last = _minuteOf(DateTime.now());
+    _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
+      final now = _minuteOf(DateTime.now());
+      for (final minute in minutesToCheck(last, now)) {
+        for (final (index, reminder) in reminders.indexed) {
+          if (reminder.enabled &&
+              reminder.hour == minute.hour &&
+              reminder.minute == minute.minute &&
+              reminder.ringsOn(minute.weekday)) {
+            _plugin
+                .show(
+                  id: index,
+                  title: _title(reminder),
+                  body: _body(reminder),
+                  notificationDetails: _details,
+                  payload: reminder.prayer?.id,
+                )
+                .catchError((Object e) => debugPrint('Reminder failed: $e'));
+          }
         }
       }
+      if (now.isAfter(last)) last = now;
     });
+  }
+
+  static const _catchUp = Duration(minutes: 5);
+
+  static DateTime _minuteOf(DateTime t) =>
+      DateTime(t.year, t.month, t.day, t.hour, t.minute);
+
+  /// Minutes after [last] up to [now], both whole minutes; at most the
+  /// last [_catchUp] of them.
+  @visibleForTesting
+  static List<DateTime> minutesToCheck(DateTime last, DateTime now) {
+    final from = now.subtract(_catchUp);
+    var minute = (last.isBefore(from) ? from : last).add(
+      const Duration(minutes: 1),
+    );
+    return [
+      for (
+        ;
+        !minute.isAfter(now);
+        minute = minute.add(const Duration(minutes: 1))
+      )
+        minute,
+    ];
   }
 
   static String _title(Reminder reminder) =>

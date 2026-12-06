@@ -418,17 +418,17 @@ class _DropCapParagraph extends HookWidget {
           textHeightBehavior: defaults.textHeightBehavior,
         )..layout(maxWidth: openingWidth);
         final lines = opening.computeLineMetrics();
+        // The third line's first character. Not via getLineBoundary: on web
+        // it returns the previous line for a position at a line start.
         final split = lines.length > 2
             ? opening
-                  .getLineBoundary(
-                    opening.getPositionForOffset(
-                      Offset(
-                        direction == TextDirection.ltr ? 0 : openingWidth,
-                        lines[2].baseline,
-                      ),
+                  .getPositionForOffset(
+                    Offset(
+                      direction == TextDirection.ltr ? 0 : openingWidth,
+                      lines[2].baseline,
                     ),
                   )
-                  .start
+                  .offset
             : text.length;
         final baseline = lines.length > 1
             ? lines[1].baseline

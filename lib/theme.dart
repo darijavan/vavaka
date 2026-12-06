@@ -12,6 +12,7 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
     required this.textSecondary,
     required this.textMuted,
     required this.accent,
+    required this.accentText,
     required this.divider,
     required this.dividerStrong,
     required this.border,
@@ -28,10 +29,12 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
     textSecondary: Color(0xFF6E5B4C),
     textMuted: Color(0xFF807061),
     accent: Color(0xFFA9781F),
+    accentText: Color(0xFF805B18),
     divider: Color(0xFFE4D6BD),
     dividerStrong: Color(0xFFD3C09F),
     border: Color(0xFFC9C4BC),
-    tabSelected: Color(0xFF8B5E3C),
+    // Darker than the Figma #8B5E3C so labels reach 4.5:1 on the highlight.
+    tabSelected: Color(0xFF805637),
     tabSelectedBackground: Color(0x1F8B5E3C),
   );
 
@@ -44,6 +47,7 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
     textSecondary: Color(0xFFA99B8A),
     textMuted: Color(0xFF7A6C60),
     accent: Color(0xFFE3B24A),
+    accentText: Color(0xFFE3B24A),
     divider: Color(0xFF2C2127),
     dividerStrong: Color(0xFF3A2C34),
     border: Color(0xFF3A2C34),
@@ -59,6 +63,9 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
   final Color textSecondary;
   final Color textMuted;
   final Color accent;
+
+  /// [accent] for text and buttons: dark enough for 4.5:1 (WCAG AA).
+  final Color accentText;
   final Color divider;
   final Color dividerStrong;
   final Color border;
@@ -91,7 +98,7 @@ ThemeData buildVavakaTheme(Brightness brightness) {
         seedColor: colors.accent,
         brightness: brightness,
       ).copyWith(
-        primary: colors.accent,
+        primary: colors.accentText,
         onPrimary: colors.background,
         surface: colors.background,
         onSurface: colors.text,
@@ -105,6 +112,10 @@ ThemeData buildVavakaTheme(Brightness brightness) {
     colorScheme: scheme,
     fontFamily: uiFont,
     scaffoldBackgroundColor: colors.background,
+    // Desktop (and desktop browsers) default to compact, 40 px controls;
+    // keep touch-size targets everywhere.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     extensions: [colors],
     dividerTheme: DividerThemeData(color: colors.divider, thickness: 1),
     appBarTheme: AppBarTheme(

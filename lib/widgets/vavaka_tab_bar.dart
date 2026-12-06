@@ -110,7 +110,8 @@ class _TabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
-    final color = selected ? colors.tabSelected : colors.textMuted;
+    // textMuted is too faint for 10 pt labels (WCAG AA wants 4.5:1).
+    final color = selected ? colors.tabSelected : colors.textSecondary;
     return Semantics(
       selected: selected,
       button: true,

@@ -10,6 +10,8 @@ import 'package:vavaka/screens/prayer_detail_screen.dart';
 
 import 'data/reminders_test.dart' show FakeScheduler;
 
+import 'fake_prayers.dart';
+
 (int, int) pickedTime(WidgetTester tester) {
   final initial = tester
       .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
@@ -196,7 +198,11 @@ void main() {
     });
     final scheduler = FakeScheduler();
     await tester.pumpWidget(
-      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/reminders',
+        reminderScheduler: scheduler,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -210,11 +216,13 @@ void main() {
       of: find.text('23:00'),
       matching: find.byType(InkWell),
     );
+    // Web renews reminders at launch, so compare with what's scheduled now.
+    final before = scheduler.scheduled;
     await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pumpAndSettle();
 
     expect(find.text(Copy.tooManyReminders), findsOneWidget);
-    expect(scheduler.scheduled, isNull);
+    expect(scheduler.scheduled, same(before));
   });
 
   testWidgets('first launch lists the defaults with the switch first', (
@@ -241,10 +249,14 @@ void main() {
   testWidgets('attaches a prayer that a notification tap opens', (
     tester,
   ) async {
-    const title = 'Ry Andriamanitro ô, ry Afoko sy Fahazavako! Ity manomboka…';
+    final title = fakePrayerTitle('andro-manelanelana-01');
     final scheduler = FakeScheduler();
     await tester.pumpWidget(
-      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/reminders',
+        reminderScheduler: scheduler,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -254,7 +266,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(Copy.choosePrayer));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'afoko sy');
+    await tester.enterText(
+      find.byType(TextField).last,
+      'andro-manelanelana-01',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(title));
     await tester.pumpAndSettle();

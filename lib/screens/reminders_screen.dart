@@ -259,7 +259,6 @@ class _ReminderEditor extends HookWidget {
                 for (var weekday = 1; weekday <= 7; weekday++)
                   FilterChip(
                     showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
                     label: Text(Copy.weekdays[weekday - 1]),
                     selected: days.value & Reminder.dayBit(weekday) != 0,
                     // The last selected day stays on: a reminder needs a day.
@@ -351,7 +350,14 @@ class _ReminderRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
         child: Row(
           children: [
-            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
+            // Names the reminder it turns on, for screen readers.
+            Semantics(
+              label: [reminder.timeLabel, reminder.label].join(' ').trim(),
+              child: Switch(
+                value: reminder.enabled,
+                onChanged: onEnabledChanged,
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -429,7 +435,7 @@ class _AddReminderButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: colors.accent,
+                    color: colors.accentText,
                   ),
                 ),
               ),

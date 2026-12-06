@@ -8,11 +8,12 @@ import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/font_size_store.dart';
 import 'package:vavaka/data/prayer_lists.dart';
-import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
 import 'package:vavaka/theme.dart';
 import 'package:vavaka/widgets/frosted_surface.dart';
+
+import 'fake_prayers.dart';
 
 class _MemoryFontSizeStore implements FontSizeStore {
   _MemoryFontSizeStore(this.fontSize);
@@ -48,7 +49,7 @@ Future<void> _pumpReader(
     MaterialApp(
       theme: theme,
       home: PrayerDetailScreen(
-        repository: PrayerRepository(),
+        repository: fakePrayerRepository(),
         bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
         recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
         fontSizeStore: fontSizeStore,
@@ -76,7 +77,7 @@ void main() {
 
       final store = _MemoryFontSizeStore(18);
       store.loadCompleter.complete(store.fontSize);
-      await _pumpReader(tester, store, prayerId: 'fiarovana-01');
+      await _pumpReader(tester, store, prayerId: longPrayerId);
       await tester.pumpAndSettle();
 
       final reader = find.byType(ListView);
@@ -150,11 +151,11 @@ void main() {
   ) async {
     final store = _MemoryFontSizeStore(18);
     store.loadCompleter.complete(store.fontSize);
-    await _pumpReader(tester, store, prayerId: 'fiarovana-01');
+    await _pumpReader(tester, store, prayerId: longPrayerId);
     await tester.pumpAndSettle();
 
     final reader = find.byType(ListView);
-    final paragraph = find.textContaining('arotsahy avy eny');
+    final paragraph = find.textContaining(fakeParagraph(longPrayerId, 2));
     double? displayedSize() => tester.widget<Text>(paragraph).style?.fontSize;
 
     // One finger changes scroll position, never the font size.
@@ -216,7 +217,7 @@ void main() {
     await _pumpReader(tester, store);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('fanaovanjiro hanazava'), findsNothing);
+    expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsNothing);
     final increaseButton = find.ancestor(
       of: find.byTooltip(Copy.increaseTextSize),
       matching: find.byType(IconButton),
@@ -227,7 +228,7 @@ void main() {
     store.loadCompleter.complete(store.fontSize);
     await tester.pumpAndSettle();
 
-    final paragraph = find.textContaining('fanaovanjiro hanazava');
+    final paragraph = find.textContaining(fakeParagraph('ankizy-01', 2));
     expect(tester.widget<Text>(paragraph).style?.fontSize, 24.0);
 
     await tester.tap(find.byTooltip(Copy.increaseTextSize));
@@ -246,7 +247,9 @@ void main() {
     await _pumpReader(tester, store);
     await tester.pumpAndSettle();
 
-    final reopenedParagraph = find.textContaining('fanaovanjiro hanazava');
+    final reopenedParagraph = find.textContaining(
+      fakeParagraph('ankizy-01', 2),
+    );
     expect(tester.widget<Text>(reopenedParagraph).style?.fontSize, 26.0);
     expect(store.savedValues, [26.0]);
 
@@ -272,7 +275,7 @@ void main() {
     await _pumpReader(tester, store);
     await tester.pumpAndSettle();
 
-    final paragraph = find.textContaining('fanaovanjiro hanazava');
+    final paragraph = find.textContaining(fakeParagraph('ankizy-01', 2));
     double? displayedSize() => tester.widget<Text>(paragraph).style?.fontSize;
     await tester.tap(find.byTooltip(Copy.increaseTextSize));
     await tester.pump();
