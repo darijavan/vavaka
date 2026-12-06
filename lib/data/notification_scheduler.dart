@@ -13,14 +13,15 @@ import 'reminders.dart';
 /// set up on first use, which is at launch once [onOpenPrayer] is called.
 /// Without the plugin (tests) that setup fails quietly.
 ///
-/// The plugin can't repeat notifications on Windows or schedule any on Linux.
+/// The plugin can't repeat notifications on Windows or schedule any on Linux
+/// or web.
 /// Windows instead gets one-off notifications for the next [_windowsDays]
-/// days, renewed by [Reminders.reschedule] at launch. Linux shows each
-/// reminder from a timer, so only while the app is running.
+/// days, renewed by [Reminders.reschedule] at launch. Linux and web show
+/// each reminder from a timer, so only while the app (or tab) is open.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
-  Timer? _linuxTicker;
+  Timer? _ticker;
 
   // ponytail: reminders stop if the app isn't opened for four weeks; schedule
   // further ahead if that turns out to matter.
@@ -57,6 +58,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
         linux: LinuxInitializationSettings(
           defaultActionName: Copy.openReminder,
         ),
+        web: WebInitializationSettings(),
         windows: WindowsInitializationSettings(
           appName: 'Vavaka',
           appUserModelId: 'Ridjvan.Vavaka',
@@ -93,6 +95,15 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   Future<bool> requestPermission() async {
     await _init();
+    // defaultTargetPlatform is the browser's OS on web, so check web first.
+    if (kIsWeb) {
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                WebFlutterLocalNotificationsPlugin
+              >()
+              ?.requestNotificationsPermission() ??
+          false;
+    }
     return switch (defaultTargetPlatform) {
       TargetPlatform.android =>
         await _plugin
@@ -124,9 +135,10 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   Future<void> schedule(List<Reminder> reminders) async {
     await _init();
+    if (kIsWeb) return _tickWhileOpen(reminders);
     switch (defaultTargetPlatform) {
       case TargetPlatform.linux:
-        _tickOnLinux(reminders);
+        _tickWhileOpen(reminders);
       case TargetPlatform.windows:
         await _scheduleOnWindows(reminders);
       case _:
@@ -199,11 +211,11 @@ class LocalNotificationScheduler implements ReminderScheduler {
   }
 
   /// Checks every 20 seconds, so no minute is missed while awake.
-  void _tickOnLinux(List<Reminder> reminders) {
-    _linuxTicker?.cancel();
+  void _tickWhileOpen(List<Reminder> reminders) {
+    _ticker?.cancel();
     if (!reminders.any((r) => r.enabled)) return;
     var last = DateTime.now();
-    _linuxTicker = Timer.periodic(const Duration(seconds: 20), (_) {
+    _ticker = Timer.periodic(const Duration(seconds: 20), (_) {
       final now = DateTime.now();
       final sameMinute = now.minute == last.minute && now.hour == last.hour;
       last = now;

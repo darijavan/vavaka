@@ -109,7 +109,8 @@ class MyApp extends HookWidget {
     final router = useMemoized(
       () => GoRouter(
         initialLocation: initialLocation,
-        overridePlatformDefaultLocation: true,
+        // On web the address bar wins, so links and reloads keep their page.
+        overridePlatformDefaultLocation: !kIsWeb,
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => AdaptiveShell(
@@ -236,10 +237,12 @@ class MyApp extends HookWidget {
       scheduler.onOpenPrayer((id) => router.push('/prayers/$id'));
       return null;
     }, [scheduler, router]);
-    // Windows schedules four weeks ahead and Linux only while running, so
-    // both renew at launch and whenever the app comes back to the front.
+    // Windows schedules four weeks ahead, and Linux and web only while
+    // running, so they renew at launch and whenever the app comes back to
+    // the front.
     void renewReminders() {
-      if (defaultTargetPlatform == TargetPlatform.windows ||
+      if (kIsWeb ||
+          defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux) {
         reminders.reschedule().catchError(
           (Object e) => debugPrint('Reminder scheduling failed: $e'),
@@ -264,6 +267,14 @@ class MyApp extends HookWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       routerConfig: router,
+      // The UI and prayers are Malagasy, but Material only has English
+      // strings, so the app locale stays English. Tell screen readers the
+      // language here instead (on web this sets lang="mg" on the content).
+      builder: (context, child) => Semantics(
+        localeForSubtree: const Locale('mg'),
+        container: true,
+        child: child!,
+      ),
     );
   }
 }

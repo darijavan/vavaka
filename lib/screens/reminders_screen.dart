@@ -351,7 +351,14 @@ class _ReminderRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
         child: Row(
           children: [
-            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
+            // Names the reminder it turns on, for screen readers.
+            Semantics(
+              label: [reminder.timeLabel, reminder.label].join(' ').trim(),
+              child: Switch(
+                value: reminder.enabled,
+                onChanged: onEnabledChanged,
+              ),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -429,7 +436,7 @@ class _AddReminderButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: colors.accent,
+                    color: colors.accentText,
                   ),
                 ),
               ),
