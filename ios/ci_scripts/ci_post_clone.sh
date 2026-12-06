@@ -11,5 +11,5 @@ export PATH="$HOME/flutter/bin:$PATH"
 flutter precache --ios
 flutter analyze
 flutter test
-# Same build number scheme as scripts/testflight.sh: Unix time only goes up, whichever path builds.
-flutter build ios --config-only --release --build-number="$(date +%s)"
+# Xcode Cloud stamps its own build number on upload; match it so the archive agrees.
+flutter build ios --config-only --release --build-number="$CI_BUILD_NUMBER"

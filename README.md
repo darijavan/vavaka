@@ -81,18 +81,16 @@ Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `sk
 
 ## Releasing to TestFlight
 
-First, create the app record in App Store Connect (bundle ID `com.ridjvan.vavaka`). Bump `version:` in
-`pubspec.yaml` for each new release. Both paths run `flutter analyze` and `flutter test`, then use the
-current Unix time as the build number, so builds from either path never clash.
+Xcode Cloud builds the app and uploads it to TestFlight. `ios/ci_scripts/ci_post_clone.sh` installs
+the Flutter version from `.fvmrc` and runs `flutter analyze` and `flutter test` before the build.
+Xcode Cloud assigns the build numbers. Bump `version:` in `pubspec.yaml` for each new release.
 
-**Xcode Cloud.** `ios/ci_scripts/ci_post_clone.sh` installs the Flutter version from
-`.fvmrc`. One-time setup: open `ios/Runner.xcworkspace` in
-Xcode, go to Integrate > Create Workflow, and choose the `Runner` scheme with an *Archive* action
-(iOS, distribution: App Store Connect) and a *TestFlight Internal Testing* post-action.
+One-time setup:
 
-**From a Mac.** Put an App Store Connect API key (`AuthKey_<KEY_ID>.p8`, App Manager
-role) in `~/.appstoreconnect/private_keys/` and run
-`ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`. It stops unless the active Flutter matches `.fvmrc`.
+1. In App Store Connect, create the app record for bundle ID `com.ridjvan.vavaka`.
+2. Open `ios/Runner.xcworkspace` in Xcode, go to Integrate > Create Workflow, and choose the `Runner`
+   scheme with an *Archive* action (iOS, distribution: App Store Connect) and a *TestFlight Internal
+   Testing* post-action.
 
 ## Contributing
 
