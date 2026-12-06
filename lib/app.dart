@@ -65,12 +65,16 @@ class MyApp extends HookWidget {
       [recentStore],
     );
     useEffect(() => recentPrayers.dispose, [recentPrayers]);
+    final scheduler = useMemoized(
+      () => reminderScheduler ?? LocalNotificationScheduler(),
+      [reminderScheduler],
+    );
     final reminders = useMemoized(
       () => Reminders(
         reminderStore ?? SharedPreferencesReminderStore(),
-        reminderScheduler ?? LocalNotificationScheduler(),
+        scheduler,
       ),
-      [reminderStore, reminderScheduler],
+      [reminderStore, scheduler],
     );
     useEffect(() => reminders.dispose, [reminders]);
     final resolvedFontSizeStore = useMemoized(
@@ -188,8 +192,10 @@ class MyApp extends HookWidget {
                 routes: [
                   GoRoute(
                     path: '/reminders',
-                    builder: (context, state) =>
-                        RemindersScreen(reminders: reminders),
+                    builder: (context, state) => RemindersScreen(
+                      reminders: reminders,
+                      repository: resolvedRepository,
+                    ),
                   ),
                 ],
               ),
@@ -225,6 +231,10 @@ class MyApp extends HookWidget {
       ],
     );
     useEffect(() => router.dispose, [router]);
+    useEffect(() {
+      scheduler.onOpenPrayer((id) => router.push('/prayers/$id'));
+      return null;
+    }, [scheduler, router]);
     final lightTheme = useMemoized(() => buildVavakaTheme(Brightness.light));
     final darkTheme = useMemoized(() => buildVavakaTheme(Brightness.dark));
 

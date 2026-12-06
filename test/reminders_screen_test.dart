@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/reminders.dart';
+import 'package:vavaka/screens/prayer_detail_screen.dart';
 
 import 'data/reminders_test.dart' show FakeScheduler;
 
@@ -133,6 +134,35 @@ void main() {
     await tester.tap(find.text(Copy.addReminder));
     await tester.pumpAndSettle();
     expect(find.text('${Copy.reminderTime} · 07:00'), findsOneWidget);
+  });
+
+  testWidgets('attaches a prayer that a notification tap opens', (
+    tester,
+  ) async {
+    const title = 'Ry Andriamanitro ô, ry Afoko sy Fahazavako! Ity manomboka…';
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Copy.choosePrayer));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'afoko sy');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text("${Copy.daily} · $title"), findsOneWidget);
+    expect(scheduler.scheduled!.single.prayer?.id, 'andro-manelanelana-01');
+
+    scheduler.open!('andro-manelanelana-01');
+    await tester.pumpAndSettle();
+    expect(find.byType(PrayerDetailScreen), findsOneWidget);
   });
 
   testWidgets('explains when notification permission is refused', (

@@ -8,11 +8,12 @@ import '../copy.dart';
 import 'reminders.dart';
 
 /// [ReminderScheduler] backed by flutter_local_notifications. The plugin is
-/// only touched on first use, so tests and screens that never schedule
-/// anything need no platform channel.
+/// set up on first use, which is at launch once [onOpenPrayer] is called.
+/// Without the plugin (tests, desktop) that setup fails quietly.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
+  void Function(String prayerId)? _open;
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -38,8 +39,32 @@ class LocalNotificationScheduler implements ReminderScheduler {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (response) =>
+          _openPayload(response.payload),
     );
   }();
+
+  void _openPayload(String? prayerId) {
+    if (prayerId != null && prayerId.isNotEmpty) _open?.call(prayerId);
+  }
+
+  @override
+  void onOpenPrayer(void Function(String prayerId) open) {
+    _open = open;
+    () async {
+      // After the first frame: setup parses the whole timezone database.
+      await Future<void>.microtask(() {});
+      try {
+        await _init();
+        final launch = await _plugin.getNotificationAppLaunchDetails();
+        if (launch?.didNotificationLaunchApp ?? false) {
+          _openPayload(launch!.notificationResponse?.payload);
+        }
+      } catch (error) {
+        debugPrint('Notification setup failed: $error');
+      }
+    }();
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -82,7 +107,8 @@ class LocalNotificationScheduler implements ReminderScheduler {
       await _plugin.zonedSchedule(
         id: index,
         title: reminder.label.isEmpty ? Copy.reminderTitle : reminder.label,
-        body: Copy.reminderBody,
+        body: reminder.prayer?.title ?? Copy.reminderBody,
+        payload: reminder.prayer?.id,
         scheduledDate: next,
         notificationDetails: _details,
         // Inexact delivery avoids the exact-alarm permission on Android 14+.

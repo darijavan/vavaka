@@ -2,18 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../copy.dart';
+import '../data/models/prayer.dart';
+import '../data/models/prayer_category.dart';
+import '../data/prayer_repository.dart';
 import '../data/reminders.dart';
 import '../theme.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/error_message.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
 /// "Tsiahy" tab: daily prayer reminders, as in the Figma "07 · Reminders"
 /// (empty) and "07b · Reminders list" frames.
 class RemindersScreen extends HookWidget {
-  const RemindersScreen({super.key, required this.reminders});
+  const RemindersScreen({
+    super.key,
+    required this.reminders,
+    required this.repository,
+  });
 
   final Reminders reminders;
+  final PrayerRepository repository;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +38,11 @@ class RemindersScreen extends HookWidget {
 
     Future<void> edit([Reminder? reminder]) => showDialog<void>(
       context: context,
-      builder: (_) => _ReminderEditor(reminders: reminders, reminder: reminder),
+      builder: (_) => _ReminderEditor(
+        reminders: reminders,
+        repository: repository,
+        reminder: reminder,
+      ),
     );
 
     final addButton = _AddReminderButton(onPressed: edit);
@@ -83,9 +96,14 @@ class RemindersScreen extends HookWidget {
 }
 
 class _ReminderEditor extends HookWidget {
-  const _ReminderEditor({required this.reminders, required this.reminder});
+  const _ReminderEditor({
+    required this.reminders,
+    required this.repository,
+    required this.reminder,
+  });
 
   final Reminders reminders;
+  final PrayerRepository repository;
   final Reminder? reminder;
 
   @override
@@ -104,6 +122,7 @@ class _ReminderEditor extends HookWidget {
       ),
     );
     final label = useTextEditingController(text: existing?.label);
+    final prayer = useState(existing?.prayer);
     final saving = useState(false);
     final error = useState<String?>(null);
 
@@ -120,6 +139,17 @@ class _ReminderEditor extends HookWidget {
       if (selected != null && context.mounted) {
         time.value = selected;
         error.value = null;
+      }
+    }
+
+    Future<void> pickPrayer() async {
+      FocusScope.of(context).unfocus();
+      final selected = await showDialog<Prayer>(
+        context: context,
+        builder: (_) => _PrayerPicker(repository: repository),
+      );
+      if (selected != null && context.mounted) {
+        prayer.value = (id: selected.id, title: selected.title);
       }
     }
 
@@ -140,12 +170,18 @@ class _ReminderEditor extends HookWidget {
       error.value = null;
       try {
         final saved = existing == null
-            ? await reminders.add(hour, minute, label: label.text)
+            ? await reminders.add(
+                hour,
+                minute,
+                label: label.text,
+                prayer: prayer.value,
+              )
             : await reminders.edit(
                 existing,
                 hour: hour,
                 minute: minute,
                 label: label.text,
+                prayer: prayer.value,
               );
         if (!context.mounted) return;
         if (saved) {
@@ -184,6 +220,28 @@ class _ReminderEditor extends HookWidget {
               labelText: Copy.reminderLabel,
               hintText: Copy.reminderTitle,
             ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: saving.value ? null : pickPrayer,
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: Text(
+                    prayer.value?.title ?? Copy.choosePrayer,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              if (prayer.value != null)
+                IconButton(
+                  tooltip: Copy.removePrayer,
+                  onPressed: saving.value ? null : () => prayer.value = null,
+                  icon: const Icon(Icons.close),
+                ),
+            ],
           ),
           if (error.value case final message?)
             Padding(
@@ -259,7 +317,9 @@ class _ReminderRow extends StatelessWidget {
                     ),
                   const SizedBox(height: 2),
                   Text(
-                    Copy.daily,
+                    [Copy.daily, ?reminder.prayer?.title].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: VavakaText.footnote.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -310,6 +370,109 @@ class _AddReminderButton extends StatelessWidget {
                     color: colors.accent,
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen list of every prayer by category, filtered by title.
+class _PrayerPicker extends HookWidget {
+  const _PrayerPicker({required this.repository});
+
+  final PrayerRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final snapshot = useFuture(
+      useMemoized(repository.loadCategories, [repository]),
+    );
+    final query = useState('');
+    final colors = VavakaColors.of(context);
+
+    Widget results(List<PrayerCategory> categories) {
+      final needle = query.value.trim().toLowerCase();
+      // Category names (String) followed by their matching prayers.
+      final items = <Object>[
+        for (final category in categories)
+          if (category.prayers.where(
+                (p) => p.title.toLowerCase().contains(needle),
+              )
+              case final prayers when prayers.isNotEmpty) ...[
+            category.name,
+            ...prayers,
+          ],
+      ];
+      if (items.isEmpty) {
+        return const EmptyState(
+          icon: Icons.search_off,
+          message: Copy.noResults,
+        );
+      }
+      return ListView.builder(
+        padding: EdgeInsets.only(
+          bottom: 16 + MediaQuery.paddingOf(context).bottom,
+        ),
+        itemCount: items.length,
+        itemBuilder: (context, index) => switch (items[index]) {
+          final String name => Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: SectionLabel(name),
+          ),
+          final Prayer prayer => ListTile(
+            title: Text(
+              prayer.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(prayer.author),
+            onTap: () => Navigator.of(context).pop(prayer),
+          ),
+          _ => const SizedBox.shrink(),
+        },
+      );
+    }
+
+    return Dialog.fullscreen(
+      child: Scaffold(
+        appBar: VavakaAppBar(
+          leading: BackAction(onPressed: () => Navigator.of(context).pop()),
+          title: const Text(Copy.choosePrayer),
+        ),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: TextField(
+                  style: VavakaText.callout.copyWith(color: colors.text),
+                  decoration: InputDecoration(
+                    hintText: Copy.searchPrayers,
+                    hintStyle: TextStyle(color: colors.textMuted),
+                    prefixIcon: Icon(Icons.search, color: colors.textMuted),
+                    filled: true,
+                    fillColor: colors.surfaceRaised,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (value) => query.value = value,
+                ),
+              ),
+              Expanded(
+                child: switch (snapshot) {
+                  AsyncSnapshot(:final error?) => ErrorMessage(error: error),
+                  AsyncSnapshot(data: final List<PrayerCategory> categories) =>
+                    results(categories),
+                  _ => const SizedBox.shrink(),
+                },
               ),
             ],
           ),
