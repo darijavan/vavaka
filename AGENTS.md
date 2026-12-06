@@ -26,6 +26,7 @@ lib/                      # Flutter app: screens/, widgets/, data/, theme.dart (
 assets/                   # bundled fonts and the brand logo
 test/                     # widget and unit tests
 scripts/normalize.py      # regenerates prayers.json / index.json from the Markdown
+docs/agents/              # config for the engineering agent skills (issue tracker, labels, domain docs)
 .agents/skills/           # agent skills installed via skills.sh (see skills-lock.json)
 .claude/skills/           # symlinks to .agents/skills so Claude Code loads the same skills
 AGENTS.md                 # this file — AI agent instructions (tool-agnostic)
@@ -107,3 +108,19 @@ domain models and repositories independent of Flutter hooks.
 - Use conventional commits: `feat:`, `fix:`, `chore:`, `docs:`.
 - Keep commit messages in English even though content is in Malagasy.
 - Scope commits narrowly — one category or one concern per commit.
+
+---
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `darijavan/vavaka`, managed with the `gh` CLI. Use them for the tickets, specs and triage the engineering skills create; the Notion task board (above) stays authoritative for project phases and tasks. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
