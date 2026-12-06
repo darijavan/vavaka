@@ -115,7 +115,7 @@ domain models and repositories independent of Flutter hooks.
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `darijavan/vavaka`, managed with the `gh` CLI. The Notion board stays the source for phase planning. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `darijavan/vavaka`, managed with the `gh` CLI. Use them for the tickets, specs and triage the engineering skills create; the Notion task board (above) stays authoritative for project phases and tasks. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
