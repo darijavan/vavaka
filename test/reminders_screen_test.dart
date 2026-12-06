@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,13 @@ import 'package:vavaka/data/reminders.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
 
 import 'data/reminders_test.dart' show FakeScheduler;
+
+(int, int) pickedTime(WidgetTester tester) {
+  final initial = tester
+      .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+      .initialDateTime;
+  return (initial.hour, initial.minute);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -89,19 +97,11 @@ void main() {
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
     await tester.tap(find.text('06:00'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('${Copy.reminderTime} · 06:00'));
+    expect(pickedTime(tester), (6, 0));
+    // One row up on the hour wheel, two on the minute wheel.
+    await tester.drag(find.text('6'), const Offset(0, -32));
     await tester.pumpAndSettle();
-    final picker = find.byType(TimePickerDialog);
-    final inputMode = MaterialLocalizations.of(tester.element(picker));
-    await tester.tap(find.byTooltip(inputMode.inputTimeModeButtonLabel));
-    await tester.pumpAndSettle();
-    final timeFields = find.descendant(
-      of: picker,
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(timeFields.at(0), '07');
-    await tester.enterText(timeFields.at(1), '45');
-    await tester.tap(find.text('OK'));
+    await tester.drag(find.text('00'), const Offset(0, -64));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Fiomanana');
@@ -109,9 +109,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('06:00'), findsNothing);
-    expect(find.text('07:45'), findsOneWidget);
+    expect(find.text('07:02'), findsOneWidget);
     expect(find.text('Fiomanana'), findsOneWidget);
-    expect(scheduler.scheduled!.single.timeLabel, '07:45');
+    expect(scheduler.scheduled!.single.timeLabel, '07:02');
     expect(scheduler.scheduled!.single.label, 'Fiomanana');
   });
 
@@ -133,7 +133,7 @@ void main() {
 
     await tester.tap(find.text(Copy.addReminder));
     await tester.pumpAndSettle();
-    expect(find.text('${Copy.reminderTime} · 07:00'), findsOneWidget);
+    expect(pickedTime(tester), (7, 0));
   });
 
   testWidgets('attaches a prayer that a notification tap opens', (

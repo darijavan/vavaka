@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -126,22 +127,6 @@ class _ReminderEditor extends HookWidget {
     final saving = useState(false);
     final error = useState<String?>(null);
 
-    Future<void> pickTime() async {
-      FocusScope.of(context).unfocus();
-      final selected = await showTimePicker(
-        context: context,
-        initialTime: time.value,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-          child: child!,
-        ),
-      );
-      if (selected != null && context.mounted) {
-        time.value = selected;
-        error.value = null;
-      }
-    }
-
     Future<void> pickPrayer() async {
       FocusScope.of(context).unfocus();
       final selected = await showDialog<Prayer>(
@@ -198,19 +183,38 @@ class _ReminderEditor extends HookWidget {
       }
     }
 
-    final timeLabel = MaterialLocalizations.of(
-      context,
-    ).formatTimeOfDay(time.value, alwaysUse24HourFormat: true);
     return AlertDialog(
       title: Text(existing == null ? Copy.addReminder : Copy.editReminder),
       scrollable: true,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          OutlinedButton.icon(
-            onPressed: saving.value ? null : pickTime,
-            icon: const Icon(Icons.schedule),
-            label: Text('${Copy.reminderTime} · $timeLabel'),
+          Text(
+            Copy.reminderTime,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          // A 24-hour wheel shows only numbers, so it needs no translation
+          // (Flutter has no Malagasy picker strings).
+          SizedBox(
+            height: 150,
+            child: AbsorbPointer(
+              absorbing: saving.value,
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.time,
+                use24hFormat: true,
+                initialDateTime: DateTime(
+                  2000,
+                  1,
+                  1,
+                  time.value.hour,
+                  time.value.minute,
+                ),
+                onDateTimeChanged: (value) {
+                  time.value = TimeOfDay.fromDateTime(value);
+                  error.value = null;
+                },
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
