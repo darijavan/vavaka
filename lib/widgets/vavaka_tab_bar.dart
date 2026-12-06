@@ -32,7 +32,7 @@ class VavakaTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onSelected;
 
-  /// In the tablet master pane the pill sits on the pane surface instead.
+  /// In the split-view master pane the pill sits on the pane surface instead.
   final bool inPane;
 
   @override

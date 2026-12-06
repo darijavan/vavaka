@@ -265,7 +265,7 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-/// Outlined nine-pointed star, the symbol used on the tablet welcome pane.
+/// Outlined nine-pointed star, the symbol used on the split-view welcome pane.
 class NinePointedStar extends StatelessWidget {
   const NinePointedStar({super.key, required this.size, required this.color});
 
