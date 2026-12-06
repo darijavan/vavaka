@@ -9,7 +9,7 @@ import '../theme.dart';
 import 'vavaka_tab_bar.dart';
 
 const _splitViewWidth = 720.0;
-const _splitViewHeight = 500.0;
+const _splitViewHeight = 360.0;
 const _masterPaneWidth = 384.0;
 const _minimumFoldPaneWidth = 320.0;
 

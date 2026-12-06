@@ -85,10 +85,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a short landscape window keeps only the outer safe inset', (
+  testWidgets('a very short landscape window keeps only the outer safe inset', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(844, 390);
+    tester.view.physicalSize = const Size(844, 340);
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(right: 32);
     addTearDown(tester.view.reset);
@@ -103,6 +103,30 @@ void main() {
     );
     expect(tester.getRect(pill).right, 844 - 32 - 10);
     expect(find.text('Vavaka Baháʼí'), findsNothing);
+  });
+
+  testWidgets('a landscape phone shows the reader next to the prayer list', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(right: 32);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vavaka Baháʼí'), findsOneWidget);
+    final list = tester.getRect(find.text('5 VAVAKA'));
+    expect(list.right, lessThanOrEqualTo(384));
+
+    await tester.tap(find.textContaining('Tariho aho').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Vavaka Baháʼí'), findsNothing);
+    expect(find.text('5 VAVAKA'), findsOneWidget);
+
+    await tester.tap(find.text('Tsiahy'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tablet shows the reader next to the prayer list', (
