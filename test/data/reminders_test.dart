@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/notification_scheduler.dart';
+import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/reminders.dart';
 
 class FakeScheduler implements ReminderScheduler {
@@ -133,20 +134,19 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final reminders = await loaded(FakeScheduler());
 
-    expect(reminders.value, [
-      const Reminder(
-        hour: 6,
-        minute: 0,
-        enabled: false,
-        label: 'Vavaka ny maraina',
-      ),
-      const Reminder(
-        hour: 20,
-        minute: 0,
-        enabled: false,
-        label: 'Vavaka ny hariva',
-      ),
+    expect(reminders.value!.map((r) => (r.timeLabel, r.label, r.enabled)), [
+      ('06:00', 'Vavaka ny maraina', false),
+      ('20:00', 'Vavaka ny hariva', false),
     ]);
+    // Each default opens the first prayer of the matching category.
+    final repository = PrayerRepository();
+    for (final (reminder, category) in [
+      (reminders.value![0], 'maraina'),
+      (reminders.value![1], 'hariva'),
+    ]) {
+      final first = (await repository.findCategoryBySlug(category)).prayers[0];
+      expect(reminder.prayer, (id: first.id, title: first.title));
+    }
 
     for (final reminder in reminders.value!) {
       await reminders.remove(reminder);

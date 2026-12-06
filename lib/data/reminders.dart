@@ -110,9 +110,28 @@ class SharedPreferencesReminderStore implements ReminderStore {
 
   /// Shown until the user first saves; off, so nothing asks for permission
   /// until a switch is turned on.
+  /// Each opens the first prayer of its category (Maraina, Hariva).
   static const defaults = [
-    Reminder(hour: 6, minute: 0, enabled: false, label: Copy.morningPrayer),
-    Reminder(hour: 20, minute: 0, enabled: false, label: Copy.eveningPrayer),
+    Reminder(
+      hour: 6,
+      minute: 0,
+      enabled: false,
+      label: Copy.morningPrayer,
+      prayer: (
+        id: 'maraina-01',
+        title: 'Nifoha aho anio maraina, nohon\'ny Fahasoavanao, ry…',
+      ),
+    ),
+    Reminder(
+      hour: 20,
+      minute: 0,
+      enabled: false,
+      label: Copy.eveningPrayer,
+      prayer: (
+        id: 'hariva-01',
+        title: 'Ry Andriamanitro ô, Mpampianatro, Anton\'ny faniriako! Ity…',
+      ),
+    ),
   ];
 
   @override
