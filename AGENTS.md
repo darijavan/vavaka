@@ -7,8 +7,8 @@ It is intentionally tool-agnostic and can be used with Claude Code, OpenAI Codex
 
 ## Project overview
 
-**Vavaka** is the data repository for the **Bahá'í Prayer App (Malagasy) — v2**, a Flutter mobile app
-targeting Android and iOS. The v1 codebase was lost; this repo is the result of Phase 0 (data recovery):
+**Vavaka** is the data repository for the **Bahá'í Prayer App (Malagasy) — v2**, a Flutter app
+targeting Android, iOS, macOS, Windows and Linux. The v1 codebase was lost; this repo is the result of Phase 0 (data recovery):
 prayer texts were extracted from the original APK (via ADB + apktool) and converted into structured
 Markdown files grouped by category. This dataset is the source of truth for the new Flutter app.
 

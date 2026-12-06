@@ -236,16 +236,24 @@ class MyApp extends HookWidget {
       scheduler.onOpenPrayer((id) => router.push('/prayers/$id'));
       return null;
     }, [scheduler, router]);
-    useEffect(() {
-      // Windows schedules four weeks ahead and Linux only while running.
+    // Windows schedules four weeks ahead and Linux only while running, so
+    // both renew at launch and whenever the app comes back to the front.
+    void renewReminders() {
       if (defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux) {
         reminders.reschedule().catchError(
           (Object e) => debugPrint('Reminder scheduling failed: $e'),
         );
       }
+    }
+
+    useEffect(() {
+      renewReminders();
       return null;
     }, [reminders]);
+    useOnAppLifecycleStateChange((_, state) {
+      if (state == AppLifecycleState.resumed) renewReminders();
+    });
     final lightTheme = useMemoized(() => buildVavakaTheme(Brightness.light));
     final darkTheme = useMemoized(() => buildVavakaTheme(Brightness.dark));
 
