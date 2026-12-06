@@ -79,6 +79,20 @@ The Flutter SDK version is pinned in `.fvmrc`. Run `flutter analyze` and `flutte
 Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `skills-lock.json`
 (`npx skills experimental_install` restores them).
 
+## Releasing to TestFlight
+
+Bump `version:` in `pubspec.yaml` for each new release. Build numbers are filled in automatically.
+
+**Xcode Cloud (main path).** `ios/ci_scripts/ci_post_clone.sh` installs the Flutter version from
+`.fvmrc` and uses Xcode Cloud's build number. One-time setup: open `ios/Runner.xcworkspace` in
+Xcode, go to Integrate > Create Workflow, and choose the `Runner` scheme with an *Archive* action
+(iOS, distribution: App Store Connect) and a *TestFlight Internal Testing* post-action. Under
+Settings > Build Number, set the next number above the last uploaded build.
+
+**From a Mac (fallback).** Put an App Store Connect API key (`AuthKey_<KEY_ID>.p8`, App Manager
+role) in `~/.appstoreconnect/private_keys/` and run
+`ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`. This build uses the commit count as its build number.
+
 ## Contributing
 
 - Encoding: UTF-8. Preserve all accented Malagasy characters exactly.
