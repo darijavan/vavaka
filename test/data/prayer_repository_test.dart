@@ -1,4 +1,4 @@
-// Loads the bundled prayer data (or reads files), which browser tests can't.
+// Checks the bundled prayer data, which browser tests can't load.
 @TestOn('vm')
 library;
 

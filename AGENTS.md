@@ -103,10 +103,10 @@ contrast guidelines, so keep it passing when changing UI. Reminders on web only 
 tab is open, because browsers can't schedule notifications.
 
 CI also runs `flutter test --platform chrome`, since the web engine lays out text differently.
-The browser test runner doesn't serve bundled assets, so tests that load the prayer data are
-native-only: `@TestOn('vm')` on whole files, or `skip: browserNeedsAssets`
-(`test/browser_skips.dart`) on single tests. Give new tests a fake repository where they can
-run in Chrome too.
+The browser test runner doesn't serve bundled assets, so tests that need prayers use the
+in-memory stand-in from `test/fake_prayers.dart` (`MyApp(repository: fakePrayerRepository())`).
+Only tests that check the real bundled data, or read files, are native-only (`@TestOn('vm')`
+or `skip: kIsWeb`).
 
 Flutter UI convention: use `flutter_hooks` for screen and component lifecycle/local state. Prefer
 `HookWidget` for hook-driven widgets, and `HookConsumerWidget` when Riverpod is introduced. Keep

@@ -1,7 +1,3 @@
-// Loads the bundled prayer data (or reads files), which browser tests can't.
-@TestOn('vm')
-library;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +11,8 @@ import 'package:vavaka/theme.dart';
 import 'package:vavaka/widgets/empty_state.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 import 'package:vavaka/widgets/vavaka_tab_bar.dart';
+
+import 'fake_prayers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +47,7 @@ void main() {
       tester.view.padding = const FakeViewPadding(bottom: 34);
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
       await tester.pumpAndSettle();
 
       final pill = find.descendant(
@@ -110,7 +108,7 @@ void main() {
       tester.view.padding = const FakeViewPadding(top: 32);
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
       await tester.pumpAndSettle();
 
       final appBar = find.byType(VavakaAppBar);
@@ -144,7 +142,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         SharedPreferences.setMockInitialValues({});
-        await tester.pumpWidget(const MyApp());
+        await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
         await tester.pumpAndSettle();
 
         double highlightX() => tester.getCenter(highlight).dx;
@@ -178,7 +176,7 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
     await tester.pumpAndSettle();
 
     await tester.tap(tabLabel('Tiana'));
@@ -194,7 +192,7 @@ void main() {
         const FakeAccessibilityFeatures(highContrast: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
     await tester.pumpAndSettle();
 
     final surface = find
@@ -208,13 +206,13 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SharedPreferencesBookmarkStore.preferenceKey: ['ankizy-01'],
     });
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
     await tester.pumpAndSettle();
 
     await openTab(tester, 'Tiana');
 
     expect(find.text('1 VAVAKA VOATAHIRY'), findsOneWidget);
-    expect(find.textContaining('Ry Andriamanitro! Tariho aho'), findsOneWidget);
+    expect(find.textContaining(fakePrayerTitle('ankizy-01')), findsOneWidget);
     expect(
       tester.widget<Icon>(find.byIcon(Icons.star)).color,
       VavakaColors.light.text,
@@ -235,7 +233,9 @@ void main() {
 
   testWidgets('recent tab shows prayers opened in the reader', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const MyApp(initialLocation: '/recent'));
+    await tester.pumpWidget(
+      MyApp(repository: fakePrayerRepository(), initialLocation: '/recent'),
+    );
     await tester.pumpAndSettle();
 
     expect(
@@ -244,7 +244,8 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MyApp(
+      MyApp(
+        repository: fakePrayerRepository(),
         key: ValueKey('reader'),
         initialLocation: '/prayers/ankizy-01',
       ),
@@ -253,7 +254,11 @@ void main() {
     expect(await SharedPreferencesRecentStore().loadRecentIds(), ['ankizy-01']);
 
     await tester.pumpWidget(
-      const MyApp(key: ValueKey('recent'), initialLocation: '/recent'),
+      MyApp(
+        repository: fakePrayerRepository(),
+        key: ValueKey('recent'),
+        initialLocation: '/recent',
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Ankizy · '), findsOneWidget);
@@ -263,7 +268,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SharedPreferencesReminderStore.preferenceKey: <String>[],
     });
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
     await tester.pumpAndSettle();
 
     await openTab(tester, 'Tsiahy');

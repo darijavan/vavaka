@@ -1,7 +1,4 @@
-// Loads the bundled prayer data (or reads files), which browser tests can't.
-@TestOn('vm')
-library;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +7,8 @@ import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
 
 import 'data/reminders_test.dart' show FakeScheduler;
+
+import 'fake_prayers.dart';
 
 /// Flutter's own accessibility guidelines on every page, in both themes, so
 /// screen readers (the web app runs with semantics always on) get labelled,
@@ -48,6 +47,7 @@ void main() {
             final semantics = tester.ensureSemantics();
             await tester.pumpWidget(
               MyApp(
+                repository: fakePrayerRepository(),
                 initialLocation: page,
                 initialThemeMode: theme,
                 reminderScheduler: FakeScheduler(),
@@ -60,7 +60,11 @@ void main() {
               meetsGuideline(labeledTapTargetGuideline),
             );
             await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            // Needs a screenshot, which browser tests can't take; colours don't
+            // depend on the renderer, so the native run covers it.
+            if (!kIsWeb) {
+              await expectLater(tester, meetsGuideline(textContrastGuideline));
+            }
             semantics.dispose();
           },
           variant: platforms,
@@ -73,7 +77,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
-      MyApp(initialLocation: '/reminders', reminderScheduler: FakeScheduler()),
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/reminders',
+        reminderScheduler: FakeScheduler(),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text(Copy.addReminder));
@@ -81,7 +89,11 @@ void main() {
 
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    // Needs a screenshot, which browser tests can't take; colours don't
+    // depend on the renderer, so the native run covers it.
+    if (!kIsWeb) {
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    }
     semantics.dispose();
   }, variant: platforms);
 }

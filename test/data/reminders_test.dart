@@ -8,8 +8,6 @@ import 'package:vavaka/data/notification_scheduler.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/reminders.dart';
 
-import '../browser_skips.dart';
-
 class FakeScheduler implements ReminderScheduler {
   FakeScheduler({this.granted = true});
 
@@ -205,7 +203,8 @@ void main() {
       }
       expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
     },
-    skip: browserNeedsAssets,
+    // Checks the defaults against the bundled data, which browsers can't load.
+    skip: kIsWeb,
   );
 
   test('stores the attached prayer and can detach it', () async {
@@ -427,6 +426,7 @@ void main() {
         expect(at.isBefore(now.add(const Duration(days: 7))), isTrue);
       }
     },
-    skip: browserNeedsAssets,
+    // On web the scheduler takes its browser path whatever the platform.
+    skip: kIsWeb,
   );
 }

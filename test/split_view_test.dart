@@ -1,7 +1,3 @@
-// Loads the bundled prayer data (or reads files), which browser tests can't.
-@TestOn('vm')
-library;
-
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/material.dart';
@@ -14,6 +10,8 @@ import 'package:vavaka/screens/prayer_detail_screen.dart';
 import 'package:vavaka/widgets/frosted_surface.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 import 'package:vavaka/widgets/vavaka_tab_bar.dart';
+
+import 'fake_prayers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -37,9 +35,14 @@ void main() {
       ),
     ];
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Tariho aho').first);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
     await tester.pumpAndSettle();
 
     final tabBar = find.byType(VavakaTabBar);
@@ -53,7 +56,7 @@ void main() {
     tester.view.padding = const FakeViewPadding();
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
-    expect(find.textContaining('mamirapiratra'), findsOneWidget);
+    expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsOneWidget);
     expect(tester.getRect(reader).size, const Size(390, 844));
     expect(tabBar, findsNothing);
     expect(
@@ -63,7 +66,7 @@ void main() {
     expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
     expect(reader, findsNothing);
-    expect(find.textContaining('Beazo ireto zaza'), findsOneWidget);
+    expect(find.textContaining(fakePrayerTitle('ankizy-02')), findsOneWidget);
   });
 
   testWidgets('a horizontal fold keeps browsing and reading above the hinge', (
@@ -79,11 +82,16 @@ void main() {
       ),
     ];
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(tester.getRect(find.byType(VavakaTabBar)).bottom, 390);
-    await tester.tap(find.textContaining('Tariho aho').first);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(PrayerDetailScreen)).bottom, 390);
     expect(tester.takeException(), isNull);
@@ -96,7 +104,12 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(right: 32);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
     await tester.pumpAndSettle();
 
     final appBar = find.byType(VavakaAppBar);
@@ -117,7 +130,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        const MyApp(initialLocation: '/categories/ankizy'),
+        MyApp(
+          repository: fakePrayerRepository(),
+          initialLocation: '/categories/ankizy',
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -139,12 +155,17 @@ void main() {
             : const FakeViewPadding(right: 32);
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          const MyApp(initialLocation: '/categories/ankizy'),
+          MyApp(
+            repository: fakePrayerRepository(),
+            initialLocation: '/categories/ankizy',
+          ),
         );
         await tester.pumpAndSettle();
         expect(find.text('Vavaka Baháʼí'), findsOneWidget);
 
-        await tester.tap(find.textContaining('Tariho aho').first);
+        await tester.tap(
+          find.textContaining(fakePrayerTitle('ankizy-01')).first,
+        );
         await tester.pumpAndSettle();
 
         final tabBar = find.byType(VavakaTabBar);
@@ -158,13 +179,13 @@ void main() {
           expect(listPadding.left, 32);
           expect(readerPadding.left, 0);
           // List rows start past the cutout plus their usual 16dp margin.
-          final row = find.textContaining('Tariho aho').first;
+          final row = find.textContaining(fakePrayerTitle('ankizy-01')).first;
           expect(tester.getRect(row).left, greaterThanOrEqualTo(32 + 16));
         } else {
           expect(listPadding.right, 0);
           expect(readerPadding.right, 32);
           // Prayer text ends before the cutout plus the reader's 40dp margin.
-          final text = find.textContaining('mamirapiratra');
+          final text = find.textContaining(fakeParagraph('ankizy-01', 2));
           expect(tester.getRect(text).right, lessThanOrEqualTo(844 - 32 - 40));
         }
 
@@ -183,7 +204,12 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Vavaka Baháʼí'), findsOneWidget);
@@ -201,12 +227,12 @@ void main() {
     expect(welcomeStyle?.decoration, TextDecoration.none);
     expect(find.text('5 VAVAKA'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Tariho aho').first);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
     await tester.pumpAndSettle();
 
     // The list stays visible while the detail pane shows the reader.
-    expect(find.textContaining('Beazo ireto zaza'), findsOneWidget);
-    expect(find.textContaining('mamirapiratra'), findsOneWidget);
+    expect(find.textContaining(fakePrayerTitle('ankizy-02')), findsOneWidget);
+    expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsOneWidget);
     expect(find.text('Sokajy: Ankizy'), findsOneWidget);
     expect(find.text('Vavaka Baháʼí'), findsNothing);
   });
@@ -216,14 +242,19 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('Tariho aho').first);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Beazo ireto zaza'), findsNothing);
-    expect(find.textContaining('mamirapiratra'), findsOneWidget);
+    expect(find.textContaining(fakePrayerTitle('ankizy-02')), findsNothing);
+    expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsOneWidget);
   });
 
   testWidgets('settings slider updates an open tablet reader', (tester) async {
@@ -231,12 +262,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Tariho aho').first);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
     await tester.pumpAndSettle();
 
-    final paragraph = find.textContaining('mamirapiratra');
+    final paragraph = find.textContaining(fakeParagraph('ankizy-01', 2));
     expect(tester.widget<Text>(paragraph).style?.fontSize, 18);
 
     await tester.tap(find.byIcon(Icons.menu_book_outlined));

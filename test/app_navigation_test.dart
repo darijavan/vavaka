@@ -12,7 +12,7 @@ import 'package:vavaka/screens/category_detail_screen.dart';
 import 'package:vavaka/screens/category_list_screen.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
-import 'browser_skips.dart';
+import 'fake_prayers.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
   @override
@@ -72,7 +72,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('navigates from category list to prayer detail', (tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
     await pumpUntil(tester, find.text('Ankizy'));
 
     expect(find.text('Vavaka'), findsWidgets);
@@ -80,22 +80,22 @@ void main() {
     expect(find.text('Ankizy'), findsOneWidget);
 
     await tester.tap(find.text('Ankizy'));
-    final prayerTile = find.textContaining('Ry Andriamanitro! Tariho aho');
+    final prayerTile = find.textContaining(fakePrayerTitle('ankizy-01'));
     await pumpUntil(tester, prayerTile);
 
     expect(find.text('Ankizy'), findsWidgets);
     expect(prayerTile, findsOneWidget);
-    expect(find.textContaining("'Abdu'l-Bahá · 22 teny"), findsWidgets);
+    expect(find.textContaining('$fakeAuthor · 60 teny'), findsWidgets);
 
     await tester.tap(prayerTile);
-    await pumpUntil(tester, find.textContaining('fanaovanjiro hanazava'));
+    await pumpUntil(tester, find.textContaining(fakeParagraph('ankizy-01', 2)));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Ry Andriamanitro! Tariho aho'), findsWidgets);
-    expect(find.text("— 'Abdu'l-Bahá"), findsOneWidget);
-    expect(find.textContaining('fanaovanjiro hanazava'), findsOneWidget);
+    expect(find.textContaining(fakePrayerTitle('ankizy-01')), findsWidgets);
+    expect(find.text('— $fakeAuthor'), findsOneWidget);
+    expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsOneWidget);
 
-    final paragraph = find.textContaining('fanaovanjiro hanazava');
+    final paragraph = find.textContaining(fakeParagraph('ankizy-01', 2));
     Text paragraphText() => tester.widget<Text>(paragraph);
 
     expect(paragraphText().style?.fontSize, 18);
@@ -104,7 +104,7 @@ void main() {
     await tester.tap(increaseButton);
     await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
-  }, skip: browserNeedsAssets);
+  });
 
   testWidgets('back navigation accepts taps outside the chevron', (
     tester,

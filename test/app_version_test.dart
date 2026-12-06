@@ -1,4 +1,4 @@
-// Loads the bundled prayer data (or reads files), which browser tests can't.
+// Reads pubspec.yaml from disk, which browser tests can't.
 @TestOn('vm')
 library;
 

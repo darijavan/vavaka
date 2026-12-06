@@ -20,7 +20,7 @@ jobs:
       - run: flutter test
 
   # The web engine lays out text differently; catch that in a real browser.
-  # Tests that need the bundled prayer data run only in the job above.
+  # Tests of the real bundled data run only in the job above.
   test-chrome:
     runs-on: ubuntu-latest
     steps:
