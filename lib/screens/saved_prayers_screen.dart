@@ -126,8 +126,6 @@ class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
           );
     if (rows.isEmpty) {
       return SafeArea(
-        left: false,
-        right: false,
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

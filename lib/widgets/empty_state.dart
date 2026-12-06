@@ -22,7 +22,7 @@ class EmptyState extends StatelessWidget {
     final colors = VavakaColors.of(context);
     final insets = MediaQuery.paddingOf(context);
     return Padding(
-      padding: EdgeInsets.only(top: insets.top, bottom: insets.bottom),
+      padding: insets,
       child: Center(
         child: SingleChildScrollView(
           primary: false,

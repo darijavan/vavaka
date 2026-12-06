@@ -48,7 +48,12 @@ class SearchScreen extends HookWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: EdgeInsets.fromLTRB(
+              16 + MediaQuery.paddingOf(context).left,
+              16,
+              16 + MediaQuery.paddingOf(context).right,
+              8,
+            ),
             child: TextField(
               autofocus: true,
               style: VavakaText.callout.copyWith(color: colors.text),
