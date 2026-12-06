@@ -183,6 +183,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Vavaka Baháʼí'), findsOneWidget);
+    // Without a Material ancestor the welcome text gets the yellow
+    // double-underline fallback style.
+    final welcomeStyle = tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.text('Vavaka Baháʼí'),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .style;
+    expect(welcomeStyle?.decoration, TextDecoration.none);
     expect(find.text('5 VAVAKA'), findsOneWidget);
 
     await tester.tap(find.textContaining('Tariho aho').first);

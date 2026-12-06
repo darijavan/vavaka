@@ -229,34 +229,38 @@ class _Welcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
-    return SafeArea(
-      child: Center(
-        child: SizedBox(
-          width: 160,
-          child: SingleChildScrollView(
-            primary: false,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                NinePointedStar(size: 40, color: colors.accent),
-                const SizedBox(height: 24),
-                Text(
-                  'Vavaka Baháʼí',
-                  textAlign: TextAlign.center,
-                  style: VavakaText.title.copyWith(color: colors.text),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  "Safidio ny sokajy iray eo amin'ny ankavia mba hamakiana ireo "
-                  'vavaka misy ao aminy.',
-                  textAlign: TextAlign.center,
-                  style: VavakaText.callout.copyWith(
-                    color: colors.textSecondary,
-                    height: 24 / 15,
+    // Text outside a Material falls back to the yellow double-underline style.
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: Center(
+          child: SizedBox(
+            width: 160,
+            child: SingleChildScrollView(
+              primary: false,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  NinePointedStar(size: 40, color: colors.accent),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Vavaka Baháʼí',
+                    textAlign: TextAlign.center,
+                    style: VavakaText.title.copyWith(color: colors.text),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  Text(
+                    "Safidio ny sokajy iray eo amin'ny ankavia mba hamakiana ireo "
+                    'vavaka misy ao aminy.',
+                    textAlign: TextAlign.center,
+                    style: VavakaText.callout.copyWith(
+                      color: colors.textSecondary,
+                      height: 24 / 15,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
