@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.ridjvan" "\0"
+            VALUE "CompanyName", "Hajanirina Ridjvan RANDRIANANDRAINA" "\0"
             VALUE "FileDescription", "Vavaka" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "vavaka" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.ridjvan. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Hajanirina Ridjvan RANDRIANANDRAINA. All rights reserved." "\0"
             VALUE "OriginalFilename", "vavaka.exe" "\0"
             VALUE "ProductName", "Vavaka" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

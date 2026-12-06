@@ -9,9 +9,9 @@ import 'reminders.dart';
 
 /// [ReminderScheduler] backed by flutter_local_notifications. The plugin is
 /// set up on first use, which is at launch once [onOpenPrayer] is called.
-/// Without the plugin (tests) that setup fails quietly. Windows and Linux
-/// can't repeat scheduled notifications, so there reminders never ask for
-/// permission and nothing is scheduled.
+/// Without the plugin (tests) that setup fails quietly. The plugin can't
+/// repeat scheduled notifications on Windows or schedule any on Linux, so
+/// there reminders never ask for permission and nothing is scheduled.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   static bool get _supported => const {
