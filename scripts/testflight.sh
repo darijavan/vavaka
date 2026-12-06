@@ -15,9 +15,16 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
+PINNED=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
+flutter --version | head -1 | grep -q "^Flutter $PINNED " ||
+  { echo "Flutter $PINNED (from .fvmrc) is required; switch with: fvm use $PINNED" >&2; exit 1; }
+
+flutter analyze
+flutter test
+
 rm -rf build/ios/ipa  # altool gets exactly one .ipa
-# TestFlight rejects a reused build number; the commit count only goes up.
-flutter build ipa --release --build-number="$(git rev-list --count HEAD)"
+# Same build number scheme as Xcode Cloud: Unix time only goes up, whichever path builds.
+flutter build ipa --release --build-number="$(date +%s)"
 
 xcrun altool --upload-app --type ios \
   --file build/ios/ipa/*.ipa \
