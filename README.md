@@ -89,9 +89,12 @@ Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `sk
 
 The source code is released under the [MIT License](LICENSE).
 
-The MIT License does not cover the prayer texts in `data/`. They are Bahá'í writings in Malagasy
-translation, and their copyright stays with their respective holders. Ask the rights holders before
-reusing them outside this app.
+The MIT License does not cover the contents of `data/`. They are Bahá'í writings in Malagasy
+translation, and their copyright stays with their rights holders; reuse outside this app requires
+their permission.
+
+The agent skills in `.agents/skills/` (linked from `.claude/skills/`) are third-party and keep their
+upstream licenses; see `skills-lock.json` for their sources.
 
 The bundled Hanken Grotesk and Spectral fonts are under the SIL Open Font License; see
 `assets/fonts/*-OFL.txt`.
