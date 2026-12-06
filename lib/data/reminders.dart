@@ -349,6 +349,9 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
       [...reminders]..sort(
         (a, b) => a._minutesOfDay != b._minutesOfDay
             ? a._minutesOfDay - b._minutesOfDay
+            // Same time: by first weekday, so Monday ones come first.
+            : a.weekdays.first != b.weekdays.first
+            ? a.weekdays.first - b.weekdays.first
             : a.days - b.days,
       );
 }

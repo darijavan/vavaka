@@ -1,3 +1,5 @@
+import 'data/reminders.dart';
+
 /// Malagasy UI copy that the Figma file does not define yet (tooltips,
 /// errors, empty states). These are drafts pending review by a native
 /// speaker; copy that exists in Figma stays inline next to its widget.
@@ -40,9 +42,11 @@ abstract final class Copy {
   static const reminderTime = 'Ora';
   static const saveReminder = 'Tehirizo';
   static const cancelReminderEdit = 'Hanafoana';
-  static const reminderTimeInUse = 'Efa misy fampahatsiahivana amin’io ora io.';
+  static const reminderTimeInUse =
+      'Efa misy fampahatsiahivana amin’io ora sy andro io.';
   static const tooManyReminders =
-      'Tsy afaka mihoatra ny 64 ny fampahatsiahivana voalahatra. '
+      'Tsy afaka mihoatra ny ${Reminders.maxNotifications} isan-kerinandro ny '
+      'fampahatsiahivana: isaina avy ny andro voafidy. '
       'Esory ny sasany na ahenao ny andro.';
   static const reminderSaveFailed = 'Tsy voatahiry ny fampahatsiahivana.';
   static const deleteReminder = 'Fafao';

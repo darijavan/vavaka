@@ -266,7 +266,10 @@ class _ReminderEditor extends HookWidget {
                     onSelected:
                         saving.value || days.value == Reminder.dayBit(weekday)
                         ? null
-                        : (_) => days.value ^= Reminder.dayBit(weekday),
+                        : (_) {
+                            days.value ^= Reminder.dayBit(weekday);
+                            error.value = null;
+                          },
                   ),
               ],
             ),

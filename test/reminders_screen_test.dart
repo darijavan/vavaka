@@ -184,6 +184,39 @@ void main() {
     expect(scheduler.scheduled!.map((r) => r.weekdays.length), [5, 2]);
   });
 
+  testWidgets('says why a switch past the notification cap stays off', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: [
+        for (var i = 0; i < Reminders.maxNotifications; i++)
+          Reminder(hour: i ~/ 60, minute: i % 60).encode(),
+        const Reminder(hour: 23, minute: 0, enabled: false).encode(),
+      ],
+    });
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.dragUntilVisible(
+      find.text('23:00'),
+      find.byType(ListView),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.text('23:00'),
+      matching: find.byType(InkWell),
+    );
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+
+    expect(find.text(Copy.tooManyReminders), findsOneWidget);
+    expect(scheduler.scheduled, isNull);
+  });
+
   testWidgets('first launch lists the defaults with the switch first', (
     tester,
   ) async {
