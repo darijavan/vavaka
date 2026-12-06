@@ -15,6 +15,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
+rm -rf build/ios/ipa  # altool gets exactly one .ipa
 # TestFlight rejects a reused build number; the commit count only goes up.
 flutter build ipa --release --build-number="$(git rev-list --count HEAD)"
 
