@@ -9,9 +9,16 @@ import 'reminders.dart';
 
 /// [ReminderScheduler] backed by flutter_local_notifications. The plugin is
 /// set up on first use, which is at launch once [onOpenPrayer] is called.
-/// Without the plugin (tests, desktop) that setup fails quietly.
+/// Without the plugin (tests) that setup fails quietly. Windows and Linux
+/// can't repeat scheduled notifications, so there reminders never ask for
+/// permission and nothing is scheduled.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
+  static bool get _supported => const {
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+  }.contains(defaultTargetPlatform);
   Future<void>? _ready;
   void Function(String prayerId)? _open;
 
@@ -22,6 +29,13 @@ class LocalNotificationScheduler implements ReminderScheduler {
       importance: Importance.high,
     ),
     iOS: DarwinNotificationDetails(),
+    macOS: DarwinNotificationDetails(),
+  );
+
+  static const _darwinSettings = DarwinInitializationSettings(
+    requestAlertPermission: false,
+    requestBadgePermission: false,
+    requestSoundPermission: false,
   );
 
   Future<void> _init() => _ready ??= () async {
@@ -33,11 +47,8 @@ class LocalNotificationScheduler implements ReminderScheduler {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestBadgePermission: false,
-          requestSoundPermission: false,
-        ),
+        iOS: _darwinSettings,
+        macOS: _darwinSettings,
       ),
       onDidReceiveNotificationResponse: (response) =>
           _openPayload(response.payload),
@@ -51,6 +62,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   void onOpenPrayer(void Function(String prayerId) open) {
     _open = open;
+    if (!_supported) return;
     () async {
       // After the first frame: setup parses the whole timezone database.
       await Future<void>.microtask(() {});
@@ -68,6 +80,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
 
   @override
   Future<bool> requestPermission() async {
+    if (!_supported) return false;
     await _init();
     return switch (defaultTargetPlatform) {
       TargetPlatform.android =>
@@ -84,12 +97,20 @@ class LocalNotificationScheduler implements ReminderScheduler {
                 >()
                 ?.requestPermissions(alert: true, sound: true) ??
             false,
+      TargetPlatform.macOS =>
+        await _plugin
+                .resolvePlatformSpecificImplementation<
+                  MacOSFlutterLocalNotificationsPlugin
+                >()
+                ?.requestPermissions(alert: true, sound: true) ??
+            false,
       _ => false,
     };
   }
 
   @override
   Future<void> schedule(List<Reminder> reminders) async {
+    if (!_supported) return;
     await _init();
     await _plugin.cancelAllPendingNotifications();
     final now = tz.TZDateTime.now(tz.local);
