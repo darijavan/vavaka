@@ -9,9 +9,11 @@ Future<void> main() async {
   // meanwhile, so a saved dark theme doesn't flash light on launch.
   var themeMode = ThemeMode.light;
   try {
-    themeMode = await SharedPreferencesThemeModeStore().loadThemeMode();
+    themeMode = await SharedPreferencesThemeModeStore().loadThemeMode().timeout(
+      const Duration(seconds: 1),
+    );
   } catch (_) {
-    // Start with the default theme rather than not starting at all.
+    // On error or timeout, start with the default theme rather than not at all.
   }
   runApp(MyApp(initialThemeMode: themeMode));
 }
