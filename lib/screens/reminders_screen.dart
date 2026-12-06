@@ -14,7 +14,7 @@ import '../widgets/error_message.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
-/// "Tsiahy" tab: daily prayer reminders, as in the Figma "07 · Reminders"
+/// "Tsiahy" tab: prayer reminders, as in the Figma "07 · Reminders"
 /// (empty) and "07b · Reminders list" frames.
 class RemindersScreen extends HookWidget {
   const RemindersScreen({
@@ -30,11 +30,11 @@ class RemindersScreen extends HookWidget {
   Widget build(BuildContext context) {
     final items = useValueListenable(reminders);
 
-    void notifyIfDenied(bool granted) {
-      if (!granted && context.mounted) {
+    void notifyIfRefused(ReminderResult result) {
+      if (resultMessage(result) case final message? when context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text(Copy.permissionDenied)));
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     }
 
@@ -79,7 +79,7 @@ class RemindersScreen extends HookWidget {
                       const Divider(height: 1, indent: 8, endIndent: 8),
                     _ReminderRow(
                       reminder: reminder,
-                      onEnabledChanged: (enabled) async => notifyIfDenied(
+                      onEnabledChanged: (enabled) async => notifyIfRefused(
                         await reminders.setEnabled(reminder, enabled),
                       ),
                       onEdit: () => edit(reminder),
@@ -96,6 +96,19 @@ class RemindersScreen extends HookWidget {
     );
   }
 }
+
+/// Why a reminder change was refused; null when it was saved.
+String? resultMessage(ReminderResult result) => switch (result) {
+  ReminderResult.saved => null,
+  ReminderResult.permissionDenied => Copy.permissionDenied,
+  ReminderResult.timeInUse => Copy.reminderTimeInUse,
+  ReminderResult.tooMany => Copy.tooManyReminders,
+};
+
+/// "Isan'andro" for every day, otherwise the weekday names.
+String daysLabel(Reminder reminder) => reminder.days == Reminder.everyDay
+    ? Copy.daily
+    : [for (final d in reminder.weekdays) Copy.weekdays[d - 1]].join(', ');
 
 class _ReminderEditor extends HookWidget {
   const _ReminderEditor({
@@ -125,6 +138,7 @@ class _ReminderEditor extends HookWidget {
     );
     final label = useTextEditingController(text: existing?.label);
     final prayer = useState(existing?.prayer);
+    final days = useState(existing?.days ?? Reminder.everyDay);
     final saving = useState(false);
     final error = useState<String?>(null);
 
@@ -142,25 +156,20 @@ class _ReminderEditor extends HookWidget {
     Future<void> save() async {
       if (saving.value) return;
       final TimeOfDay(:hour, :minute) = time.value;
-      final inUse = reminders.value?.any(
-        (r) =>
-            r.hour == hour &&
-            r.minute == minute &&
-            (r.hour != existing?.hour || r.minute != existing?.minute),
-      );
-      if (inUse == true) {
+      if (reminders.clashes(hour, minute, days.value, except: existing)) {
         error.value = Copy.reminderTimeInUse;
         return;
       }
       saving.value = true;
       error.value = null;
       try {
-        final saved = existing == null
+        final result = existing == null
             ? await reminders.add(
                 hour,
                 minute,
                 label: label.text,
                 prayer: prayer.value,
+                days: days.value,
               )
             : await reminders.edit(
                 existing,
@@ -168,14 +177,13 @@ class _ReminderEditor extends HookWidget {
                 minute: minute,
                 label: label.text,
                 prayer: prayer.value,
+                days: days.value,
               );
         if (!context.mounted) return;
-        if (saved) {
+        if (result == ReminderResult.saved) {
           Navigator.of(context).pop();
         } else {
-          error.value = existing == null
-              ? Copy.permissionDenied
-              : Copy.reminderTimeInUse;
+          error.value = resultMessage(result);
         }
       } catch (_) {
         if (context.mounted) error.value = Copy.reminderSaveFailed;
@@ -231,6 +239,39 @@ class _ReminderEditor extends HookWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: Text(
+              Copy.reminderDays,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            container: true,
+            label: Copy.reminderDays,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (var weekday = 1; weekday <= 7; weekday++)
+                  FilterChip(
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    label: Text(Copy.weekdays[weekday - 1]),
+                    selected: days.value & Reminder.dayBit(weekday) != 0,
+                    // The last selected day stays on: a reminder needs a day.
+                    onSelected:
+                        saving.value || days.value == Reminder.dayBit(weekday)
+                        ? null
+                        : (_) {
+                            days.value ^= Reminder.dayBit(weekday);
+                            error.value = null;
+                          },
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -338,8 +379,8 @@ class _ReminderRow extends StatelessWidget {
                     ),
                   const SizedBox(height: 2),
                   Text(
-                    [Copy.daily, ?reminder.prayer?.title].join(' · '),
-                    maxLines: 1,
+                    [daysLabel(reminder), ?reminder.prayer?.title].join(' · '),
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: VavakaText.footnote.copyWith(
                       color: colors.textSecondary,

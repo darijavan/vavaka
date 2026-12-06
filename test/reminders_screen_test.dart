@@ -115,6 +115,108 @@ void main() {
     expect(scheduler.scheduled!.single.label, 'Fiomanana');
   });
 
+  testWidgets('limits a reminder to chosen weekdays', (tester) async {
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    // Turn off every day but Monday, then try Monday: the last selected
+    // day can't be turned off.
+    for (final day in [...Copy.weekdays.skip(1), Copy.weekdays.first]) {
+      await tester.ensureVisible(find.text(day));
+      await tester.tap(find.text(day));
+      await tester.pump();
+    }
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alatsinainy'), findsOneWidget);
+    expect(scheduler.scheduled!.single.weekdays, [DateTime.monday]);
+    expect(find.text(Copy.daily), findsNothing);
+  });
+
+  testWidgets('adds a weekend reminder at the time of a weekday one', (
+    tester,
+  ) async {
+    final weekdays = [
+      for (var d = DateTime.monday; d <= DateTime.friday; d++) d,
+    ].fold(0, (mask, d) => mask | Reminder.dayBit(d));
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: [
+        Reminder(hour: 7, minute: 0, days: weekdays).encode(),
+      ],
+    });
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> addAtSeven(List<String> offDays) async {
+      await tester.tap(find.text(Copy.addReminder));
+      await tester.pumpAndSettle();
+      expect(pickedTime(tester), (6, 0));
+      await tester.drag(find.text('06').first, const Offset(0, -32));
+      await tester.pumpAndSettle();
+      for (final day in offDays) {
+        await tester.ensureVisible(find.text(day));
+        await tester.tap(find.text(day));
+        await tester.pump();
+      }
+      await tester.tap(find.text(Copy.saveReminder));
+      await tester.pumpAndSettle();
+    }
+
+    // Saturday + Monday overlaps the weekday reminder on Monday.
+    await addAtSeven(['Talata', 'Alarobia', 'Alakamisy', 'Zoma', 'Alahady']);
+    expect(find.text(Copy.reminderTimeInUse), findsOneWidget);
+    await tester.tap(find.text(Copy.cancelReminderEdit));
+    await tester.pumpAndSettle();
+
+    await addAtSeven(Copy.weekdays.take(5).toList());
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('07:00'), findsNWidgets(2));
+    expect(find.text('Asabotsy, Alahady'), findsOneWidget);
+    expect(scheduler.scheduled!.map((r) => r.weekdays.length), [5, 2]);
+  });
+
+  testWidgets('says why a switch past the notification cap stays off', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: [
+        for (var i = 0; i < Reminders.maxNotifications; i++)
+          Reminder(hour: i ~/ 60, minute: i % 60).encode(),
+        const Reminder(hour: 23, minute: 0, enabled: false).encode(),
+      ],
+    });
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.dragUntilVisible(
+      find.text('23:00'),
+      find.byType(ListView),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.text('23:00'),
+      matching: find.byType(InkWell),
+    );
+    await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+
+    expect(find.text(Copy.tooManyReminders), findsOneWidget);
+    expect(scheduler.scheduled, isNull);
+  });
+
   testWidgets('first launch lists the defaults with the switch first', (
     tester,
   ) async {
@@ -147,6 +249,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(Copy.choosePrayer));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Copy.choosePrayer));
     await tester.pumpAndSettle();

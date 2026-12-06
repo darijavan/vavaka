@@ -17,7 +17,12 @@ class Reminder {
     this.enabled = true,
     this.label = '',
     this.prayer,
+    this.days = everyDay,
   });
+
+  /// [days] bit for each weekday, Monday ([DateTime.monday]) first.
+  static int dayBit(int weekday) => 1 << (weekday - 1);
+  static const everyDay = 0x7F;
 
   /// Parses the JSON written by [encode], or the older `HH:MM:1` with an
   /// optional label after the third colon.
@@ -29,6 +34,15 @@ class Reminder {
         final minute = json['minute'] as int;
         if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
         final prayerId = json['prayerId'] as String?;
+        var days = everyDay;
+        if (json['days'] case final List<dynamic> weekdays) {
+          days = 0;
+          for (final weekday in weekdays.cast<int>()) {
+            if (weekday < 1 || weekday > 7) return null;
+            days |= dayBit(weekday);
+          }
+          if (days == 0) return null;
+        }
         return Reminder(
           hour: hour,
           minute: minute,
@@ -37,6 +51,7 @@ class Reminder {
           prayer: prayerId == null
               ? null
               : (id: prayerId, title: json['prayerTitle'] as String? ?? ''),
+          days: days,
         );
       } catch (_) {
         return null;
@@ -62,6 +77,15 @@ class Reminder {
   final String label;
   final ReminderPrayer? prayer;
 
+  /// Bit mask of the weekdays it rings on; see [dayBit].
+  final int days;
+
+  /// Weekdays it rings on, Monday first, as [DateTime.weekday] values.
+  List<int> get weekdays => [
+    for (var weekday = 1; weekday <= 7; weekday++)
+      if (days & dayBit(weekday) != 0) weekday,
+  ];
+
   String get timeLabel =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
@@ -74,9 +98,15 @@ class Reminder {
       'prayerId': prayer.id,
       'prayerTitle': prayer.title,
     },
+    if (days != everyDay) 'days': weekdays,
   });
 
   int get _minutesOfDay => hour * 60 + minute;
+
+  /// Time and days identify a reminder: clashing ones can't be saved, so no
+  /// two reminders share both.
+  bool _sameAs(Reminder other) =>
+      _minutesOfDay == other._minutesOfDay && days == other.days;
 
   Reminder copyWith({bool? enabled}) => Reminder(
     hour: hour,
@@ -84,6 +114,7 @@ class Reminder {
     enabled: enabled ?? this.enabled,
     label: label,
     prayer: prayer,
+    days: days,
   );
 
   @override
@@ -93,10 +124,11 @@ class Reminder {
       other.minute == minute &&
       other.enabled == enabled &&
       other.label == label &&
-      other.prayer == prayer;
+      other.prayer == prayer &&
+      other.days == days;
 
   @override
-  int get hashCode => Object.hash(hour, minute, enabled, label, prayer);
+  int get hashCode => Object.hash(hour, minute, enabled, label, prayer, days);
 }
 
 abstract class ReminderStore {
@@ -151,7 +183,7 @@ class SharedPreferencesReminderStore implements ReminderStore {
   }
 }
 
-/// Delivers daily notifications for the enabled reminders.
+/// Delivers the notifications for the enabled reminders.
 abstract class ReminderScheduler {
   /// Asks the OS for permission to notify; false when refused.
   Future<bool> requestPermission();
@@ -164,7 +196,10 @@ abstract class ReminderScheduler {
   void onOpenPrayer(void Function(String prayerId) open);
 }
 
-/// Daily reminders, sorted by time, shared with the Tsiahy screen.
+/// Outcome of a change that schedules notifications.
+enum ReminderResult { saved, permissionDenied, timeInUse, tooMany }
+
+/// Prayer reminders, sorted by time, shared with the Tsiahy screen.
 class Reminders extends ValueNotifier<List<Reminder>?> {
   Reminders(this._store, this._scheduler) : super(null) {
     _pendingUpdate = _store.loadReminders().then<void>(
@@ -173,46 +208,73 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     );
   }
 
+  /// iOS keeps at most 64 pending notifications; the cap applies everywhere
+  /// so reminders behave the same on every device.
+  static const maxNotifications = 64;
+
   final ReminderStore _store;
   final ReminderScheduler _scheduler;
   late Future<void> _pendingUpdate;
 
-  /// Returns false when notification permission was refused.
-  Future<bool> add(
+  /// Whether a reminder other than [except] rings at this time on one of
+  /// [days]. Reminders at the same time on different days don't clash.
+  bool clashes(int hour, int minute, int days, {Reminder? except}) =>
+      (value ?? const <Reminder>[]).any(
+        (r) => _clash(r, hour, minute, days, except),
+      );
+
+  static bool _clash(
+    Reminder r,
+    int hour,
+    int minute,
+    int days,
+    Reminder? except,
+  ) =>
+      r.hour == hour &&
+      r.minute == minute &&
+      r.days & days != 0 &&
+      (except == null || !r._sameAs(except));
+
+  Future<ReminderResult> add(
     int hour,
     int minute, {
     String label = '',
     ReminderPrayer? prayer,
+    int days = Reminder.everyDay,
   }) async {
-    if (!await _scheduler.requestPermission()) return false;
-    return _update(
-      (reminders) => [
-        ...reminders.where((r) => r.hour != hour || r.minute != minute),
+    if (!await _scheduler.requestPermission()) {
+      return ReminderResult.permissionDenied;
+    }
+    return _update((reminders) {
+      if (reminders.any((r) => _clash(r, hour, minute, days, null))) {
+        return null;
+      }
+      return [
+        ...reminders,
         Reminder(
           hour: hour,
           minute: minute,
           label: label.trim(),
           prayer: prayer,
+          days: days,
         ),
-      ],
-    );
+      ];
+    });
   }
 
-  /// Returns false if another reminder already uses the requested time.
-  Future<bool> edit(
+  Future<ReminderResult> edit(
     Reminder reminder, {
     required int hour,
     required int minute,
     required String label,
     required ReminderPrayer? prayer,
+    required int days,
   }) => _update((reminders) {
-    final index = reminders.indexWhere(
-      (r) => r._minutesOfDay == reminder._minutesOfDay,
-    );
-    final collision = reminders.indexWhere(
-      (r) => r.hour == hour && r.minute == minute,
-    );
-    if (index == -1 || (collision != -1 && collision != index)) return null;
+    final index = reminders.indexWhere((r) => r._sameAs(reminder));
+    if (index == -1 ||
+        reminders.any((r) => _clash(r, hour, minute, days, reminder))) {
+      return null;
+    }
     return [
       for (final (i, r) in reminders.indexed)
         i == index
@@ -222,37 +284,42 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
                 enabled: r.enabled,
                 label: label.trim(),
                 prayer: prayer,
+                days: days,
               )
             : r,
     ];
   });
 
-  /// Returns false when enabling needed a permission that was refused.
-  Future<bool> setEnabled(Reminder reminder, bool enabled) async {
-    if (enabled && !await _scheduler.requestPermission()) return false;
+  Future<ReminderResult> setEnabled(Reminder reminder, bool enabled) async {
+    if (enabled && !await _scheduler.requestPermission()) {
+      return ReminderResult.permissionDenied;
+    }
     return _update(
       (reminders) => [
         for (final r in reminders)
-          r._minutesOfDay == reminder._minutesOfDay
-              ? r.copyWith(enabled: enabled)
-              : r,
+          r._sameAs(reminder) ? r.copyWith(enabled: enabled) : r,
       ],
     );
   }
 
   Future<void> remove(Reminder reminder) async {
     await _update(
-      (reminders) => [
-        ...reminders.where((r) => r._minutesOfDay != reminder._minutesOfDay),
-      ],
+      (reminders) => [...reminders.where((r) => !r._sameAs(reminder))],
     );
   }
 
-  Future<bool> _update(List<Reminder>? Function(List<Reminder>) change) {
+  /// [change] returns null when the new time clashes with another reminder.
+  Future<ReminderResult> _update(
+    List<Reminder>? Function(List<Reminder>) change,
+  ) {
     final update = _pendingUpdate.then((_) async {
       final previous = value ?? const <Reminder>[];
       final reminders = change(previous);
-      if (reminders == null) return false;
+      if (reminders == null) return ReminderResult.timeInUse;
+      if (notificationCount(reminders) > maxNotifications &&
+          notificationCount(reminders) > notificationCount(previous)) {
+        return ReminderResult.tooMany;
+      }
       final sorted = List<Reminder>.unmodifiable(_sorted(reminders));
       try {
         await _scheduler.schedule(sorted);
@@ -262,13 +329,29 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
         rethrow;
       }
       value = sorted;
-      return true;
+      return ReminderResult.saved;
     });
     // Queue edits so an earlier reschedule cannot overwrite a newer one.
     _pendingUpdate = update.then<void>((_) {}, onError: (Object _) {});
     return update;
   }
 
+  /// Pending notifications [reminders] need: one per daily reminder, one per
+  /// chosen weekday otherwise.
+  static int notificationCount(List<Reminder> reminders) => reminders
+      .where((r) => r.enabled)
+      .fold(
+        0,
+        (sum, r) => sum + (r.days == Reminder.everyDay ? 1 : r.weekdays.length),
+      );
+
   static List<Reminder> _sorted(List<Reminder> reminders) =>
-      [...reminders]..sort((a, b) => a._minutesOfDay - b._minutesOfDay);
+      [...reminders]..sort(
+        (a, b) => a._minutesOfDay != b._minutesOfDay
+            ? a._minutesOfDay - b._minutesOfDay
+            // Same time: by first weekday, so Monday ones come first.
+            : a.weekdays.first != b.weekdays.first
+            ? a.weekdays.first - b.weekdays.first
+            : a.days - b.days,
+      );
 }
