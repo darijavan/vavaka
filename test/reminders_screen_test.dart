@@ -99,9 +99,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(pickedTime(tester), (6, 0));
     // One row up on the hour wheel, two on the minute wheel.
-    await tester.drag(find.text('6'), const Offset(0, -32));
+    await tester.drag(find.text('06').first, const Offset(0, -32));
     await tester.pumpAndSettle();
-    await tester.drag(find.text('00'), const Offset(0, -64));
+    await tester.drag(find.text('00').last, const Offset(0, -64));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Fiomanana');

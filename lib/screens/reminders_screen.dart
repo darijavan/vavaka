@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -189,30 +190,46 @@ class _ReminderEditor extends HookWidget {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            Copy.reminderTime,
-            style: Theme.of(context).textTheme.labelLarge,
+          ExcludeSemantics(
+            child: Text(
+              Copy.reminderTime,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
           ),
-          // A 24-hour wheel shows only numbers, so it needs no translation
-          // (Flutter has no Malagasy picker strings).
+          // A 24-hour wheel shows only numbers; _WheelLocalizations covers
+          // the rest, as Flutter has no Malagasy picker strings.
           SizedBox(
             height: 150,
-            child: AbsorbPointer(
-              absorbing: saving.value,
-              child: CupertinoDatePicker(
-                mode: CupertinoDatePickerMode.time,
-                use24hFormat: true,
-                initialDateTime: DateTime(
-                  2000,
-                  1,
-                  1,
-                  time.value.hour,
-                  time.value.minute,
+            child: Semantics(
+              container: true,
+              label: Copy.reminderTime,
+              child: Listener(
+                onPointerDown: (_) => FocusScope.of(context).unfocus(),
+                child: Opacity(
+                  opacity: saving.value ? 0.5 : 1,
+                  child: AbsorbPointer(
+                    absorbing: saving.value,
+                    child: Localizations.override(
+                      context: context,
+                      delegates: const [_WheelLocalizations.delegate],
+                      child: CupertinoDatePicker(
+                        mode: CupertinoDatePickerMode.time,
+                        use24hFormat: true,
+                        initialDateTime: DateTime(
+                          2000,
+                          1,
+                          1,
+                          time.value.hour,
+                          time.value.minute,
+                        ),
+                        onDateTimeChanged: (value) {
+                          time.value = TimeOfDay.fromDateTime(value);
+                          error.value = null;
+                        },
+                      ),
+                    ),
+                  ),
                 ),
-                onDateTimeChanged: (value) {
-                  time.value = TimeOfDay.fromDateTime(value);
-                  error.value = null;
-                },
               ),
             ),
           ),
@@ -484,4 +501,37 @@ class _PrayerPicker extends HookWidget {
       ),
     );
   }
+}
+
+/// The time wheel's only strings: hours padded as "06" like the minutes, and
+/// Malagasy screen-reader labels (Flutter has none for Malagasy).
+class _WheelLocalizations extends DefaultCupertinoLocalizations {
+  const _WheelLocalizations();
+
+  static const delegate = _WheelLocalizationsDelegate();
+
+  @override
+  String datePickerHour(int hour) => hour.toString().padLeft(2, '0');
+
+  @override
+  String datePickerHourSemanticsLabel(int hour) => '$hour ${Copy.hours}';
+
+  @override
+  String datePickerMinuteSemanticsLabel(int minute) =>
+      '$minute ${Copy.minutes}';
+}
+
+class _WheelLocalizationsDelegate
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _WheelLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) =>
+      SynchronousFuture(const _WheelLocalizations());
+
+  @override
+  bool shouldReload(_WheelLocalizationsDelegate old) => false;
 }
