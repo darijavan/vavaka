@@ -115,6 +115,30 @@ void main() {
     expect(scheduler.scheduled!.single.label, 'Fiomanana');
   });
 
+  testWidgets('limits a reminder to chosen weekdays', (tester) async {
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    // Turn off every day but Monday, then try Monday: the last selected
+    // day can't be turned off.
+    for (final day in [...Copy.weekdays.skip(1), Copy.weekdays.first]) {
+      await tester.ensureVisible(find.text(day));
+      await tester.tap(find.text(day));
+      await tester.pump();
+    }
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alatsinainy'), findsOneWidget);
+    expect(scheduler.scheduled!.single.weekdays, [DateTime.monday]);
+    expect(find.text(Copy.daily), findsNothing);
+  });
+
   testWidgets('first launch lists the defaults with the switch first', (
     tester,
   ) async {
@@ -147,6 +171,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(Copy.choosePrayer));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Copy.choosePrayer));
     await tester.pumpAndSettle();

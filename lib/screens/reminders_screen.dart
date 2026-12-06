@@ -97,6 +97,11 @@ class RemindersScreen extends HookWidget {
   }
 }
 
+/// "Isan'andro" for every day, otherwise the weekday names.
+String daysLabel(Reminder reminder) => reminder.days == Reminder.everyDay
+    ? Copy.daily
+    : [for (final d in reminder.weekdays) Copy.weekdays[d - 1]].join(', ');
+
 class _ReminderEditor extends HookWidget {
   const _ReminderEditor({
     required this.reminders,
@@ -125,6 +130,7 @@ class _ReminderEditor extends HookWidget {
     );
     final label = useTextEditingController(text: existing?.label);
     final prayer = useState(existing?.prayer);
+    final days = useState(existing?.days ?? Reminder.everyDay);
     final saving = useState(false);
     final error = useState<String?>(null);
 
@@ -161,6 +167,7 @@ class _ReminderEditor extends HookWidget {
                 minute,
                 label: label.text,
                 prayer: prayer.value,
+                days: days.value,
               )
             : await reminders.edit(
                 existing,
@@ -168,6 +175,7 @@ class _ReminderEditor extends HookWidget {
                 minute: minute,
                 label: label.text,
                 prayer: prayer.value,
+                days: days.value,
               );
         if (!context.mounted) return;
         if (saved) {
@@ -232,6 +240,32 @@ class _ReminderEditor extends HookWidget {
                 ),
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            Copy.reminderDays,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (var weekday = 1; weekday <= 7; weekday++)
+                FilterChip(
+                  showCheckmark: false,
+                  visualDensity: VisualDensity.compact,
+                  label: Text(Copy.weekdays[weekday - 1]),
+                  selected: days.value & Reminder.dayBit(weekday) != 0,
+                  onSelected: saving.value
+                      ? null
+                      : (selected) {
+                          final next = days.value ^ Reminder.dayBit(weekday);
+                          // Keep at least one day.
+                          if (next != 0) days.value = next;
+                        },
+                ),
+            ],
           ),
           const SizedBox(height: 12),
           TextField(
@@ -338,7 +372,7 @@ class _ReminderRow extends StatelessWidget {
                     ),
                   const SizedBox(height: 2),
                   Text(
-                    [Copy.daily, ?reminder.prayer?.title].join(' · '),
+                    [daysLabel(reminder), ?reminder.prayer?.title].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: VavakaText.footnote.copyWith(

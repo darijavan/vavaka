@@ -95,26 +95,49 @@ class LocalNotificationScheduler implements ReminderScheduler {
     final now = tz.TZDateTime.now(tz.local);
     for (final (index, reminder) in reminders.indexed) {
       if (!reminder.enabled) continue;
-      var next = tz.TZDateTime(
+      tz.TZDateTime on(int dayOffset) => tz.TZDateTime(
         tz.local,
         now.year,
         now.month,
-        now.day,
+        now.day + dayOffset,
         reminder.hour,
         reminder.minute,
       );
-      if (!next.isAfter(now)) next = next.add(const Duration(days: 1));
-      await _plugin.zonedSchedule(
-        id: index,
-        title: reminder.label.isEmpty ? Copy.reminderTitle : reminder.label,
-        body: reminder.prayer?.title ?? Copy.reminderBody,
-        payload: reminder.prayer?.id,
-        scheduledDate: next,
-        notificationDetails: _details,
-        // Inexact delivery avoids the exact-alarm permission on Android 14+.
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.time,
-      );
+      final daily = reminder.days == Reminder.everyDay;
+      // Daily: one repeating notification. Otherwise one per weekday, each
+      // repeating weekly; ids stay unique as index * 8 + weekday.
+      for (final weekday in daily ? [0] : reminder.weekdays) {
+        var offset = 0;
+        while (!on(offset).isAfter(now) ||
+            (weekday != 0 && on(offset).weekday != weekday)) {
+          offset++;
+        }
+        await _schedule(
+          id: index * 8 + weekday,
+          reminder: reminder,
+          at: on(offset),
+          repeat: daily
+              ? DateTimeComponents.time
+              : DateTimeComponents.dayOfWeekAndTime,
+        );
+      }
     }
   }
+
+  Future<void> _schedule({
+    required int id,
+    required Reminder reminder,
+    required tz.TZDateTime at,
+    required DateTimeComponents repeat,
+  }) => _plugin.zonedSchedule(
+    id: id,
+    title: reminder.label.isEmpty ? Copy.reminderTitle : reminder.label,
+    body: reminder.prayer?.title ?? Copy.reminderBody,
+    payload: reminder.prayer?.id,
+    scheduledDate: at,
+    notificationDetails: _details,
+    // Inexact delivery avoids the exact-alarm permission on Android 14+.
+    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    matchDateTimeComponents: repeat,
+  );
 }

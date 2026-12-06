@@ -17,7 +17,12 @@ class Reminder {
     this.enabled = true,
     this.label = '',
     this.prayer,
+    this.days = everyDay,
   });
+
+  /// [days] bit for each weekday, Monday ([DateTime.monday]) first.
+  static int dayBit(int weekday) => 1 << (weekday - 1);
+  static const everyDay = 0x7F;
 
   /// Parses the JSON written by [encode], or the older `HH:MM:1` with an
   /// optional label after the third colon.
@@ -29,6 +34,15 @@ class Reminder {
         final minute = json['minute'] as int;
         if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
         final prayerId = json['prayerId'] as String?;
+        var days = everyDay;
+        if (json['days'] case final List<dynamic> weekdays) {
+          days = 0;
+          for (final weekday in weekdays.cast<int>()) {
+            if (weekday < 1 || weekday > 7) return null;
+            days |= dayBit(weekday);
+          }
+          if (days == 0) return null;
+        }
         return Reminder(
           hour: hour,
           minute: minute,
@@ -37,6 +51,7 @@ class Reminder {
           prayer: prayerId == null
               ? null
               : (id: prayerId, title: json['prayerTitle'] as String? ?? ''),
+          days: days,
         );
       } catch (_) {
         return null;
@@ -62,6 +77,15 @@ class Reminder {
   final String label;
   final ReminderPrayer? prayer;
 
+  /// Bit mask of the weekdays it rings on; see [dayBit].
+  final int days;
+
+  /// Weekdays it rings on, Monday first, as [DateTime.weekday] values.
+  List<int> get weekdays => [
+    for (var weekday = 1; weekday <= 7; weekday++)
+      if (days & dayBit(weekday) != 0) weekday,
+  ];
+
   String get timeLabel =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
@@ -74,6 +98,7 @@ class Reminder {
       'prayerId': prayer.id,
       'prayerTitle': prayer.title,
     },
+    if (days != everyDay) 'days': weekdays,
   });
 
   int get _minutesOfDay => hour * 60 + minute;
@@ -84,6 +109,7 @@ class Reminder {
     enabled: enabled ?? this.enabled,
     label: label,
     prayer: prayer,
+    days: days,
   );
 
   @override
@@ -93,10 +119,11 @@ class Reminder {
       other.minute == minute &&
       other.enabled == enabled &&
       other.label == label &&
-      other.prayer == prayer;
+      other.prayer == prayer &&
+      other.days == days;
 
   @override
-  int get hashCode => Object.hash(hour, minute, enabled, label, prayer);
+  int get hashCode => Object.hash(hour, minute, enabled, label, prayer, days);
 }
 
 abstract class ReminderStore {
@@ -183,6 +210,7 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     int minute, {
     String label = '',
     ReminderPrayer? prayer,
+    int days = Reminder.everyDay,
   }) async {
     if (!await _scheduler.requestPermission()) return false;
     return _update(
@@ -193,6 +221,7 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
           minute: minute,
           label: label.trim(),
           prayer: prayer,
+          days: days,
         ),
       ],
     );
@@ -205,6 +234,7 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     required int minute,
     required String label,
     required ReminderPrayer? prayer,
+    required int days,
   }) => _update((reminders) {
     final index = reminders.indexWhere(
       (r) => r._minutesOfDay == reminder._minutesOfDay,
@@ -222,6 +252,7 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
                 enabled: r.enabled,
                 label: label.trim(),
                 prayer: prayer,
+                days: days,
               )
             : r,
     ];

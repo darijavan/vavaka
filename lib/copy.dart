@@ -21,8 +21,19 @@ abstract final class Copy {
 
   // Reminders (Tsiahy). The list layout is in the Figma "07b · Reminders
   // list" frames; the wording there is a draft too.
-  static const remindersLabel = "Fampahatsiahivana isan'andro";
+  static const remindersLabel = 'Fampahatsiahivana';
   static const daily = "Isan'andro";
+  static const reminderDays = 'Andro';
+  // Monday first, as DateTime.weekday counts.
+  static const weekdays = [
+    'Alatsinainy',
+    'Talata',
+    'Alarobia',
+    'Alakamisy',
+    'Zoma',
+    'Asabotsy',
+    'Alahady',
+  ];
   static const addReminder = 'Hanampy fampahatsiahivana';
   static const editReminder = 'Ovay ny fampahatsiahivana';
   static const reminderLabel = 'Lohateny';

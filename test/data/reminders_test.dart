@@ -75,6 +75,7 @@ void main() {
           minute: 0,
           label: 'Vavaka',
           prayer: null,
+          days: Reminder.everyDay,
         ),
         isFalse,
       );
@@ -86,6 +87,7 @@ void main() {
           minute: 30,
           label: '  Vavaka: maraina  ',
           prayer: null,
+          days: Reminder.everyDay,
         ),
         isTrue,
       );
@@ -111,6 +113,7 @@ void main() {
           minute: 30,
           label: '  ',
           prayer: null,
+          days: Reminder.everyDay,
         ),
         isTrue,
       );
@@ -185,8 +188,24 @@ void main() {
       minute: 0,
       label: 'Vavaka: maraina',
       prayer: null,
+      days: Reminder.everyDay,
     );
     expect(reminders.value!.single.prayer, isNull);
+  });
+
+  test('keeps chosen weekdays and reads old reminders as daily', () async {
+    final reminders = await loaded(FakeScheduler());
+    final weekdays =
+        Reminder.dayBit(DateTime.monday) | Reminder.dayBit(DateTime.friday);
+
+    await reminders.add(7, 0, days: weekdays);
+    final stored = await SharedPreferencesReminderStore().loadReminders();
+    expect(stored.single.weekdays, [DateTime.monday, DateTime.friday]);
+    expect(
+      Reminder.decode('{"hour":7,"minute":0,"enabled":true}')!.days,
+      Reminder.everyDay,
+    );
+    expect(Reminder.decode('07:00:1')!.days, Reminder.everyDay);
   });
 
   test('ignores malformed stored values', () async {
@@ -196,6 +215,8 @@ void main() {
         'x',
         '{"hour":24,"minute":0,"enabled":true}',
         '{"hour":"7"}',
+        '{"hour":7,"minute":0,"enabled":true,"days":[]}',
+        '{"hour":7,"minute":0,"enabled":true,"days":[8]}',
         '07:05:0',
       ],
     });
@@ -237,11 +258,20 @@ void main() {
           prayer: (id: 'andro-manelanelana-01', title: 'Ry Andriamanitro ô'),
         ),
         const Reminder(hour: 20, minute: 0),
+        Reminder(
+          hour: 21,
+          minute: 30,
+          days:
+              Reminder.dayBit(DateTime.monday) |
+              Reminder.dayBit(DateTime.friday),
+        ),
       ]);
 
       expect(calls.map((call) => call.method), [
         'initialize',
         'cancelAllPendingNotifications',
+        'zonedSchedule',
+        'zonedSchedule',
         'zonedSchedule',
         'zonedSchedule',
       ]);
@@ -252,6 +282,28 @@ void main() {
       expect(calls[3].arguments['title'], Copy.reminderTitle);
       expect(calls[3].arguments['body'], Copy.reminderBody);
       expect(calls[3].arguments['payload'], isEmpty);
+      expect(
+        calls[2].arguments['matchDateTimeComponents'],
+        DateTimeComponents.time.index,
+      );
+      // Weekday reminders repeat weekly, one notification per chosen day.
+      final weekly = calls.sublist(4);
+      expect(weekly.map((call) => call.arguments['id']), [16 + 1, 16 + 5]);
+      for (final (call, weekday) in [
+        (weekly[0], DateTime.monday),
+        (weekly[1], DateTime.friday),
+      ]) {
+        expect(
+          call.arguments['matchDateTimeComponents'],
+          DateTimeComponents.dayOfWeekAndTime.index,
+        );
+        final at = DateTime.parse(call.arguments['scheduledDateTime']);
+        expect((at.weekday, at.hour, at.minute), (weekday, 21, 30));
+        expect(
+          at.isAfter(DateTime.now().toUtc().subtract(const Duration(hours: 1))),
+          isTrue,
+        );
+      }
     },
   );
 }
