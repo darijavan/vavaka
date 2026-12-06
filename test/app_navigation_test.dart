@@ -12,6 +12,8 @@ import 'package:vavaka/screens/category_detail_screen.dart';
 import 'package:vavaka/screens/category_list_screen.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
+import 'browser_skips.dart';
+
 class _MissingCategoryRepository extends PrayerRepository {
   @override
   Future<PrayerCategory> findCategoryBySlug(String slug) {
@@ -102,7 +104,7 @@ void main() {
     await tester.tap(increaseButton);
     await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
-  });
+  }, skip: browserNeedsAssets);
 
   testWidgets('back navigation accepts taps outside the chevron', (
     tester,

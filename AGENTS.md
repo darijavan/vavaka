@@ -102,6 +102,12 @@ Flutter's accessibility tree on at startup and marks its content as Malagasy (`l
 contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
 tab is open, because browsers can't schedule notifications.
 
+CI also runs `flutter test --platform chrome`, since the web engine lays out text differently.
+The browser test runner doesn't serve bundled assets, so tests that load the prayer data are
+native-only: `@TestOn('vm')` on whole files, or `skip: browserNeedsAssets`
+(`test/browser_skips.dart`) on single tests. Give new tests a fake repository where they can
+run in Chrome too.
+
 Flutter UI convention: use `flutter_hooks` for screen and component lifecycle/local state. Prefer
 `HookWidget` for hook-driven widgets, and `HookConsumerWidget` when Riverpod is introduced. Keep
 domain models and repositories independent of Flutter hooks.

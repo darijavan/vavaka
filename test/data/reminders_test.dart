@@ -8,6 +8,8 @@ import 'package:vavaka/data/notification_scheduler.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/reminders.dart';
 
+import '../browser_skips.dart';
+
 class FakeScheduler implements ReminderScheduler {
   FakeScheduler({this.granted = true});
 
@@ -176,29 +178,35 @@ void main() {
     },
   );
 
-  test('first launch shows the default reminders off until saved', () async {
-    SharedPreferences.setMockInitialValues({});
-    final reminders = await loaded(FakeScheduler());
+  test(
+    'first launch shows the default reminders off until saved',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final reminders = await loaded(FakeScheduler());
 
-    expect(reminders.value!.map((r) => (r.timeLabel, r.label, r.enabled)), [
-      ('06:00', 'Vavaka ny maraina', false),
-      ('20:00', 'Vavaka ny hariva', false),
-    ]);
-    // Each default opens the first prayer of the matching category.
-    final repository = PrayerRepository();
-    for (final (reminder, category) in [
-      (reminders.value![0], 'maraina'),
-      (reminders.value![1], 'hariva'),
-    ]) {
-      final first = (await repository.findCategoryBySlug(category)).prayers[0];
-      expect(reminder.prayer, (id: first.id, title: first.title));
-    }
+      expect(reminders.value!.map((r) => (r.timeLabel, r.label, r.enabled)), [
+        ('06:00', 'Vavaka ny maraina', false),
+        ('20:00', 'Vavaka ny hariva', false),
+      ]);
+      // Each default opens the first prayer of the matching category.
+      final repository = PrayerRepository();
+      for (final (reminder, category) in [
+        (reminders.value![0], 'maraina'),
+        (reminders.value![1], 'hariva'),
+      ]) {
+        final first = (await repository.findCategoryBySlug(
+          category,
+        )).prayers[0];
+        expect(reminder.prayer, (id: first.id, title: first.title));
+      }
 
-    for (final reminder in reminders.value!) {
-      await reminders.remove(reminder);
-    }
-    expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
-  });
+      for (final reminder in reminders.value!) {
+        await reminders.remove(reminder);
+      }
+      expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
+    },
+    skip: browserNeedsAssets,
+  );
 
   test('stores the attached prayer and can detach it', () async {
     final reminders = await loaded(FakeScheduler());
@@ -419,5 +427,6 @@ void main() {
         expect(at.isBefore(now.add(const Duration(days: 7))), isTrue);
       }
     },
+    skip: browserNeedsAssets,
   );
 }

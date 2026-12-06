@@ -1,3 +1,7 @@
+// Loads the bundled prayer data (or reads files), which browser tests can't.
+@TestOn('vm')
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
