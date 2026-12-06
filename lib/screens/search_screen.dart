@@ -115,9 +115,9 @@ class _Results extends StatelessWidget {
 
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(
-        16,
+        16 + MediaQuery.paddingOf(context).left,
         8,
-        16,
+        16 + MediaQuery.paddingOf(context).right,
         16 + MediaQuery.paddingOf(context).bottom,
       ),
       itemCount: matches.length + 1,

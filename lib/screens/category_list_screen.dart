@@ -54,9 +54,9 @@ class CategoryListScreen extends HookWidget {
         AsyncSnapshot(data: final List<PrayerCategory> categories) =>
           ListView.separated(
             padding: EdgeInsets.fromLTRB(
-              12,
+              12 + MediaQuery.paddingOf(context).left,
               MediaQuery.paddingOf(context).top,
-              12,
+              12 + MediaQuery.paddingOf(context).right,
               MediaQuery.paddingOf(context).bottom,
             ),
             itemCount: categories.length,

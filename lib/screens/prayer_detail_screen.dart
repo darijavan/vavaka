@@ -233,9 +233,9 @@ class PrayerDetailScreen extends HookWidget {
                 ? null
                 : const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              inset,
+              inset + MediaQuery.paddingOf(context).left,
               MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
-              inset,
+              inset + MediaQuery.paddingOf(context).right,
               MediaQuery.paddingOf(context).bottom + 16,
             ),
             children: [

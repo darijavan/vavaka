@@ -77,9 +77,9 @@ class _CategoryBody extends StatelessWidget {
     final colors = VavakaColors.of(context);
     return ListView(
       padding: EdgeInsets.fromLTRB(
-        16,
+        16 + MediaQuery.paddingOf(context).left,
         MediaQuery.paddingOf(context).top + (showHeader ? 0 : 8),
-        16,
+        16 + MediaQuery.paddingOf(context).right,
         16 + MediaQuery.paddingOf(context).bottom,
       ),
       children: [

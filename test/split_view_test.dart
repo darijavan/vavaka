@@ -153,9 +153,15 @@ void main() {
         if (side == 'left') {
           expect(listPadding.left, 32);
           expect(readerPadding.left, 0);
+          // List rows start past the cutout plus their usual 16dp margin.
+          final row = find.textContaining('Tariho aho').first;
+          expect(tester.getRect(row).left, greaterThanOrEqualTo(32 + 16));
         } else {
           expect(listPadding.right, 0);
           expect(readerPadding.right, 32);
+          // Prayer text ends before the cutout plus the reader's 40dp margin.
+          final text = find.textContaining('mamirapiratra');
+          expect(tester.getRect(text).right, lessThanOrEqualTo(844 - 32 - 40));
         }
 
         await tester.tap(find.text('Tsiahy'));
