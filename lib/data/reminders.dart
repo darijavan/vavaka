@@ -204,7 +204,7 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     required int hour,
     required int minute,
     required String label,
-    ReminderPrayer? prayer,
+    required ReminderPrayer? prayer,
   }) => _update((reminders) {
     final index = reminders.indexWhere(
       (r) => r._minutesOfDay == reminder._minutesOfDay,

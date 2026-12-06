@@ -69,7 +69,13 @@ void main() {
       expect(original.label, isEmpty);
 
       expect(
-        await reminders.edit(original, hour: 9, minute: 0, label: 'Vavaka'),
+        await reminders.edit(
+          original,
+          hour: 9,
+          minute: 0,
+          label: 'Vavaka',
+          prayer: null,
+        ),
         isFalse,
       );
       expect(scheduler.scheduled, isNull);
@@ -79,6 +85,7 @@ void main() {
           hour: 10,
           minute: 30,
           label: '  Vavaka: maraina  ',
+          prayer: null,
         ),
         isTrue,
       );
@@ -98,7 +105,13 @@ void main() {
       );
       final edited = reminders.value!.last;
       expect(
-        await reminders.edit(edited, hour: 10, minute: 30, label: '  '),
+        await reminders.edit(
+          edited,
+          hour: 10,
+          minute: 30,
+          label: '  ',
+          prayer: null,
+        ),
         isTrue,
       );
       expect(scheduler.scheduled!.last.label, isEmpty);
@@ -171,6 +184,7 @@ void main() {
       hour: 7,
       minute: 0,
       label: 'Vavaka: maraina',
+      prayer: null,
     );
     expect(reminders.value!.single.prayer, isNull);
   });

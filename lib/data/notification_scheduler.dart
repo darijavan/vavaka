@@ -8,8 +8,8 @@ import '../copy.dart';
 import 'reminders.dart';
 
 /// [ReminderScheduler] backed by flutter_local_notifications. The plugin is
-/// only touched on first use, so tests and screens that never schedule
-/// anything need no platform channel.
+/// set up on first use, which is at launch once [onOpenPrayer] is called.
+/// Without the plugin (tests, desktop) that setup fails quietly.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
@@ -52,12 +52,18 @@ class LocalNotificationScheduler implements ReminderScheduler {
   void onOpenPrayer(void Function(String prayerId) open) {
     _open = open;
     () async {
-      await _init();
-      final launch = await _plugin.getNotificationAppLaunchDetails();
-      if (launch?.didNotificationLaunchApp ?? false) {
-        _openPayload(launch!.notificationResponse?.payload);
+      // After the first frame: setup parses the whole timezone database.
+      await Future<void>.microtask(() {});
+      try {
+        await _init();
+        final launch = await _plugin.getNotificationAppLaunchDetails();
+        if (launch?.didNotificationLaunchApp ?? false) {
+          _openPayload(launch!.notificationResponse?.payload);
+        }
+      } catch (error) {
+        debugPrint('Notification setup failed: $error');
       }
-    }().catchError((Object _) {}); // No plugin (tests, desktop): no taps.
+    }();
   }
 
   @override
