@@ -80,6 +80,9 @@ class Reminder {
   /// Bit mask of the weekdays it rings on; see [dayBit].
   final int days;
 
+  /// Whether it rings on [weekday], a [DateTime.weekday] value.
+  bool ringsOn(int weekday) => days & dayBit(weekday) != 0;
+
   /// Weekdays it rings on, Monday first, as [DateTime.weekday] values.
   List<int> get weekdays => [
     for (var weekday = 1; weekday <= 7; weekday++)
@@ -306,6 +309,16 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     await _update(
       (reminders) => [...reminders.where((r) => !r._sameAs(reminder))],
     );
+  }
+
+  /// Schedules the saved reminders again, for platforms that only schedule
+  /// a limited time ahead or only while the app runs.
+  Future<void> reschedule() {
+    final update = _pendingUpdate.then(
+      (_) => _scheduler.schedule(value ?? const []),
+    );
+    _pendingUpdate = update.then<void>((_) {}, onError: (Object _) {});
+    return update;
   }
 
   /// [change] returns null when the new time clashes with another reminder.

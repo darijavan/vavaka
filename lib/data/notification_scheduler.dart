@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -9,10 +11,20 @@ import 'reminders.dart';
 
 /// [ReminderScheduler] backed by flutter_local_notifications. The plugin is
 /// set up on first use, which is at launch once [onOpenPrayer] is called.
-/// Without the plugin (tests, desktop) that setup fails quietly.
+/// Without the plugin (tests) that setup fails quietly.
+///
+/// The plugin can't repeat notifications on Windows or schedule any on Linux.
+/// Windows instead gets one-off notifications for the next [_windowsDays]
+/// days, renewed by [Reminders.reschedule] at launch. Linux shows each
+/// reminder from a timer, so only while the app is running.
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
+  Timer? _linuxTicker;
+
+  // ponytail: reminders stop if the app isn't opened for four weeks; schedule
+  // further ahead if that turns out to matter.
+  static const _windowsDays = 28;
   void Function(String prayerId)? _open;
 
   static const _details = NotificationDetails(
@@ -22,6 +34,13 @@ class LocalNotificationScheduler implements ReminderScheduler {
       importance: Importance.high,
     ),
     iOS: DarwinNotificationDetails(),
+    macOS: DarwinNotificationDetails(),
+  );
+
+  static const _darwinSettings = DarwinInitializationSettings(
+    requestAlertPermission: false,
+    requestBadgePermission: false,
+    requestSoundPermission: false,
   );
 
   Future<void> _init() => _ready ??= () async {
@@ -33,10 +52,15 @@ class LocalNotificationScheduler implements ReminderScheduler {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(
-          requestAlertPermission: false,
-          requestBadgePermission: false,
-          requestSoundPermission: false,
+        iOS: _darwinSettings,
+        macOS: _darwinSettings,
+        linux: LinuxInitializationSettings(
+          defaultActionName: Copy.openReminder,
+        ),
+        windows: WindowsInitializationSettings(
+          appName: 'Vavaka',
+          appUserModelId: 'Ridjvan.Vavaka',
+          guid: 'a5d8eb2e-c2ad-4d28-aa7a-980061a1a967',
         ),
       ),
       onDidReceiveNotificationResponse: (response) =>
@@ -84,6 +108,15 @@ class LocalNotificationScheduler implements ReminderScheduler {
                 >()
                 ?.requestPermissions(alert: true, sound: true) ??
             false,
+      TargetPlatform.macOS =>
+        await _plugin
+                .resolvePlatformSpecificImplementation<
+                  MacOSFlutterLocalNotificationsPlugin
+                >()
+                ?.requestPermissions(alert: true, sound: true) ??
+            false,
+      // Neither asks before showing notifications.
+      TargetPlatform.windows || TargetPlatform.linux => true,
       _ => false,
     };
   }
@@ -91,6 +124,17 @@ class LocalNotificationScheduler implements ReminderScheduler {
   @override
   Future<void> schedule(List<Reminder> reminders) async {
     await _init();
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.linux:
+        _tickOnLinux(reminders);
+      case TargetPlatform.windows:
+        await _scheduleOnWindows(reminders);
+      case _:
+        await _scheduleRepeating(reminders);
+    }
+  }
+
+  Future<void> _scheduleRepeating(List<Reminder> reminders) async {
     await _plugin.cancelAllPendingNotifications();
     final now = tz.TZDateTime.now(tz.local);
     for (final (index, reminder) in reminders.indexed) {
@@ -124,6 +168,70 @@ class LocalNotificationScheduler implements ReminderScheduler {
     }
   }
 
+  /// One notification per occurrence; ids are index * [_windowsDays] + day.
+  Future<void> _scheduleOnWindows(List<Reminder> reminders) async {
+    // Also clears shown ones; the plugin can only clear both together.
+    await _plugin.cancelAll();
+    final now = tz.TZDateTime.now(tz.local);
+    for (final (index, reminder) in reminders.indexed) {
+      if (!reminder.enabled) continue;
+      for (var day = 0; day < _windowsDays; day++) {
+        final at = tz.TZDateTime(
+          tz.local,
+          now.year,
+          now.month,
+          now.day + day,
+          reminder.hour,
+          reminder.minute,
+        );
+        if (!at.isAfter(now) || !reminder.ringsOn(at.weekday)) continue;
+        await _plugin.zonedSchedule(
+          id: index * _windowsDays + day,
+          title: _title(reminder),
+          body: _body(reminder),
+          payload: reminder.prayer?.id,
+          scheduledDate: at,
+          notificationDetails: _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
+    }
+  }
+
+  /// Checks every 20 seconds, so no minute is missed while awake.
+  void _tickOnLinux(List<Reminder> reminders) {
+    _linuxTicker?.cancel();
+    if (!reminders.any((r) => r.enabled)) return;
+    var last = DateTime.now();
+    _linuxTicker = Timer.periodic(const Duration(seconds: 20), (_) {
+      final now = DateTime.now();
+      final sameMinute = now.minute == last.minute && now.hour == last.hour;
+      last = now;
+      if (sameMinute) return;
+      for (final (index, reminder) in reminders.indexed) {
+        if (reminder.enabled &&
+            reminder.hour == now.hour &&
+            reminder.minute == now.minute &&
+            reminder.ringsOn(now.weekday)) {
+          _plugin
+              .show(
+                id: index,
+                title: _title(reminder),
+                body: _body(reminder),
+                notificationDetails: _details,
+                payload: reminder.prayer?.id,
+              )
+              .catchError((Object e) => debugPrint('Reminder failed: $e'));
+        }
+      }
+    });
+  }
+
+  static String _title(Reminder reminder) =>
+      reminder.label.isEmpty ? Copy.reminderTitle : reminder.label;
+  static String _body(Reminder reminder) =>
+      reminder.prayer?.title ?? Copy.reminderBody;
+
   Future<void> _schedule({
     required int id,
     required Reminder reminder,
@@ -131,8 +239,8 @@ class LocalNotificationScheduler implements ReminderScheduler {
     required DateTimeComponents repeat,
   }) => _plugin.zonedSchedule(
     id: id,
-    title: reminder.label.isEmpty ? Copy.reminderTitle : reminder.label,
-    body: reminder.prayer?.title ?? Copy.reminderBody,
+    title: _title(reminder),
+    body: _body(reminder),
     payload: reminder.prayer?.id,
     scheduledDate: at,
     notificationDetails: _details,

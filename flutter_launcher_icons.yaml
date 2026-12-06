@@ -11,3 +11,9 @@ flutter_launcher_icons:
   # Older Xcode versions use these PNGs. Newer versions use Runner/AppIcon.icon.
   ios: true
   remove_alpha_ios: true
+
+  macos:
+    generate: true
+  windows:
+    generate: true
+    icon_size: 256

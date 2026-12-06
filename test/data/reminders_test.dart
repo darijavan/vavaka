@@ -121,6 +121,22 @@ void main() {
     },
   );
 
+  test('reschedule schedules the saved reminders after loading', () async {
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: [
+        const Reminder(hour: 7, minute: 0, days: 0x01).encode(),
+      ],
+    });
+    final scheduler = FakeScheduler();
+    final reminders = Reminders(SharedPreferencesReminderStore(), scheduler);
+
+    await reminders.reschedule();
+
+    expect(scheduler.scheduled!.single.timeLabel, '07:00');
+    expect(scheduler.scheduled!.single.ringsOn(DateTime.monday), isTrue);
+    expect(scheduler.scheduled!.single.ringsOn(DateTime.tuesday), isFalse);
+  });
+
   test(
     'disabling and removing reschedule; refused permission changes nothing',
     () async {
