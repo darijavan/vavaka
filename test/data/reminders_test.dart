@@ -12,6 +12,10 @@ class FakeScheduler implements ReminderScheduler {
 
   bool granted;
   List<Reminder>? scheduled;
+  void Function(String prayerId)? open;
+
+  @override
+  void onOpenPrayer(void Function(String prayerId) open) => this.open = open;
 
   @override
   Future<bool> requestPermission() async => granted;
@@ -150,9 +154,36 @@ void main() {
     expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
   });
 
+  test('stores the attached prayer and can detach it', () async {
+    final reminders = await loaded(FakeScheduler());
+    const prayer = (id: 'andro-manelanelana-01', title: 'Ry Andriamanitro ô');
+
+    await reminders.add(7, 0, label: 'Vavaka: maraina', prayer: prayer);
+    final stored = await SharedPreferencesReminderStore().loadReminders();
+    expect(stored.single.prayer, prayer);
+    expect(stored.single.label, 'Vavaka: maraina');
+
+    await reminders.setEnabled(stored.single, false);
+    expect(reminders.value!.single.prayer, prayer);
+
+    await reminders.edit(
+      reminders.value!.single,
+      hour: 7,
+      minute: 0,
+      label: 'Vavaka: maraina',
+    );
+    expect(reminders.value!.single.prayer, isNull);
+  });
+
   test('ignores malformed stored values', () async {
     SharedPreferences.setMockInitialValues({
-      SharedPreferencesReminderStore.preferenceKey: ['25:00:1', 'x', '07:05:0'],
+      SharedPreferencesReminderStore.preferenceKey: [
+        '25:00:1',
+        'x',
+        '{"hour":24,"minute":0,"enabled":true}',
+        '{"hour":"7"}',
+        '07:05:0',
+      ],
     });
     final reminders = await loaded(FakeScheduler());
 
@@ -185,7 +216,12 @@ void main() {
       });
 
       await LocalNotificationScheduler().schedule([
-        const Reminder(hour: 7, minute: 45, label: 'Vavaka: maraina'),
+        const Reminder(
+          hour: 7,
+          minute: 45,
+          label: 'Vavaka: maraina',
+          prayer: (id: 'andro-manelanelana-01', title: 'Ry Andriamanitro ô'),
+        ),
         const Reminder(hour: 20, minute: 0),
       ]);
 
@@ -197,7 +233,11 @@ void main() {
       ]);
       expect(calls[2].arguments['title'], 'Vavaka: maraina');
       expect(calls[2].arguments['scheduledDateTime'], endsWith('T07:45:00'));
+      expect(calls[2].arguments['payload'], 'andro-manelanelana-01');
+      expect(calls[2].arguments['body'], 'Ry Andriamanitro ô');
       expect(calls[3].arguments['title'], Copy.reminderTitle);
+      expect(calls[3].arguments['body'], Copy.reminderBody);
+      expect(calls[3].arguments['payload'], isEmpty);
     },
   );
 }

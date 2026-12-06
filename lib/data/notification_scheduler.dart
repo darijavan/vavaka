@@ -13,6 +13,7 @@ import 'reminders.dart';
 class LocalNotificationScheduler implements ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
+  void Function(String prayerId)? _open;
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -38,8 +39,26 @@ class LocalNotificationScheduler implements ReminderScheduler {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (response) =>
+          _openPayload(response.payload),
     );
   }();
+
+  void _openPayload(String? prayerId) {
+    if (prayerId != null && prayerId.isNotEmpty) _open?.call(prayerId);
+  }
+
+  @override
+  void onOpenPrayer(void Function(String prayerId) open) {
+    _open = open;
+    () async {
+      await _init();
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        _openPayload(launch!.notificationResponse?.payload);
+      }
+    }().catchError((Object _) {}); // No plugin (tests, desktop): no taps.
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -82,7 +101,8 @@ class LocalNotificationScheduler implements ReminderScheduler {
       await _plugin.zonedSchedule(
         id: index,
         title: reminder.label.isEmpty ? Copy.reminderTitle : reminder.label,
-        body: Copy.reminderBody,
+        body: reminder.prayer?.title ?? Copy.reminderBody,
+        payload: reminder.prayer?.id,
         scheduledDate: next,
         notificationDetails: _details,
         // Inexact delivery avoids the exact-alarm permission on Android 14+.

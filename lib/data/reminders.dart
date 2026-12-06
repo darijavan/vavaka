@@ -1,7 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../copy.dart';
+
+/// The prayer a reminder opens; the title is kept so rows and notifications
+/// can show it without loading the prayer data.
+typedef ReminderPrayer = ({String id, String title});
 
 @immutable
 class Reminder {
@@ -10,10 +16,32 @@ class Reminder {
     required this.minute,
     this.enabled = true,
     this.label = '',
+    this.prayer,
   });
 
-  /// Parses `HH:MM:1` with an optional label after the third colon.
+  /// Parses the JSON written by [encode], or the older `HH:MM:1` with an
+  /// optional label after the third colon.
   static Reminder? decode(String value) {
+    if (value.startsWith('{')) {
+      try {
+        final json = jsonDecode(value) as Map<String, dynamic>;
+        final hour = json['hour'] as int;
+        final minute = json['minute'] as int;
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+        final prayerId = json['prayerId'] as String?;
+        return Reminder(
+          hour: hour,
+          minute: minute,
+          enabled: json['enabled'] as bool,
+          label: json['label'] as String? ?? '',
+          prayer: prayerId == null
+              ? null
+              : (id: prayerId, title: json['prayerTitle'] as String? ?? ''),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
     final parts = value.split(':');
     if (parts.length < 3) return null;
     final hour = int.tryParse(parts[0]);
@@ -32,24 +60,31 @@ class Reminder {
   final int minute;
   final bool enabled;
   final String label;
+  final ReminderPrayer? prayer;
 
   String get timeLabel =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  String encode() {
-    final timeAndStatus = '$timeLabel:${enabled ? 1 : 0}';
-    return label.isEmpty ? timeAndStatus : '$timeAndStatus:$label';
-  }
+  String encode() => jsonEncode({
+    'hour': hour,
+    'minute': minute,
+    'enabled': enabled,
+    if (label.isNotEmpty) 'label': label,
+    if (prayer case final prayer?) ...{
+      'prayerId': prayer.id,
+      'prayerTitle': prayer.title,
+    },
+  });
 
   int get _minutesOfDay => hour * 60 + minute;
 
-  Reminder copyWith({int? hour, int? minute, bool? enabled, String? label}) =>
-      Reminder(
-        hour: hour ?? this.hour,
-        minute: minute ?? this.minute,
-        enabled: enabled ?? this.enabled,
-        label: label ?? this.label,
-      );
+  Reminder copyWith({bool? enabled}) => Reminder(
+    hour: hour,
+    minute: minute,
+    enabled: enabled ?? this.enabled,
+    label: label,
+    prayer: prayer,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -57,10 +92,11 @@ class Reminder {
       other.hour == hour &&
       other.minute == minute &&
       other.enabled == enabled &&
-      other.label == label;
+      other.label == label &&
+      other.prayer == prayer;
 
   @override
-  int get hashCode => Object.hash(hour, minute, enabled, label);
+  int get hashCode => Object.hash(hour, minute, enabled, label, prayer);
 }
 
 abstract class ReminderStore {
@@ -103,6 +139,10 @@ abstract class ReminderScheduler {
 
   /// Replaces every scheduled notification with [reminders].
   Future<void> schedule(List<Reminder> reminders);
+
+  /// Calls [open] with the prayer of a tapped notification, including the
+  /// one that launched the app.
+  void onOpenPrayer(void Function(String prayerId) open);
 }
 
 /// Daily reminders, sorted by time, shared with the Tsiahy screen.
@@ -119,12 +159,22 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
   late Future<void> _pendingUpdate;
 
   /// Returns false when notification permission was refused.
-  Future<bool> add(int hour, int minute, {String label = ''}) async {
+  Future<bool> add(
+    int hour,
+    int minute, {
+    String label = '',
+    ReminderPrayer? prayer,
+  }) async {
     if (!await _scheduler.requestPermission()) return false;
     return _update(
       (reminders) => [
         ...reminders.where((r) => r.hour != hour || r.minute != minute),
-        Reminder(hour: hour, minute: minute, label: label.trim()),
+        Reminder(
+          hour: hour,
+          minute: minute,
+          label: label.trim(),
+          prayer: prayer,
+        ),
       ],
     );
   }
@@ -135,6 +185,7 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     required int hour,
     required int minute,
     required String label,
+    ReminderPrayer? prayer,
   }) => _update((reminders) {
     final index = reminders.indexWhere(
       (r) => r._minutesOfDay == reminder._minutesOfDay,
@@ -146,7 +197,13 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
     return [
       for (final (i, r) in reminders.indexed)
         i == index
-            ? r.copyWith(hour: hour, minute: minute, label: label.trim())
+            ? Reminder(
+                hour: hour,
+                minute: minute,
+                enabled: r.enabled,
+                label: label.trim(),
+                prayer: prayer,
+              )
             : r,
     ];
   });
