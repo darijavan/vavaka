@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../copy.dart';
+
 @immutable
 class Reminder {
   const Reminder({
@@ -70,13 +72,19 @@ abstract class ReminderStore {
 class SharedPreferencesReminderStore implements ReminderStore {
   static const preferenceKey = 'daily_reminders';
 
+  /// Shown until the user first saves; off, so nothing asks for permission
+  /// until a switch is turned on.
+  static const defaults = [
+    Reminder(hour: 6, minute: 0, enabled: false, label: Copy.morningPrayer),
+    Reminder(hour: 20, minute: 0, enabled: false, label: Copy.eveningPrayer),
+  ];
+
   @override
   Future<List<Reminder>> loadReminders() async {
     final preferences = await SharedPreferences.getInstance();
-    return [
-      for (final value in preferences.getStringList(preferenceKey) ?? const [])
-        ?Reminder.decode(value),
-    ];
+    final stored = preferences.getStringList(preferenceKey);
+    if (stored == null) return defaults;
+    return [for (final value in stored) ?Reminder.decode(value)];
   }
 
   @override

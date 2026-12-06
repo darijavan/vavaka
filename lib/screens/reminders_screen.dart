@@ -219,9 +219,11 @@ class _ReminderRow extends StatelessWidget {
     return InkWell(
       onTap: onEdit,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
         child: Row(
           children: [
+            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,7 +258,6 @@ class _ReminderRow extends StatelessWidget {
                 ],
               ),
             ),
-            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
             IconButton(
               tooltip: Copy.deleteReminder,
               onPressed: onDelete,

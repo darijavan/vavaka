@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/app.dart';
+import 'package:vavaka/data/reminders.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/theme.dart';
@@ -255,7 +256,9 @@ void main() {
   });
 
   testWidgets('reminders tab shows the designed empty state', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: <String>[],
+    });
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 

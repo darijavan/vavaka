@@ -24,7 +24,11 @@ class FakeScheduler implements ReminderScheduler {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(
+    () => SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: <String>[],
+    }),
+  );
 
   Future<Reminders> loaded(ReminderScheduler scheduler) async {
     final reminders = Reminders(SharedPreferencesReminderStore(), scheduler);
@@ -120,6 +124,31 @@ void main() {
       expect(scheduler.scheduled, isEmpty);
     },
   );
+
+  test('first launch shows the default reminders off until saved', () async {
+    SharedPreferences.setMockInitialValues({});
+    final reminders = await loaded(FakeScheduler());
+
+    expect(reminders.value, [
+      const Reminder(
+        hour: 6,
+        minute: 0,
+        enabled: false,
+        label: 'Vavaka ny maraina',
+      ),
+      const Reminder(
+        hour: 20,
+        minute: 0,
+        enabled: false,
+        label: 'Vavaka ny hariva',
+      ),
+    ]);
+
+    for (final reminder in reminders.value!) {
+      await reminders.remove(reminder);
+    }
+    expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
+  });
 
   test('ignores malformed stored values', () async {
     SharedPreferences.setMockInitialValues({

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/app.dart';
+import 'package:vavaka/data/reminders.dart';
 import 'package:vavaka/copy.dart';
 
 import 'data/reminders_test.dart' show FakeScheduler;
@@ -12,7 +13,9 @@ void main() {
 
   setUp(() {
     rootBundle.clear();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: <String>[],
+    });
   });
 
   testWidgets('empty reminders keep the add button reachable in landscape', (
