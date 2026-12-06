@@ -91,8 +91,17 @@ class _ReminderEditor extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final existing = reminder;
+    final taken = reminders.value ?? const <Reminder>[];
+    // New reminders start at the first free full hour from 06:00.
+    final freeHour = [for (var i = 0; i < 24; i++) (6 + i) % 24].firstWhere(
+      (h) => !taken.any((r) => r.hour == h && r.minute == 0),
+      orElse: () => 6,
+    );
     final time = useState(
-      TimeOfDay(hour: existing?.hour ?? 6, minute: existing?.minute ?? 0),
+      TimeOfDay(
+        hour: existing?.hour ?? freeHour,
+        minute: existing?.minute ?? 0,
+      ),
     );
     final label = useTextEditingController(text: existing?.label);
     final saving = useState(false);
@@ -219,9 +228,11 @@ class _ReminderRow extends StatelessWidget {
     return InkWell(
       onTap: onEdit,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
         child: Row(
           children: [
+            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,7 +267,6 @@ class _ReminderRow extends StatelessWidget {
                 ],
               ),
             ),
-            Switch(value: reminder.enabled, onChanged: onEnabledChanged),
             IconButton(
               tooltip: Copy.deleteReminder,
               onPressed: onDelete,

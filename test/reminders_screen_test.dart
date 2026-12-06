@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
+import 'package:vavaka/data/reminders.dart';
 
 import 'data/reminders_test.dart' show FakeScheduler;
 
@@ -12,7 +13,9 @@ void main() {
 
   setUp(() {
     rootBundle.clear();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: <String>[],
+    });
   });
 
   testWidgets('empty reminders keep the add button reachable in landscape', (
@@ -109,6 +112,27 @@ void main() {
     expect(find.text('Fiomanana'), findsOneWidget);
     expect(scheduler.scheduled!.single.timeLabel, '07:45');
     expect(scheduler.scheduled!.single.label, 'Fiomanana');
+  });
+
+  testWidgets('first launch lists the defaults with the switch first', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: FakeScheduler()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(Copy.morningPrayer), findsOneWidget);
+    expect(find.text(Copy.eveningPrayer), findsOneWidget);
+    expect(
+      tester.getCenter(find.byType(Switch).first).dx,
+      lessThan(tester.getCenter(find.text('06:00')).dx),
+    );
+
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    expect(find.text('${Copy.reminderTime} · 07:00'), findsOneWidget);
   });
 
   testWidgets('explains when notification permission is refused', (
