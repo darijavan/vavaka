@@ -269,12 +269,15 @@ class MyApp extends HookWidget {
       routerConfig: router,
       // The UI and prayers are Malagasy, but Material only has English
       // strings, so the app locale stays English. Tell screen readers the
-      // language here instead (on web this sets lang="mg" on the content).
-      builder: (context, child) => Semantics(
-        localeForSubtree: const Locale('mg'),
-        container: true,
-        child: child!,
-      ),
+      // language here instead: this sets lang="mg" on the page content.
+      // Web only: mobile and desktop screen readers have no Malagasy voice.
+      builder: kIsWeb
+          ? (context, child) => Semantics(
+              localeForSubtree: const Locale('mg'),
+              container: true,
+              child: child!,
+            )
+          : null,
     );
   }
 }

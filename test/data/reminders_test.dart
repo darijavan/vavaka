@@ -27,6 +27,20 @@ class FakeScheduler implements ReminderScheduler {
 }
 
 void main() {
+  test('open-tab reminders check every minute since the last tick', () {
+    List<int> check(int last, int now) => [
+      for (final m in LocalNotificationScheduler.minutesToCheck(
+        DateTime(2026, 1, 1, 6, last),
+        DateTime(2026, 1, 1, 6, now),
+      ))
+        m.minute,
+    ];
+    expect(check(10, 10), isEmpty);
+    expect(check(10, 12), [11, 12]);
+    // After a long sleep only the last five minutes ring.
+    expect(check(0, 30), [26, 27, 28, 29, 30]);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(

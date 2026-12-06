@@ -10,10 +10,17 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text.toUpperCase(),
-      style: VavakaText.overline.copyWith(
-        color: VavakaColors.of(context).textSecondary,
+    // A heading for screen readers, read in normal case: some spell out
+    // all-caps words letter by letter.
+    return Semantics(
+      header: true,
+      label: text,
+      excludeSemantics: true,
+      child: Text(
+        text.toUpperCase(),
+        style: VavakaText.overline.copyWith(
+          color: VavakaColors.of(context).textSecondary,
+        ),
       ),
     );
   }

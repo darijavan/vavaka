@@ -259,7 +259,6 @@ class _ReminderEditor extends HookWidget {
                 for (var weekday = 1; weekday <= 7; weekday++)
                   FilterChip(
                     showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
                     label: Text(Copy.weekdays[weekday - 1]),
                     selected: days.value & Reminder.dayBit(weekday) != 0,
                     // The last selected day stays on: a reminder needs a day.

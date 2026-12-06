@@ -14,6 +14,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(rootBundle.clear);
 
+  // Desktop browsers report a desktop platform, with denser defaults.
+  final platforms = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.macOS,
+  });
+
   const pages = [
     '/',
     '/categories/maraina',
@@ -53,6 +59,7 @@ void main() {
             await expectLater(tester, meetsGuideline(textContrastGuideline));
             semantics.dispose();
           },
+          variant: platforms,
         );
       }
     }
@@ -69,7 +76,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
-  });
+  }, variant: platforms);
 }

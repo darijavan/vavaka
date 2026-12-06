@@ -112,6 +112,10 @@ ThemeData buildVavakaTheme(Brightness brightness) {
     colorScheme: scheme,
     fontFamily: uiFont,
     scaffoldBackgroundColor: colors.background,
+    // Desktop (and desktop browsers) default to compact, 40 px controls;
+    // keep touch-size targets everywhere.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     extensions: [colors],
     dividerTheme: DividerThemeData(color: colors.divider, thickness: 1),
     appBarTheme: AppBarTheme(
