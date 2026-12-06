@@ -85,10 +85,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a short landscape window keeps only the outer safe inset', (
+  testWidgets('a very short landscape window keeps only the outer safe inset', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(844, 390);
+    tester.view.physicalSize = const Size(844, 340);
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(right: 32);
     addTearDown(tester.view.reset);
@@ -104,6 +104,67 @@ void main() {
     expect(tester.getRect(pill).right, 844 - 32 - 10);
     expect(find.text('Vavaka Baháʼí'), findsNothing);
   });
+
+  for (final (height, splits) in [(359.0, false), (360.0, true)]) {
+    testWidgets('a ${height}dp-tall landscape window splits: $splits', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(844, height);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MyApp(initialLocation: '/categories/ankizy'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Vavaka Baháʼí'),
+        splits ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  for (final side in ['left', 'right']) {
+    testWidgets(
+      'a landscape phone with a $side cutout shows the reader next to the list',
+      (tester) async {
+        tester.view.physicalSize = const Size(844, 390);
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = side == 'left'
+            ? const FakeViewPadding(left: 32)
+            : const FakeViewPadding(right: 32);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          const MyApp(initialLocation: '/categories/ankizy'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Vavaka Baháʼí'), findsOneWidget);
+
+        await tester.tap(find.textContaining('Tariho aho').first);
+        await tester.pumpAndSettle();
+
+        final tabBar = find.byType(VavakaTabBar);
+        final reader = find.byType(PrayerDetailScreen);
+        expect(tester.getRect(tabBar).right, 384);
+        expect(tester.getRect(reader).left, 384);
+        expect(find.text('5 VAVAKA'), findsOneWidget);
+        final listPadding = MediaQuery.paddingOf(tester.element(tabBar));
+        final readerPadding = MediaQuery.paddingOf(tester.element(reader));
+        if (side == 'left') {
+          expect(listPadding.left, 32);
+          expect(readerPadding.left, 0);
+        } else {
+          expect(listPadding.right, 0);
+          expect(readerPadding.right, 32);
+        }
+
+        await tester.tap(find.text('Tsiahy'));
+        await tester.pumpAndSettle();
+        expect(find.text(Copy.addReminder), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('tablet shows the reader next to the prayer list', (
     tester,

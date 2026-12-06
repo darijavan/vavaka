@@ -9,7 +9,7 @@ import '../theme.dart';
 import 'vavaka_tab_bar.dart';
 
 const _splitViewWidth = 720.0;
-const _splitViewHeight = 500.0;
+const _splitViewHeight = 360.0;
 const _masterPaneWidth = 384.0;
 const _minimumFoldPaneWidth = 320.0;
 
@@ -265,7 +265,7 @@ class _Welcome extends StatelessWidget {
   }
 }
 
-/// Outlined nine-pointed star, the symbol used on the tablet welcome pane.
+/// Outlined nine-pointed star, the symbol used on the split-view welcome pane.
 class NinePointedStar extends StatelessWidget {
   const NinePointedStar({super.key, required this.size, required this.color});
 
