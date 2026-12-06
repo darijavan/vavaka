@@ -14,7 +14,7 @@ import '../widgets/error_message.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
-/// "Tsiahy" tab: daily prayer reminders, as in the Figma "07 · Reminders"
+/// "Tsiahy" tab: prayer reminders, as in the Figma "07 · Reminders"
 /// (empty) and "07b · Reminders list" frames.
 class RemindersScreen extends HookWidget {
   const RemindersScreen({
@@ -242,30 +242,34 @@ class _ReminderEditor extends HookWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            Copy.reminderDays,
-            style: Theme.of(context).textTheme.labelLarge,
+          ExcludeSemantics(
+            child: Text(
+              Copy.reminderDays,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (var weekday = 1; weekday <= 7; weekday++)
-                FilterChip(
-                  showCheckmark: false,
-                  visualDensity: VisualDensity.compact,
-                  label: Text(Copy.weekdays[weekday - 1]),
-                  selected: days.value & Reminder.dayBit(weekday) != 0,
-                  onSelected: saving.value
-                      ? null
-                      : (selected) {
-                          final next = days.value ^ Reminder.dayBit(weekday);
-                          // Keep at least one day.
-                          if (next != 0) days.value = next;
-                        },
-                ),
-            ],
+          Semantics(
+            container: true,
+            label: Copy.reminderDays,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (var weekday = 1; weekday <= 7; weekday++)
+                  FilterChip(
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    label: Text(Copy.weekdays[weekday - 1]),
+                    selected: days.value & Reminder.dayBit(weekday) != 0,
+                    // The last selected day stays on: a reminder needs a day.
+                    onSelected:
+                        saving.value || days.value == Reminder.dayBit(weekday)
+                        ? null
+                        : (_) => days.value ^= Reminder.dayBit(weekday),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -373,7 +377,7 @@ class _ReminderRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     [daysLabel(reminder), ?reminder.prayer?.title].join(' · '),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: VavakaText.footnote.copyWith(
                       color: colors.textSecondary,

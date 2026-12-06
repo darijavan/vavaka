@@ -178,7 +178,7 @@ class SharedPreferencesReminderStore implements ReminderStore {
   }
 }
 
-/// Delivers daily notifications for the enabled reminders.
+/// Delivers the notifications for the enabled reminders.
 abstract class ReminderScheduler {
   /// Asks the OS for permission to notify; false when refused.
   Future<bool> requestPermission();
@@ -191,7 +191,7 @@ abstract class ReminderScheduler {
   void onOpenPrayer(void Function(String prayerId) open);
 }
 
-/// Daily reminders, sorted by time, shared with the Tsiahy screen.
+/// Prayer reminders, sorted by time, shared with the Tsiahy screen.
 class Reminders extends ValueNotifier<List<Reminder>?> {
   Reminders(this._store, this._scheduler) : super(null) {
     _pendingUpdate = _store.loadReminders().then<void>(

@@ -297,12 +297,12 @@ void main() {
           call.arguments['matchDateTimeComponents'],
           DateTimeComponents.dayOfWeekAndTime.index,
         );
-        final at = DateTime.parse(call.arguments['scheduledDateTime']);
+        // Scheduled in tz.local, which this test sets to UTC.
+        final at = DateTime.parse('${call.arguments['scheduledDateTime']}Z');
         expect((at.weekday, at.hour, at.minute), (weekday, 21, 30));
-        expect(
-          at.isAfter(DateTime.now().toUtc().subtract(const Duration(hours: 1))),
-          isTrue,
-        );
+        final now = DateTime.now().toUtc();
+        expect(at.isAfter(now), isTrue);
+        expect(at.isBefore(now.add(const Duration(days: 7))), isTrue);
       }
     },
   );
