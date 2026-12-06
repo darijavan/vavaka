@@ -45,9 +45,9 @@ void main() {
     final scheduler = FakeScheduler();
     final reminders = await loaded(scheduler);
 
-    expect(await reminders.add(21, 0), isTrue);
-    expect(await reminders.add(6, 30), isTrue);
-    expect(await reminders.add(21, 0), isTrue); // same time is not duplicated
+    expect(await reminders.add(21, 0), ReminderResult.saved);
+    expect(await reminders.add(6, 30), ReminderResult.saved);
+    expect(await reminders.add(21, 0), ReminderResult.timeInUse);
 
     expect(reminders.value!.map((r) => r.timeLabel), ['06:30', '21:00']);
     expect(scheduler.scheduled, reminders.value);
@@ -77,7 +77,7 @@ void main() {
           prayer: null,
           days: Reminder.everyDay,
         ),
-        isFalse,
+        ReminderResult.timeInUse,
       );
       expect(scheduler.scheduled, isNull);
       expect(
@@ -89,7 +89,7 @@ void main() {
           prayer: null,
           days: Reminder.everyDay,
         ),
-        isTrue,
+        ReminderResult.saved,
       );
       expect(reminders.value, [
         const Reminder(hour: 9, minute: 0),
@@ -115,7 +115,7 @@ void main() {
           prayer: null,
           days: Reminder.everyDay,
         ),
-        isTrue,
+        ReminderResult.saved,
       );
       expect(scheduler.scheduled!.last.label, isEmpty);
     },
@@ -135,9 +135,9 @@ void main() {
       scheduler.granted = false;
       expect(
         await reminders.setEnabled(reminders.value!.single, true),
-        isFalse,
+        ReminderResult.permissionDenied,
       );
-      expect(await reminders.add(7, 0), isFalse);
+      expect(await reminders.add(7, 0), ReminderResult.permissionDenied);
       expect(reminders.value!.single.enabled, isFalse);
 
       await reminders.remove(reminders.value!.single);
@@ -192,6 +192,90 @@ void main() {
     );
     expect(reminders.value!.single.prayer, isNull);
   });
+
+  test('allows the same time on other days, never on a shared one', () async {
+    final scheduler = FakeScheduler();
+    final reminders = await loaded(scheduler);
+    final weekdays = [
+      for (var d = DateTime.monday; d <= DateTime.friday; d++) d,
+    ].fold(0, (mask, d) => mask | Reminder.dayBit(d));
+    final weekend =
+        Reminder.dayBit(DateTime.saturday) | Reminder.dayBit(DateTime.sunday);
+
+    expect(
+      await reminders.add(7, 0, label: 'Andro fiasana', days: weekdays),
+      ReminderResult.saved,
+    );
+    expect(
+      await reminders.add(7, 0, label: 'Faran’ny herinandro', days: weekend),
+      ReminderResult.saved,
+    );
+    expect(
+      await reminders.add(7, 0, days: Reminder.dayBit(DateTime.monday)),
+      ReminderResult.timeInUse,
+    );
+    expect(reminders.clashes(7, 0, weekend), isTrue);
+    expect(
+      reminders.clashes(7, 0, weekend, except: reminders.value![1]),
+      isFalse,
+    );
+
+    // Each one is changed on its own.
+    final [workdays, weekendOnes] = reminders.value!;
+    expect(workdays.days, weekdays);
+    await reminders.setEnabled(weekendOnes, false);
+    expect(reminders.value!.map((r) => r.enabled), [true, false]);
+    expect(
+      await reminders.edit(
+        workdays,
+        hour: 7,
+        minute: 0,
+        label: 'Andro fiasana',
+        prayer: null,
+        days: weekdays | Reminder.dayBit(DateTime.saturday),
+      ),
+      ReminderResult.timeInUse,
+    );
+    await reminders.remove(weekendOnes);
+    expect(reminders.value!.single.label, 'Andro fiasana');
+    expect(scheduler.scheduled, reminders.value);
+  });
+
+  test(
+    'refuses changes past ${Reminders.maxNotifications} notifications',
+    () async {
+      final weekly = [
+        for (var d = DateTime.monday; d <= DateTime.sunday - 1; d++) d,
+      ].fold(0, (mask, d) => mask | Reminder.dayBit(d)); // 6 notifications each
+      SharedPreferences.setMockInitialValues({
+        SharedPreferencesReminderStore.preferenceKey: [
+          // 10 × 6 = 60 notifications, plus 1 disabled that counts for none.
+          for (var hour = 0; hour < 10; hour++)
+            Reminder(hour: hour, minute: 0, days: weekly).encode(),
+          const Reminder(hour: 23, minute: 0, enabled: false).encode(),
+        ],
+      });
+      final scheduler = FakeScheduler();
+      final reminders = await loaded(scheduler);
+      expect(Reminders.notificationCount(reminders.value!), 60);
+
+      // 60 + 4 daily = 64 fits; one more doesn't.
+      for (var hour = 10; hour < 14; hour++) {
+        expect(await reminders.add(hour, 0), ReminderResult.saved);
+      }
+      expect(await reminders.add(15, 0), ReminderResult.tooMany);
+      expect(
+        await reminders.setEnabled(reminders.value!.last, true),
+        ReminderResult.tooMany,
+      );
+      expect(reminders.value!.length, 15);
+      expect(Reminders.notificationCount(scheduler.scheduled!), 64);
+
+      // Freeing room makes it possible again.
+      await reminders.remove(reminders.value!.first);
+      expect(await reminders.add(15, 0), ReminderResult.saved);
+    },
+  );
 
   test('keeps chosen weekdays and reads old reminders as daily', () async {
     final reminders = await loaded(FakeScheduler());

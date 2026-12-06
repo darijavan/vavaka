@@ -139,6 +139,51 @@ void main() {
     expect(find.text(Copy.daily), findsNothing);
   });
 
+  testWidgets('adds a weekend reminder at the time of a weekday one', (
+    tester,
+  ) async {
+    final weekdays = [
+      for (var d = DateTime.monday; d <= DateTime.friday; d++) d,
+    ].fold(0, (mask, d) => mask | Reminder.dayBit(d));
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesReminderStore.preferenceKey: [
+        Reminder(hour: 7, minute: 0, days: weekdays).encode(),
+      ],
+    });
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> addAtSeven(List<String> offDays) async {
+      await tester.tap(find.text(Copy.addReminder));
+      await tester.pumpAndSettle();
+      expect(pickedTime(tester), (6, 0));
+      await tester.drag(find.text('06').first, const Offset(0, -32));
+      await tester.pumpAndSettle();
+      for (final day in offDays) {
+        await tester.ensureVisible(find.text(day));
+        await tester.tap(find.text(day));
+        await tester.pump();
+      }
+      await tester.tap(find.text(Copy.saveReminder));
+      await tester.pumpAndSettle();
+    }
+
+    // Saturday + Monday overlaps the weekday reminder on Monday.
+    await addAtSeven(['Talata', 'Alarobia', 'Alakamisy', 'Zoma', 'Alahady']);
+    expect(find.text(Copy.reminderTimeInUse), findsOneWidget);
+    await tester.tap(find.text(Copy.cancelReminderEdit));
+    await tester.pumpAndSettle();
+
+    await addAtSeven(Copy.weekdays.take(5).toList());
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('07:00'), findsNWidgets(2));
+    expect(find.text('Asabotsy, Alahady'), findsOneWidget);
+    expect(scheduler.scheduled!.map((r) => r.weekdays.length), [5, 2]);
+  });
+
   testWidgets('first launch lists the defaults with the switch first', (
     tester,
   ) async {

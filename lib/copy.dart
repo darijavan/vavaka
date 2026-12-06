@@ -41,6 +41,9 @@ abstract final class Copy {
   static const saveReminder = 'Tehirizo';
   static const cancelReminderEdit = 'Hanafoana';
   static const reminderTimeInUse = 'Efa misy fampahatsiahivana amin’io ora io.';
+  static const tooManyReminders =
+      'Tsy afaka mihoatra ny 64 ny fampahatsiahivana voalahatra. '
+      'Esory ny sasany na ahenao ny andro.';
   static const reminderSaveFailed = 'Tsy voatahiry ny fampahatsiahivana.';
   static const deleteReminder = 'Fafao';
   static const permissionDenied =

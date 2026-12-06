@@ -30,11 +30,11 @@ class RemindersScreen extends HookWidget {
   Widget build(BuildContext context) {
     final items = useValueListenable(reminders);
 
-    void notifyIfDenied(bool granted) {
-      if (!granted && context.mounted) {
+    void notifyIfRefused(ReminderResult result) {
+      if (resultMessage(result) case final message? when context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text(Copy.permissionDenied)));
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     }
 
@@ -79,7 +79,7 @@ class RemindersScreen extends HookWidget {
                       const Divider(height: 1, indent: 8, endIndent: 8),
                     _ReminderRow(
                       reminder: reminder,
-                      onEnabledChanged: (enabled) async => notifyIfDenied(
+                      onEnabledChanged: (enabled) async => notifyIfRefused(
                         await reminders.setEnabled(reminder, enabled),
                       ),
                       onEdit: () => edit(reminder),
@@ -96,6 +96,14 @@ class RemindersScreen extends HookWidget {
     );
   }
 }
+
+/// Why a reminder change was refused; null when it was saved.
+String? resultMessage(ReminderResult result) => switch (result) {
+  ReminderResult.saved => null,
+  ReminderResult.permissionDenied => Copy.permissionDenied,
+  ReminderResult.timeInUse => Copy.reminderTimeInUse,
+  ReminderResult.tooMany => Copy.tooManyReminders,
+};
 
 /// "Isan'andro" for every day, otherwise the weekday names.
 String daysLabel(Reminder reminder) => reminder.days == Reminder.everyDay
@@ -148,20 +156,14 @@ class _ReminderEditor extends HookWidget {
     Future<void> save() async {
       if (saving.value) return;
       final TimeOfDay(:hour, :minute) = time.value;
-      final inUse = reminders.value?.any(
-        (r) =>
-            r.hour == hour &&
-            r.minute == minute &&
-            (r.hour != existing?.hour || r.minute != existing?.minute),
-      );
-      if (inUse == true) {
+      if (reminders.clashes(hour, minute, days.value, except: existing)) {
         error.value = Copy.reminderTimeInUse;
         return;
       }
       saving.value = true;
       error.value = null;
       try {
-        final saved = existing == null
+        final result = existing == null
             ? await reminders.add(
                 hour,
                 minute,
@@ -178,12 +180,10 @@ class _ReminderEditor extends HookWidget {
                 days: days.value,
               );
         if (!context.mounted) return;
-        if (saved) {
+        if (result == ReminderResult.saved) {
           Navigator.of(context).pop();
         } else {
-          error.value = existing == null
-              ? Copy.permissionDenied
-              : Copy.reminderTimeInUse;
+          error.value = resultMessage(result);
         }
       } catch (_) {
         if (context.mounted) error.value = Copy.reminderSaveFailed;
