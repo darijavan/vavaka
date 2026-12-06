@@ -84,3 +84,14 @@ Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `sk
 - Encoding: UTF-8. Preserve all accented Malagasy characters exactly.
 - Do not translate or paraphrase prayer texts.
 - Commit style: conventional commits (`feat:`, `fix:`, `chore:`, `docs:`), messages in English.
+
+## License
+
+The source code is released under the [MIT License](LICENSE).
+
+The MIT License does not cover the prayer texts in `data/`. They are Bahá'í writings in Malagasy
+translation, and their copyright stays with their respective holders. Ask the rights holders before
+reusing them outside this app.
+
+The bundled Hanken Grotesk and Spectral fonts are under the SIL Open Font License; see
+`assets/fonts/*-OFL.txt`.
