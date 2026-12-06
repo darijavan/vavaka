@@ -13,9 +13,9 @@ class ErrorMessage extends StatelessWidget {
     return Center(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          24,
+          24 + MediaQuery.paddingOf(context).left,
           24 + MediaQuery.paddingOf(context).top,
-          24,
+          24 + MediaQuery.paddingOf(context).right,
           24 + MediaQuery.paddingOf(context).bottom,
         ),
         child: Column(

@@ -45,7 +45,9 @@ class RemindersScreen extends HookWidget {
         ),
         _ => ListView(
           padding: EdgeInsets.only(
+            left: MediaQuery.paddingOf(context).left,
             top: 16 + MediaQuery.paddingOf(context).top,
+            right: MediaQuery.paddingOf(context).right,
             bottom: 16 + MediaQuery.paddingOf(context).bottom,
           ),
           children: [

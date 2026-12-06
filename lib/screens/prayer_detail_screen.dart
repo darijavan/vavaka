@@ -233,9 +233,9 @@ class PrayerDetailScreen extends HookWidget {
                 ? null
                 : const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              inset,
+              inset + MediaQuery.paddingOf(context).left,
               MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
-              inset,
+              inset + MediaQuery.paddingOf(context).right,
               MediaQuery.paddingOf(context).bottom + 16,
             ),
             children: [
@@ -258,7 +258,15 @@ class PrayerDetailScreen extends HookWidget {
       },
       bottomNavigationBar: SafeArea(
         top: false,
-        minimum: EdgeInsets.fromLTRB(inset, 0, inset, 20),
+        left: false,
+        right: false,
+        // Side insets are added to the margin, matching the prayer text above.
+        minimum: EdgeInsets.fromLTRB(
+          inset + MediaQuery.paddingOf(context).left,
+          0,
+          inset + MediaQuery.paddingOf(context).right,
+          20,
+        ),
         child: _FontSizeBar(
           fontSize: fontSize.value,
           onDecrease:
