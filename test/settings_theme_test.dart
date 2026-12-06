@@ -53,4 +53,16 @@ void main() {
       Brightness.dark,
     );
   });
+
+  testWidgets('the first frame uses the initial theme mode', (tester) async {
+    final store = _MemoryThemeModeStore(ThemeMode.dark);
+    await tester.pumpWidget(
+      MyApp(themeModeStore: store, initialThemeMode: ThemeMode.dark),
+    );
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+  });
 }
