@@ -15,6 +15,29 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets('empty reminders keep the add button reachable in landscape', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(844, 375);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(left: 28, bottom: 24);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MyApp(reminderScheduler: FakeScheduler()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tsiahy'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final addReminder = find.text(Copy.addReminder);
+    await tester.ensureVisible(addReminder);
+    await tester.pumpAndSettle();
+    await tester.tap(addReminder);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('adds, toggles and deletes a daily reminder', (tester) async {
     final scheduler = FakeScheduler();
     await tester.pumpWidget(

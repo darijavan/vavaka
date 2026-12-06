@@ -113,27 +113,31 @@ class _Welcome extends StatelessWidget {
       child: Center(
         child: SizedBox(
           width: 160,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NinePointedStar(size: 40, color: colors.accent),
-              const SizedBox(height: 24),
-              Text(
-                'Vavaka Baháʼí',
-                textAlign: TextAlign.center,
-                style: VavakaText.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                "Safidio ny sokajy iray eo amin'ny ankavia mba hamakiana ireo "
-                'vavaka misy ao aminy.',
-                textAlign: TextAlign.center,
-                style: VavakaText.callout.copyWith(
-                  color: colors.textSecondary,
-                  height: 24 / 15,
+          child: SingleChildScrollView(
+            primary: false,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NinePointedStar(size: 40, color: colors.accent),
+                const SizedBox(height: 24),
+                Text(
+                  'Vavaka Baháʼí',
+                  textAlign: TextAlign.center,
+                  style: VavakaText.title.copyWith(color: colors.text),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                Text(
+                  "Safidio ny sokajy iray eo amin'ny ankavia mba hamakiana ireo "
+                  'vavaka misy ao aminy.',
+                  textAlign: TextAlign.center,
+                  style: VavakaText.callout.copyWith(
+                    color: colors.textSecondary,
+                    height: 24 / 15,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

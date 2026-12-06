@@ -64,9 +64,11 @@ void main() {
       );
       expect(tester.getRect(pill).bottom, 844 - 34);
 
-      final position = tester
-          .state<ScrollableState>(find.byType(Scrollable))
-          .position;
+      final scrollable = find.descendant(
+        of: list,
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
       final pillRect = tester.getRect(pill);
       await tester.dragFrom(
         Offset(pillRect.left - 2, pillRect.center.dy),
@@ -76,7 +78,11 @@ void main() {
       expect(position.pixels, greaterThan(0));
 
       final lastCategory = find.text("Vavaka ho an'ny firenena drehetra");
-      await tester.scrollUntilVisible(lastCategory, 300);
+      await tester.scrollUntilVisible(
+        lastCategory,
+        300,
+        scrollable: scrollable,
+      );
       position.jumpTo(position.maxScrollExtent);
       await tester.pumpAndSettle();
 
@@ -116,10 +122,11 @@ void main() {
         lessThan(barRect.bottom),
       );
 
-      tester
-          .state<ScrollableState>(find.byType(Scrollable))
-          .position
-          .jumpTo(24);
+      final scrollable = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
+      tester.state<ScrollableState>(scrollable).position.jumpTo(24);
       await tester.pumpAndSettle();
       expect(tester.getRect(firstCategory).top, lessThan(barRect.bottom));
       expect(tester.getRect(appBar), barRect);

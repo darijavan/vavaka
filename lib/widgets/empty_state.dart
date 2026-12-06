@@ -20,34 +20,34 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          48,
-          48 + MediaQuery.paddingOf(context).top,
-          48,
-          48 + MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 32,
-              backgroundColor: colors.surfaceRaised,
-              child: Icon(icon, size: 28, color: iconColor ?? colors.accent),
-            ),
-            if (message != null) ...[
-              const SizedBox(height: 24),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: VavakaText.footnote.copyWith(
-                  color: colors.textSecondary,
-                ),
+    final insets = MediaQuery.paddingOf(context);
+    return Padding(
+      padding: EdgeInsets.only(top: insets.top, bottom: insets.bottom),
+      child: Center(
+        child: SingleChildScrollView(
+          primary: false,
+          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 32,
+                backgroundColor: colors.surfaceRaised,
+                child: Icon(icon, size: 28, color: iconColor ?? colors.accent),
               ),
+              if (message != null) ...[
+                const SizedBox(height: 24),
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: VavakaText.footnote.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+              if (action != null) ...[const SizedBox(height: 24), action!],
             ],
-            if (action != null) ...[const SizedBox(height: 24), action!],
-          ],
+          ),
         ),
       ),
     );
