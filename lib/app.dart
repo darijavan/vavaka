@@ -31,6 +31,7 @@ class MyApp extends HookWidget {
     this.reminderScheduler,
     this.fontSizeStore,
     this.themeModeStore,
+    this.initialThemeMode = ThemeMode.light,
     this.prayerSharer,
     this.initialLocation = '/',
   });
@@ -42,6 +43,9 @@ class MyApp extends HookWidget {
   final ReminderScheduler? reminderScheduler;
   final FontSizeStore? fontSizeStore;
   final ThemeModeStore? themeModeStore;
+
+  /// Theme for the first frame, so a saved dark theme doesn't flash light.
+  final ThemeMode initialThemeMode;
   final PrayerSharer? prayerSharer;
   final String initialLocation;
 
@@ -85,7 +89,7 @@ class MyApp extends HookWidget {
       () => themeModeStore ?? SharedPreferencesThemeModeStore(),
       [themeModeStore],
     );
-    final themeMode = useState(ThemeMode.light);
+    final themeMode = useState(initialThemeMode);
     useEffect(() {
       var active = true;
       resolvedThemeModeStore.loadThemeMode().then((value) {
