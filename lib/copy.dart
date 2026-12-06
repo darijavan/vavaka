@@ -37,6 +37,8 @@ abstract final class Copy {
   static const remindersChannel = 'Fampahatsiahivana';
   static const reminderTitle = 'Fotoana hivavahana';
   static const reminderBody = 'Andao hivavaka.';
+  static const hours = 'ora';
+  static const minutes = 'minitra';
   static const choosePrayer = 'Hifidy vavaka';
   static const removePrayer = 'Esory ny vavaka';
   static const morningPrayer = 'Vavaka ny maraina';
