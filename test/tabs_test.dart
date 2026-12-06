@@ -1,0 +1,269 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vavaka/copy.dart';
+import 'package:vavaka/app.dart';
+import 'package:vavaka/data/bookmark_store.dart';
+import 'package:vavaka/data/recent_store.dart';
+import 'package:vavaka/theme.dart';
+import 'package:vavaka/widgets/empty_state.dart';
+import 'package:vavaka/widgets/vavaka_app_bar.dart';
+import 'package:vavaka/widgets/vavaka_tab_bar.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  // Cached asset futures from a previous test never resolve in the next
+  // test's fake-async zone.
+  setUp(rootBundle.clear);
+
+  Future<void> openTab(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  final tabBar = find.byType(VavakaTabBar);
+  final blur = find.descendant(
+    of: tabBar,
+    matching: find.byType(BackdropFilter),
+  );
+  final highlight = find.descendant(
+    of: tabBar,
+    matching: find.byType(FractionallySizedBox),
+  );
+  Finder tabLabel(String label) =>
+      find.descendant(of: tabBar, matching: find.text(label));
+
+  for (final width in [390.0, 1194.0]) {
+    testWidgets('tab bar floats and leaves the last row reachable at $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+
+      final pill = find.descendant(
+        of: tabBar,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Material &&
+              widget.borderRadius == BorderRadius.circular(39),
+        ),
+      );
+      final list = find.byType(ListView);
+      expect(tester.widget<BackdropFilter>(blur).enabled, isTrue);
+      expect(tester.widget<Material>(pill).color!.a, closeTo(0.60, 0.01));
+      expect(
+        tester.getRect(list).bottom,
+        greaterThan(tester.getRect(pill).bottom),
+      );
+      expect(tester.getRect(pill).bottom, 844 - 34);
+
+      final scrollable = find.descendant(
+        of: list,
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
+      final pillRect = tester.getRect(pill);
+      await tester.dragFrom(
+        Offset(pillRect.left - 2, pillRect.center.dy),
+        const Offset(0, -120),
+      );
+      await tester.pumpAndSettle();
+      expect(position.pixels, greaterThan(0));
+
+      final lastCategory = find.text("Vavaka ho an'ny firenena drehetra");
+      await tester.scrollUntilVisible(
+        lastCategory,
+        300,
+        scrollable: scrollable,
+      );
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final lastRow = find.ancestor(
+        of: lastCategory,
+        matching: find.byType(InkWell),
+      );
+      expect(
+        tester.getRect(lastRow).bottom,
+        lessThan(tester.getRect(pill).top),
+      );
+      expect(lastCategory.hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('rows start below the app bar and scroll behind it at $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 32);
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+
+      final appBar = find.byType(VavakaAppBar);
+      final appBarBlur = find.descendant(
+        of: appBar,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(tester.widget<BackdropFilter>(appBarBlur).enabled, isTrue);
+      final barRect = tester.getRect(appBar);
+      final firstCategory = find.text('Andro manelanelana');
+      expect(tester.getRect(firstCategory).top, greaterThan(barRect.bottom));
+      expect(
+        tester.getRect(find.byType(ListView)).top,
+        lessThan(barRect.bottom),
+      );
+
+      final scrollable = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      );
+      tester.state<ScrollableState>(scrollable).position.jumpTo(24);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(firstCategory).top, lessThan(barRect.bottom));
+      expect(tester.getRect(appBar), barRect);
+    });
+
+    testWidgets(
+      'tab highlight slides and can reverse mid-animation at $width',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        SharedPreferences.setMockInitialValues({});
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+
+        double highlightX() => tester.getCenter(highlight).dx;
+        final homeX = tester.getCenter(tabLabel('Vavaka')).dx;
+        final remindersX = tester.getCenter(tabLabel('Tsiahy')).dx;
+        expect(highlightX(), closeTo(homeX, 0.01));
+
+        await tester.tap(tabLabel('Tsiahy'));
+        await tester.pump();
+        expect(highlightX(), closeTo(homeX, 0.01));
+        await tester.pump(const Duration(milliseconds: 120));
+        final halfwayX = highlightX();
+        expect(halfwayX, inExclusiveRange(homeX, remindersX));
+
+        await tester.tap(tabLabel('Vavaka'));
+        await tester.pump();
+        expect(highlightX(), closeTo(halfwayX, 0.01));
+        await tester.pumpAndSettle();
+        expect(highlightX(), closeTo(homeX, 0.01));
+
+        await openTab(tester, 'Tsiahy');
+        expect(highlightX(), closeTo(remindersX, 0.01));
+      },
+    );
+  }
+
+  testWidgets('tab highlight jumps directly when animations are disabled', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(tabLabel('Tiana'));
+    await tester.pump();
+    expect(
+      tester.getCenter(highlight).dx,
+      closeTo(tester.getCenter(tabLabel('Tiana')).dx, 0.01),
+    );
+  });
+
+  testWidgets('high contrast uses a solid tab bar', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(highContrast: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    final surface = find
+        .descendant(of: blur, matching: find.byType(Material))
+        .first;
+    expect(tester.widget<BackdropFilter>(blur).enabled, isFalse);
+    expect(tester.widget<Material>(surface).color!.a, 1);
+  });
+
+  testWidgets('favorites tab lists bookmarked prayers', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      SharedPreferencesBookmarkStore.preferenceKey: ['ankizy-01'],
+    });
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await openTab(tester, 'Tiana');
+
+    expect(find.text('1 VAVAKA VOATAHIRY'), findsOneWidget);
+    expect(find.textContaining('Ry Andriamanitro! Tariho aho'), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.star)).color,
+      VavakaColors.light.text,
+    );
+
+    await tester.tap(find.byTooltip(Copy.removeBookmark));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 VAVAKA VOATAHIRY'), findsOneWidget);
+    expect(find.text(Copy.favoritesEmpty), findsOneWidget);
+    final emptyStar = find.descendant(
+      of: find.byType(EmptyState),
+      matching: find.byIcon(Icons.star_border),
+    );
+    expect(tester.widget<Icon>(emptyStar).color, VavakaColors.light.text);
+    expect(await SharedPreferencesBookmarkStore().loadBookmarkedIds(), isEmpty);
+  });
+
+  testWidgets('recent tab shows prayers opened in the reader', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp(initialLocation: '/recent'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Eto no hisehoan’ny vavaka novakinao farany.'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(
+      const MyApp(
+        key: ValueKey('reader'),
+        initialLocation: '/prayers/ankizy-01',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(await SharedPreferencesRecentStore().loadRecentIds(), ['ankizy-01']);
+
+    await tester.pumpWidget(
+      const MyApp(key: ValueKey('recent'), initialLocation: '/recent'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ankizy · '), findsOneWidget);
+  });
+
+  testWidgets('reminders tab shows the designed empty state', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await openTab(tester, 'Tsiahy');
+
+    expect(
+      find.text('Mametraha fampahatsiahivana mba hivavaka isan’andro.'),
+      findsOneWidget,
+    );
+  });
+}

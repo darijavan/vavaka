@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vavaka/app.dart';
+import 'package:vavaka/copy.dart';
+
+import 'data/reminders_test.dart' show FakeScheduler;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    rootBundle.clear();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('empty reminders keep the add button reachable in landscape', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(844, 375);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(left: 28, bottom: 24);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MyApp(reminderScheduler: FakeScheduler()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tsiahy'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final addReminder = find.text(Copy.addReminder);
+    await tester.ensureVisible(addReminder);
+    await tester.pumpAndSettle();
+    await tester.tap(addReminder);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('adds, toggles and deletes a daily reminder', (tester) async {
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Vavaka maraina');
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text('06:00'), findsOneWidget);
+    expect(find.text('Vavaka maraina'), findsOneWidget);
+    expect(find.text(Copy.remindersLabel.toUpperCase()), findsOneWidget);
+    expect(scheduler.scheduled!.single.enabled, isTrue);
+    expect(scheduler.scheduled!.single.label, 'Vavaka maraina');
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(scheduler.scheduled!.single.enabled, isFalse);
+
+    await tester.tap(find.byTooltip(Copy.deleteReminder));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('06:00'), findsNothing);
+    expect(scheduler.scheduled, isEmpty);
+  });
+
+  testWidgets('keeps time and label editable after a reminder is created', (
+    tester,
+  ) async {
+    final scheduler = FakeScheduler();
+    await tester.pumpWidget(
+      MyApp(initialLocation: '/reminders', reminderScheduler: scheduler),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    await tester.tap(find.text('06:00'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('${Copy.reminderTime} · 06:00'));
+    await tester.pumpAndSettle();
+    final picker = find.byType(TimePickerDialog);
+    final inputMode = MaterialLocalizations.of(tester.element(picker));
+    await tester.tap(find.byTooltip(inputMode.inputTimeModeButtonLabel));
+    await tester.pumpAndSettle();
+    final timeFields = find.descendant(
+      of: picker,
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(timeFields.at(0), '07');
+    await tester.enterText(timeFields.at(1), '45');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Fiomanana');
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text('06:00'), findsNothing);
+    expect(find.text('07:45'), findsOneWidget);
+    expect(find.text('Fiomanana'), findsOneWidget);
+    expect(scheduler.scheduled!.single.timeLabel, '07:45');
+    expect(scheduler.scheduled!.single.label, 'Fiomanana');
+  });
+
+  testWidgets('explains when notification permission is refused', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(
+        initialLocation: '/reminders',
+        reminderScheduler: FakeScheduler(granted: false),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(Copy.addReminder));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Copy.saveReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text(Copy.permissionDenied), findsOneWidget);
+    expect(find.text('06:00'), findsNothing);
+  });
+}

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vavaka/copy.dart';
 import 'package:vavaka/app.dart';
+import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/models/prayer.dart';
 import 'package:vavaka/data/models/prayer_category.dart';
+import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/screens/category_detail_screen.dart';
 import 'package:vavaka/screens/category_list_screen.dart';
+import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
   @override
@@ -46,7 +50,9 @@ class _SearchRepository extends PrayerRepository {
   ];
 
   @override
-  Future<List<Prayer>> loadAllPrayers() => Future.value(prayers);
+  Future<List<PrayerCategory>> loadCategories() => Future.value([
+    PrayerCategory(slug: 'isanandro', name: 'Isanandro', prayers: prayers),
+  ]);
 }
 
 Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
@@ -77,35 +83,85 @@ void main() {
 
     expect(find.text('Ankizy'), findsWidgets);
     expect(prayerTile, findsOneWidget);
-    expect(find.text("'Abdu'l-Bahá"), findsWidgets);
+    expect(find.textContaining("'Abdu'l-Bahá · 22 teny"), findsWidgets);
 
     await tester.tap(prayerTile);
     await pumpUntil(tester, find.textContaining('fanaovanjiro hanazava'));
+    await tester.pumpAndSettle();
 
     expect(find.textContaining('Ry Andriamanitro! Tariho aho'), findsWidgets);
-    expect(find.text("'Abdu'l-Bahá"), findsWidgets);
+    expect(find.text("— 'Abdu'l-Bahá"), findsOneWidget);
     expect(find.textContaining('fanaovanjiro hanazava'), findsOneWidget);
 
     final paragraph = find.textContaining('fanaovanjiro hanazava');
     Text paragraphText() => tester.widget<Text>(paragraph);
 
     expect(paragraphText().style?.fontSize, 18);
-    final increaseButton = find.byTooltip('Increase text size');
+    final increaseButton = find.byTooltip(Copy.increaseTextSize);
     await tester.ensureVisible(increaseButton);
     await tester.tap(increaseButton);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
+  });
+
+  testWidgets('back navigation accepts taps outside the chevron', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpAndSettle();
+
+    final back = find.byType(BackAction);
+    final target = tester.getRect(back);
+    expect(target.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+    expect(target.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+
+    final chevron = find.descendant(
+      of: back,
+      matching: find.byIcon(Icons.chevron_left),
+    );
+    final tapPosition = target.topRight + const Offset(-4, 4);
+    expect(tester.getRect(chevron).contains(tapPosition), isFalse);
+    await tester.tapAt(tapPosition);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CategoryListScreen), findsOneWidget);
+    expect(find.byType(BackAction), findsNothing);
+  });
+
+  testWidgets('back chevron and labels have balanced horizontal padding', (
+    tester,
+  ) async {
+    const chevron = Icons.chevron_left;
+    for (final label in [null, 'Ankizy', "Vavaka ho an'ny firenena drehetra"]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: VavakaAppBar(
+              leading: BackAction(label: label, onPressed: () {}),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final target = tester.getRect(find.byType(BackAction));
+      final icon = tester.getRect(find.byIcon(chevron));
+      final content = label == null
+          ? icon
+          : icon.expandToInclude(tester.getRect(find.text(label)));
+      expect(target.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+      expect(icon.center.dy, target.center.dy);
+      expect(content.left - target.left, 12);
+      expect(target.right - content.right, 12);
+    }
   });
 
   testWidgets('debounces search and highlights matches case-insensitively', (
     tester,
   ) async {
     await tester.pumpWidget(MyApp(repository: _SearchRepository()));
-    await tester.tap(find.byTooltip('Search prayers'));
-    await pumpUntil(
-      tester,
-      find.text('Enter a word or phrase to search prayers.'),
-    );
+    await tester.tap(find.byTooltip(Copy.searchPrayers));
+    await pumpUntil(tester, find.text(Copy.searchPrompt));
 
     await tester.enterText(find.byType(TextField), 'vAvAkA');
     await tester.pump();
@@ -125,7 +181,8 @@ void main() {
         .where((span) => span.style?.fontWeight == FontWeight.bold)
         .map((span) => span.text)
         .toList();
-    expect(highlighted, ['Vavaka', 'VAVAKA', 'vavaka']);
+    expect(highlighted, ['Vavaka']);
+    expect(find.text('VALINY 1'), findsOneWidget);
 
     await tester.tap(find.text('Vavaka maraina'));
     await pumpUntil(tester, find.textContaining('Hazavao ny foko'));
@@ -141,7 +198,7 @@ void main() {
     );
     await pumpUntil(tester, find.textContaining('Temporary asset failure'));
 
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text(Copy.retry));
     await pumpUntil(tester, find.text('Loaded categories'));
 
     expect(repository.attempts, 2);
@@ -153,6 +210,7 @@ void main() {
       MaterialApp(
         home: CategoryDetailScreen(
           repository: _MissingCategoryRepository(),
+          bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
           slug: 'does-not-exist',
         ),
       ),

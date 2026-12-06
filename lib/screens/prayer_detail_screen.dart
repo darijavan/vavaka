@@ -1,212 +1,549 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SelectedContent;
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
 
-import '../data/bookmark_store.dart';
+import '../copy.dart';
 import '../data/font_size_store.dart';
 import '../data/models/prayer.dart';
+import '../data/prayer_lists.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_sharer.dart';
+import '../theme.dart';
 import '../widgets/error_message.dart';
+import '../widgets/frosted_surface.dart';
+import '../widgets/prayer_row.dart';
+import '../widgets/vavaka_app_bar.dart';
 
 class PrayerDetailScreen extends HookWidget {
   const PrayerDetailScreen({
     super.key,
     required this.repository,
-    required this.bookmarkStore,
+    required this.bookmarks,
+    required this.recentPrayers,
     required this.fontSizeStore,
+    this.sharedFontSize,
     this.prayerSharer = const PlatformPrayerSharer(),
     required this.prayerId,
+    this.embedded = false,
+    this.onBack,
   });
 
   final PrayerRepository repository;
-  final BookmarkStore bookmarkStore;
+  final Bookmarks bookmarks;
+  final RecentPrayers recentPrayers;
   final FontSizeStore fontSizeStore;
+  final ValueNotifier<double?>? sharedFontSize;
   final PrayerSharer prayerSharer;
   final String prayerId;
 
+  /// Shown in the tablet detail pane: no back navigation, category as title.
+  final bool embedded;
+  final VoidCallback? onBack;
+
   static const _fontSizeStep = 2.0;
+  static const _fontSizeAnimationDuration = Duration(milliseconds: 140);
 
   @override
   Widget build(BuildContext context) {
-    final fontSize = useState<double?>(null);
-    final isBookmarked = useState<bool?>(null);
-    final isSavingBookmark = useState(false);
+    final localFontSize = useState<double?>(null);
+    final fontSize = sharedFontSize ?? localFontSize;
+    useValueListenable(fontSize);
+    final touches = useRef(<int, Offset>{}).value;
+    final pinch = useState<({double span, double fontSize})?>(null);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
       prayerId,
     ]);
+    final snapshot = useFuture(future);
+    final prayer = snapshot.data;
+    final categoryName = useFuture(
+      useMemoized(
+        () => prayer == null
+            ? Future<String?>.value()
+            : repository
+                  .findCategoryBySlug(prayer.category)
+                  .then<String?>((category) => category.name)
+                  .catchError((Object _) => null),
+        [prayer],
+      ),
+    ).data;
     useEffect(() {
-      var active = true;
-      bookmarkStore.isBookmarked(prayerId).then((value) {
-        if (active) {
-          isBookmarked.value = value;
-        }
-      });
-      return () => active = false;
-    }, [bookmarkStore, prayerId]);
+      if (prayer != null) recentPrayers.add(prayer.id).ignore();
+      return null;
+    }, [prayer]);
     useEffect(() {
+      if (sharedFontSize != null) return null;
       var active = true;
       fontSizeStore.loadFontSize().then((value) {
-        if (active) {
-          fontSize.value = value;
-        }
+        if (active) fontSize.value = value;
       });
       return () => active = false;
-    }, [fontSizeStore]);
+    }, [fontSizeStore, sharedFontSize]);
 
-    return FutureBuilder<Prayer?>(
-      future: future,
-      builder: (context, snapshot) {
-        final prayer = snapshot.data;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(prayer?.title ?? 'Vavaka'),
-            actions: [
-              IconButton(
-                tooltip: 'Share prayer',
-                onPressed: prayer == null || isSharing.value
-                    ? null
-                    : () async {
-                        isSharing.value = true;
-                        try {
-                          await prayerSharer.share(
-                            [
-                              prayer.title,
-                              prayer.author,
-                              ...prayer.paragraphs,
-                            ].join('\n\n'),
-                          );
-                        } catch (_) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Could not share prayer.'),
-                              ),
-                            );
-                          }
-                        } finally {
-                          if (context.mounted) {
-                            isSharing.value = false;
-                          }
-                        }
-                      },
-                icon: const Icon(Icons.share),
-              ),
-              IconButton(
-                tooltip: isBookmarked.value == true
-                    ? 'Remove bookmark'
-                    : 'Bookmark prayer',
+    Future<void> share(Prayer prayer) async {
+      isSharing.value = true;
+      try {
+        await prayerSharer.share(
+          [prayer.title, prayer.author, ...prayer.paragraphs].join('\n\n'),
+        );
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text(Copy.shareFailed)));
+        }
+      } finally {
+        if (context.mounted) isSharing.value = false;
+      }
+    }
+
+    void setFontSize(double value) {
+      fontSize.value = value
+          .clamp(FontSizeStore.minimumFontSize, FontSizeStore.maximumFontSize)
+          .toDouble();
+    }
+
+    void changeFontSize(double delta) {
+      setFontSize(fontSize.value! + delta);
+      fontSizeStore.saveFontSize(fontSize.value!);
+    }
+
+    double touchSpan() => (touches.values.first - touches.values.last).distance;
+
+    void trackTouch(PointerDownEvent event) {
+      if (event.kind != PointerDeviceKind.touch || touches.length == 2) return;
+      touches[event.pointer] = event.localPosition;
+      if (touches.length == 2 && touchSpan() > 0) {
+        pinch.value = (span: touchSpan(), fontSize: fontSize.value!);
+      }
+    }
+
+    void resizeWithPinch(PointerMoveEvent event) {
+      if (!touches.containsKey(event.pointer)) return;
+      touches[event.pointer] = event.localPosition;
+      final start = pinch.value;
+      if (start == null) return;
+      setFontSize(start.fontSize * touchSpan() / start.span);
+    }
+
+    void endTouch(PointerEvent event) {
+      if (touches.remove(event.pointer) == null) return;
+      final start = pinch.value;
+      pinch.value = null;
+      final size = fontSize.value!;
+      if (start != null && start.fontSize != size) {
+        fontSizeStore.saveFontSize(size);
+      }
+    }
+
+    final canResize = prayer != null && fontSize.value != null;
+    final inset = embedded ? 40.0 : 16.0;
+    final colors = VavakaColors.of(context);
+
+    return VavakaScaffold(
+      appBar: VavakaAppBar(
+        leading: embedded
+            ? null
+            : BackAction(
+                label: categoryName,
                 onPressed:
-                    prayer == null ||
-                        isBookmarked.value == null ||
-                        isSavingBookmark.value
-                    ? null
-                    : () async {
-                        final nextValue = !isBookmarked.value!;
-                        isSavingBookmark.value = true;
-                        try {
-                          await bookmarkStore.setBookmarked(
-                            prayerId,
-                            bookmarked: nextValue,
-                          );
-                          if (context.mounted) {
-                            isBookmarked.value = nextValue;
-                          }
-                        } catch (_) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Could not update bookmark.'),
-                              ),
-                            );
-                          }
-                        } finally {
-                          if (context.mounted) {
-                            isSavingBookmark.value = false;
-                          }
-                        }
-                      },
-                icon: Icon(
-                  isBookmarked.value == true
-                      ? Icons.bookmark
-                      : Icons.bookmark_border,
+                    onBack ??
+                    (() => context.canPop()
+                        ? context.pop()
+                        : context.go(
+                            prayer == null
+                                ? '/'
+                                : '/categories/${prayer.category}',
+                          )),
+              ),
+        title: embedded
+            ? Text(
+                categoryName == null ? '' : 'Sokajy: $categoryName',
+                style: VavakaText.action.copyWith(color: colors.textSecondary),
+              )
+            : const BrandLockup(),
+        actions: [
+          if (prayer != null ||
+              snapshot.connectionState != ConnectionState.done)
+            BookmarkStar(bookmarks: bookmarks, prayerId: prayerId),
+          PopupMenuButton<void>(
+            tooltip: Copy.moreOptions,
+            enabled: prayer != null,
+            icon: const Icon(Icons.more_vert),
+            position: PopupMenuPosition.under,
+            offset: const Offset(0, 12),
+            color: colors.surface,
+            surfaceTintColor: Colors.transparent,
+            shadowColor: Colors.black.withValues(alpha: 0.12),
+            elevation: 3,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: colors.divider),
+            ),
+            clipBehavior: Clip.antiAlias,
+            constraints: const BoxConstraints(minWidth: 144),
+            menuPadding: EdgeInsets.zero,
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                enabled: !isSharing.value,
+                onTap: () => share(prayer!),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.share_outlined,
+                      size: 20,
+                      color: isSharing.value
+                          ? colors.textMuted
+                          : colors.textSecondary,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Zarao',
+                      style: VavakaText.callout.copyWith(
+                        color: isSharing.value ? colors.textMuted : colors.text,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          body: _buildBody(snapshot, fontSize: fontSize.value),
-          bottomNavigationBar: SafeArea(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  tooltip: 'Decrease text size',
-                  onPressed:
-                      prayer != null &&
-                          fontSize.value != null &&
-                          fontSize.value! > FontSizeStore.minimumFontSize
-                      ? () {
-                          final nextValue = fontSize.value! - _fontSizeStep;
-                          fontSize.value = nextValue;
-                          fontSizeStore.saveFontSize(nextValue);
-                        }
-                      : null,
-                  icon: const Icon(Icons.text_decrease),
+        ],
+      ),
+      body: (context) => switch (snapshot) {
+        AsyncSnapshot(:final error?) => ErrorMessage(error: error),
+        AsyncSnapshot(connectionState: ConnectionState.done)
+            when prayer == null =>
+          const Center(child: Text(Copy.prayerNotFound)),
+        _ when prayer == null || fontSize.value == null =>
+          const SizedBox.shrink(),
+        // Observe two touches without competing with the reader's drag gesture.
+        _ => Listener(
+          onPointerDown: trackTouch,
+          onPointerMove: resizeWithPinch,
+          onPointerUp: endTouch,
+          onPointerCancel: endTouch,
+          child: ListView(
+            physics: pinch.value == null
+                ? null
+                : const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
+              inset,
+              MediaQuery.paddingOf(context).bottom + 16,
+            ),
+            children: [
+              if (MediaQuery.disableAnimationsOf(context))
+                _PrayerCard(prayer: prayer, fontSize: fontSize.value!)
+              else
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: fontSize.value!),
+                  // A pinch already moves continuously with the user's fingers.
+                  duration: pinch.value == null
+                      ? _fontSizeAnimationDuration
+                      : Duration.zero,
+                  curve: Curves.easeOutCubic,
+                  builder: (context, size, _) =>
+                      _PrayerCard(prayer: prayer, fontSize: size),
                 ),
-                IconButton(
-                  tooltip: 'Increase text size',
-                  onPressed:
-                      prayer != null &&
-                          fontSize.value != null &&
-                          fontSize.value! < FontSizeStore.maximumFontSize
-                      ? () {
-                          final nextValue = fontSize.value! + _fontSizeStep;
-                          fontSize.value = nextValue;
-                          fontSizeStore.saveFontSize(nextValue);
-                        }
-                      : null,
-                  icon: const Icon(Icons.text_increase),
+            ],
+          ),
+        ),
+      },
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: EdgeInsets.fromLTRB(inset, 0, inset, 20),
+        child: _FontSizeBar(
+          fontSize: fontSize.value,
+          onDecrease:
+              canResize && fontSize.value! > FontSizeStore.minimumFontSize
+              ? () => changeFontSize(-_fontSizeStep)
+              : null,
+          onIncrease:
+              canResize && fontSize.value! < FontSizeStore.maximumFontSize
+              ? () => changeFontSize(_fontSizeStep)
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+class _PrayerCard extends HookWidget {
+  const _PrayerCard({required this.prayer, required this.fontSize});
+
+  final Prayer prayer;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final selection = useMemoized(_PrayerSelectionDelegate.new);
+    useEffect(() => selection.dispose, [selection]);
+    final colors = VavakaColors.of(context);
+    final paragraphStyle = TextStyle(
+      fontFamily: readingFont,
+      fontSize: fontSize,
+      height: 1.7,
+      color: colors.readerText,
+    );
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            offset: Offset(0, 2),
+            blurRadius: 4,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: SelectionArea(
+          child: SelectionContainer(
+            delegate: selection,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, paragraph) in prayer.paragraphs.indexed)
+                  if (index == 0 && prayer.dropCap)
+                    _DropCapParagraph(text: paragraph, style: paragraphStyle)
+                  else
+                    Padding(
+                      padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
+                      child: Text(paragraph, style: paragraphStyle),
+                    ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Text(
+                    '— ${prayer.author}',
+                    textAlign: TextAlign.right,
+                    style: VavakaText.attribution.copyWith(color: colors.text),
+                  ),
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DropCapParagraph extends HookWidget {
+  const _DropCapParagraph({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final selection = useMemoized(
+      () => _PrayerSelectionDelegate(separator: ''),
+    );
+    useEffect(() => selection.dispose, [selection]);
+    if (text.isEmpty || text.startsWith(RegExp(r'\s'))) {
+      return Text(text, style: style);
+    }
+
+    final initial = text.characters.first;
+    if (initial.length == text.length) return Text(text, style: style);
+
+    final textScaler = MediaQuery.textScalerOf(context);
+    final scaledFontSize = textScaler.scale(style.fontSize!);
+    final capStyle = style.copyWith(
+      fontSize: scaledFontSize * 3.6,
+      fontWeight: FontWeight.w600,
+      height: 1,
+      color: VavakaColors.of(context).accent,
+    );
+    // Keep the initial in the selectable word while drawing it at drop-cap size.
+    final initialSpan = TextSpan(
+      text: initial,
+      style: const TextStyle(fontSize: 0.01, color: Colors.transparent),
+    );
+    TextSpan openingSpan(String rest) => TextSpan(
+      children: [
+        initialSpan,
+        TextSpan(text: rest),
+      ],
+    );
+
+    final direction = Directionality.of(context);
+    final defaults = DefaultTextStyle.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    final gap = scaledFontSize / 4;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cap = TextPainter(
+          text: TextSpan(text: initial, style: defaults.style.merge(capStyle)),
+          textDirection: direction,
+          locale: locale,
+        )..layout();
+        final inset = cap.width + gap;
+        final capBaseline = cap.computeDistanceToActualBaseline(
+          TextBaseline.alphabetic,
+        );
+        cap.dispose();
+        final openingWidth = constraints.maxWidth - inset;
+        if (openingWidth < scaledFontSize * 3) {
+          return Text(text, style: style);
+        }
+
+        final opening = TextPainter(
+          text: TextSpan(
+            style: defaults.style.merge(style),
+            children: [openingSpan(text.substring(initial.length))],
+          ),
+          textDirection: direction,
+          textScaler: textScaler,
+          locale: locale,
+          textHeightBehavior: defaults.textHeightBehavior,
+        )..layout(maxWidth: openingWidth);
+        final lines = opening.computeLineMetrics();
+        final split = lines.length > 2
+            ? opening
+                  .getLineBoundary(
+                    opening.getPositionForOffset(
+                      Offset(
+                        direction == TextDirection.ltr ? 0 : openingWidth,
+                        lines[2].baseline,
+                      ),
+                    ),
+                  )
+                  .start
+            : text.length;
+        final baseline = lines.length > 1
+            ? lines[1].baseline
+            : lines.first.baseline + lines.first.height;
+        opening.dispose();
+        if (split <= initial.length) return Text(text, style: style);
+
+        return SelectionContainer(
+          delegate: selection,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: inset,
+                      bottom: lines.length == 1 ? lines.first.height : 0,
+                    ),
+                    child: Text.rich(
+                      openingSpan(text.substring(initial.length, split)),
+                      style: style,
+                      maxLines: 2,
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: 0,
+                    top: baseline - capBaseline,
+                    child: ExcludeSemantics(
+                      child: SelectionContainer.disabled(
+                        child: Text(
+                          initial,
+                          style: capStyle,
+                          textScaler: TextScaler.noScaling,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (split < text.length)
+                Text(text.substring(split), style: style),
+            ],
           ),
         );
       },
     );
   }
+}
 
-  Widget _buildBody(
-    AsyncSnapshot<Prayer?> snapshot, {
-    required double? fontSize,
-  }) {
-    if (snapshot.hasError) {
-      return ErrorMessage(error: snapshot.error!);
-    }
-    if (!snapshot.hasData || fontSize == null) {
-      return const Center(child: Text('Loading…'));
-    }
+class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
+  _PrayerSelectionDelegate({this.separator = '\n\n'});
 
-    final prayer = snapshot.data;
-    if (prayer == null) {
-      return const Center(child: Text('Prayer not found.'));
-    }
+  final String separator;
 
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(prayer.title, style: const TextStyle(fontSize: 24)),
-        const SizedBox(height: 8),
-        Text(
-          prayer.author,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+  @override
+  SelectedContent? getSelectedContent() {
+    // The visible spacing between text widgets is absent from selection text.
+    final passages = [
+      for (final selectable in selectables)
+        if (selectable.getSelectedContent() case final SelectedContent passage)
+          passage.plainText,
+    ];
+    return passages.isEmpty
+        ? null
+        : SelectedContent(plainText: passages.join(separator));
+  }
+}
+
+class _FontSizeBar extends StatelessWidget {
+  const _FontSizeBar({
+    required this.fontSize,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  final double? fontSize;
+  final VoidCallback? onDecrease;
+  final VoidCallback? onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = VavakaColors.of(context);
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    TextStyle labelStyle(VoidCallback? onPressed) => TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      color: onPressed == null ? colors.textSecondary : colors.text,
+    );
+
+    return FrostedSurface(
+      tint: colors.surfaceRaised,
+      tintOpacity: isLight ? 0.86 : 0.80,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              tooltip: Copy.decreaseTextSize,
+              onPressed: onDecrease,
+              icon: Text('A−', style: labelStyle(onDecrease)),
+            ),
+            Text(
+              fontSize?.round().toString() ?? '',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: colors.text,
+              ),
+            ),
+            IconButton(
+              tooltip: Copy.increaseTextSize,
+              onPressed: onIncrease,
+              icon: Text('A+', style: labelStyle(onIncrease)),
+            ),
+          ],
         ),
-        const SizedBox(height: 24),
-        for (final paragraph in prayer.paragraphs) ...[
-          Text(paragraph, style: TextStyle(fontSize: fontSize, height: 1.5)),
-          const SizedBox(height: 16),
-        ],
-      ],
+      ),
     );
   }
 }

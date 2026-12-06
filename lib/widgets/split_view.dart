@@ -1,0 +1,312 @@
+import 'dart:math' as math;
+import 'dart:ui' show DisplayFeatureType;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+
+import '../theme.dart';
+import 'vavaka_tab_bar.dart';
+
+const _splitViewWidth = 720.0;
+const _splitViewHeight = 500.0;
+const _masterPaneWidth = 384.0;
+const _minimumFoldPaneWidth = 320.0;
+
+List<Rect> _displayPanes(MediaQueryData media) =>
+    DisplayFeatureSubScreen.subScreensInBounds(
+      Offset.zero & media.size,
+      media.displayFeatures
+          .where(
+            (feature) =>
+                feature.type == DisplayFeatureType.hinge ||
+                feature.type == DisplayFeatureType.fold,
+          )
+          .map((feature) => feature.bounds),
+    ).toList();
+
+Rect _largestPane(List<Rect> panes) => panes.reduce(
+  (first, next) =>
+      next.width * next.height > first.width * first.height ? next : first,
+);
+
+MediaQueryData _paneMedia(MediaQueryData media, Rect pane) =>
+    media.removeDisplayFeatures(pane).copyWith(size: pane.size);
+
+/// Keeps a standalone route within one panel when a fold divides the display.
+class SingleDisplayPane extends StatelessWidget {
+  const SingleDisplayPane({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final pane = _largestPane(_displayPanes(media));
+    return ColoredBox(
+      color: VavakaColors.of(context).background,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          pane.left,
+          pane.top,
+          media.size.width - pane.right,
+          media.size.height - pane.bottom,
+        ),
+        child: MediaQuery(data: _paneMedia(media, pane), child: child),
+      ),
+    );
+  }
+}
+
+/// The selected prayer is opened inside the detail pane when one is available.
+class PrayerSelection extends InheritedNotifier<ValueNotifier<String?>> {
+  const PrayerSelection({
+    super.key,
+    required super.notifier,
+    required this.enabled,
+    required super.child,
+  });
+
+  final bool enabled;
+
+  static ValueNotifier<String?>? maybeOf(BuildContext context) {
+    final selection = context
+        .dependOnInheritedWidgetOfExactType<PrayerSelection>();
+    return selection != null && selection.enabled ? selection.notifier : null;
+  }
+
+  @override
+  bool updateShouldNotify(PrayerSelection oldWidget) =>
+      enabled != oldWidget.enabled || super.updateShouldNotify(oldWidget);
+}
+
+bool isInMasterPane(BuildContext context) =>
+    PrayerSelection.maybeOf(context) != null;
+
+void openPrayer(BuildContext context, String prayerId) {
+  final selection = PrayerSelection.maybeOf(context);
+  if (selection != null) {
+    selection.value = prayerId;
+  } else {
+    context.push('/prayers/$prayerId');
+  }
+}
+
+class AdaptiveShell extends HookWidget {
+  const AdaptiveShell({
+    super.key,
+    required this.shell,
+    required this.readerBuilder,
+  });
+
+  final StatefulNavigationShell shell;
+  final Widget Function(String prayerId, bool embedded, VoidCallback onBack)
+  readerBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final selection = useState<String?>(null);
+    final media = MediaQuery.of(context);
+    final panes = _displayPanes(media);
+    final largest = _largestPane(panes);
+    final (Rect master, Rect? detail) = switch (panes) {
+      [final left, final right]
+          when left.right <= right.left &&
+              left.top == right.top &&
+              left.width >= _minimumFoldPaneWidth &&
+              right.width >= _minimumFoldPaneWidth =>
+        (left, right),
+      _
+          when largest.width >= _splitViewWidth &&
+              largest.height >= _splitViewHeight =>
+        (
+          Rect.fromLTWH(
+            largest.left,
+            largest.top,
+            _masterPaneWidth,
+            largest.height,
+          ),
+          Rect.fromLTRB(
+            largest.left + _masterPaneWidth,
+            largest.top,
+            largest.right,
+            largest.bottom,
+          ),
+        ),
+      _ => (largest, null),
+    };
+    final inPane = detail != null;
+    final prayerId = selection.value;
+    final readerCoversTabs = !inPane && prayerId != null;
+    final theme = Theme.of(context);
+    final colors = VavakaColors.of(context);
+    final masterTheme = inPane
+        ? theme.copyWith(
+            scaffoldBackgroundColor: colors.surface,
+            appBarTheme: theme.appBarTheme.copyWith(
+              centerTitle: false,
+              shape: theme.brightness == Brightness.dark
+                  ? Border(bottom: BorderSide(color: colors.divider))
+                  : theme.appBarTheme.shape,
+            ),
+          )
+        : theme;
+
+    void closeReader() => selection.value = null;
+
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        if (!readerCoversTabs || ModalRoute.isCurrentOf(context) == false) {
+          return false;
+        }
+        closeReader();
+        return true;
+      },
+      child: ColoredBox(
+        color: colors.background,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fromRect(
+              rect: master,
+              child: Offstage(
+                offstage: readerCoversTabs,
+                child: ExcludeFocus(
+                  excluding: readerCoversTabs,
+                  child: MediaQuery(
+                    data: _paneMedia(media, master),
+                    child: Theme(
+                      data: masterTheme,
+                      child: PrayerSelection(
+                        notifier: selection,
+                        enabled: inPane,
+                        child: Scaffold(
+                          extendBody: true,
+                          body: shell,
+                          bottomNavigationBar: VavakaTabBar(
+                            currentIndex: shell.currentIndex,
+                            inPane: inPane,
+                            onSelected: (index) => shell.goBranch(
+                              index,
+                              initialLocation: index == shell.currentIndex,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (inPane || prayerId != null)
+              Positioned.fromRect(
+                rect: detail ?? master,
+                child: MediaQuery(
+                  data: _paneMedia(media, detail ?? master),
+                  child: prayerId == null
+                      ? const _Welcome()
+                      : readerBuilder(prayerId, inPane, closeReader),
+                ),
+              ),
+            if (detail != null && master.right == detail.left)
+              Positioned(
+                left: master.right - 1,
+                top: master.top,
+                height: master.height,
+                width: 1,
+                child: IgnorePointer(child: ColoredBox(color: colors.divider)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Welcome extends StatelessWidget {
+  const _Welcome();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = VavakaColors.of(context);
+    return SafeArea(
+      child: Center(
+        child: SizedBox(
+          width: 160,
+          child: SingleChildScrollView(
+            primary: false,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                NinePointedStar(size: 40, color: colors.accent),
+                const SizedBox(height: 24),
+                Text(
+                  'Vavaka Baháʼí',
+                  textAlign: TextAlign.center,
+                  style: VavakaText.title.copyWith(color: colors.text),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  "Safidio ny sokajy iray eo amin'ny ankavia mba hamakiana ireo "
+                  'vavaka misy ao aminy.',
+                  textAlign: TextAlign.center,
+                  style: VavakaText.callout.copyWith(
+                    color: colors.textSecondary,
+                    height: 24 / 15,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Outlined nine-pointed star, the symbol used on the tablet welcome pane.
+class NinePointedStar extends StatelessWidget {
+  const NinePointedStar({super.key, required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _StarPainter(color));
+}
+
+class _StarPainter extends CustomPainter {
+  const _StarPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final outer = size.width / 2;
+    final inner = outer * 0.84;
+    final path = Path();
+    for (var i = 0; i < 18; i++) {
+      final radius = i.isEven ? outer : inner;
+      final angle = -math.pi / 2 + i * math.pi / 9;
+      final point =
+          center + Offset(math.cos(angle) * radius, math.sin(angle) * radius);
+      i == 0
+          ? path.moveTo(point.dx, point.dy)
+          : path.lineTo(point.dx, point.dy);
+    }
+    canvas.drawPath(
+      path..close(),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter oldDelegate) => oldDelegate.color != color;
+}

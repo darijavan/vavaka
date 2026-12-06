@@ -1,11 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/font_size_store.dart';
+import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/prayer_repository.dart';
+import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
+import 'package:vavaka/theme.dart';
+import 'package:vavaka/widgets/frosted_surface.dart';
 
 class _MemoryFontSizeStore implements FontSizeStore {
   _MemoryFontSizeStore(this.fontSize);
@@ -33,21 +40,175 @@ class _MemoryFontSizeStore implements FontSizeStore {
 
 Future<void> _pumpReader(
   WidgetTester tester,
-  FontSizeStore fontSizeStore,
-) async {
+  FontSizeStore fontSizeStore, {
+  String prayerId = 'ankizy-01',
+  ThemeData? theme,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       home: PrayerDetailScreen(
         repository: PrayerRepository(),
-        bookmarkStore: SharedPreferencesBookmarkStore(),
+        bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
+        recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
         fontSizeStore: fontSizeStore,
-        prayerId: 'ankizy-01',
+        prayerId: prayerId,
       ),
     ),
   );
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    rootBundle.clear();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets(
+    'the floating font toolbar leaves the end of the prayer readable',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 400);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.reset);
+
+      final store = _MemoryFontSizeStore(18);
+      store.loadCompleter.complete(store.fontSize);
+      await _pumpReader(tester, store, prayerId: 'fiarovana-01');
+      await tester.pumpAndSettle();
+
+      final reader = find.byType(ListView);
+      final toolbar = find.ancestor(
+        of: find.byTooltip(Copy.increaseTextSize),
+        matching: find.byType(FrostedSurface),
+      );
+      final toolbarRect = tester.getRect(toolbar);
+      expect(tester.getRect(reader).bottom, 400);
+      expect(toolbarRect.bottom, 400 - 34);
+      final filter = find.descendant(
+        of: toolbar,
+        matching: find.byType(BackdropFilter),
+      );
+      expect(tester.widget<BackdropFilter>(filter).enabled, isTrue);
+      final author = find.text("— Bahá'u'lláh");
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      position.jumpTo(tester.getCenter(author).dy - toolbarRect.center.dy);
+      await tester.pumpAndSettle();
+      expect(toolbarRect.contains(tester.getCenter(author)), isTrue);
+
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(author).dy, lessThan(toolbarRect.top - 16));
+    },
+  );
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'font toolbar labels stay readable in ${brightness.name} mode',
+      (tester) async {
+        final store = _MemoryFontSizeStore(18);
+        store.loadCompleter.complete(store.fontSize);
+        await _pumpReader(tester, store, theme: buildVavakaTheme(brightness));
+        await tester.pumpAndSettle();
+
+        final toolbar = find.ancestor(
+          of: find.byTooltip(Copy.increaseTextSize),
+          matching: find.byType(FrostedSurface),
+        );
+        final material = tester.widget<Material>(
+          find.descendant(of: toolbar, matching: find.byType(Material)).first,
+        );
+        final tint = material.color!;
+        expect(tint.a, lessThan(1));
+
+        final isLight = brightness == Brightness.light;
+        // Use a stronger backdrop than even an unblurred line of prayer text.
+        final background = Color.alphaBlend(
+          tint,
+          isLight ? Colors.black : Colors.white,
+        ).computeLuminance();
+        for (final label in ['A−', '18', 'A+']) {
+          final text = tester.widget<Text>(
+            find.descendant(of: toolbar, matching: find.text(label)),
+          );
+          final foreground = text.style!.color!.computeLuminance();
+          final contrast = isLight
+              ? (background + 0.05) / (foreground + 0.05)
+              : (foreground + 0.05) / (background + 0.05);
+          expect(contrast, greaterThanOrEqualTo(4.5), reason: label);
+        }
+      },
+    );
+  }
+
+  testWidgets('pinching resizes within the limits and saves on release', (
+    tester,
+  ) async {
+    final store = _MemoryFontSizeStore(18);
+    store.loadCompleter.complete(store.fontSize);
+    await _pumpReader(tester, store, prayerId: 'fiarovana-01');
+    await tester.pumpAndSettle();
+
+    final reader = find.byType(ListView);
+    final paragraph = find.textContaining('arotsahy avy eny');
+    double? displayedSize() => tester.widget<Text>(paragraph).style?.fontSize;
+
+    // One finger changes scroll position, never the font size.
+    await tester.drag(reader, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    double scrollOffset() =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+    final offsetBeforePinch = scrollOffset();
+    expect(offsetBeforePinch, greaterThan(0));
+    expect(displayedSize(), 18.0);
+    expect(store.savedValues, isEmpty);
+
+    final center = tester.getCenter(reader);
+    final left = await tester.startGesture(center - const Offset(100, 0));
+    final right = await tester.startGesture(center + const Offset(100, 0));
+    await tester.pump();
+    await left.moveBy(const Offset(-2, 0));
+    await right.moveBy(const Offset(2, 0));
+    await tester.pump();
+    expect(displayedSize(), closeTo(18.36, 0.01));
+    await left.moveBy(const Offset(-80, -90));
+    await right.moveBy(const Offset(80, 90));
+    await tester.pump();
+    expect(displayedSize(), FontSizeStore.maximumFontSize);
+    expect(scrollOffset(), offsetBeforePinch);
+    expect(store.savedValues, isEmpty);
+    await left.up();
+    await right.up();
+    await tester.pumpAndSettle();
+    expect(store.savedValues, [FontSizeStore.maximumFontSize]);
+
+    final inwardLeft = await tester.startGesture(center - const Offset(100, 0));
+    final inwardRight = await tester.startGesture(
+      center + const Offset(100, 0),
+    );
+    await tester.pump();
+    await inwardLeft.moveBy(const Offset(80, 0));
+    await inwardRight.moveBy(const Offset(-80, 0));
+    await tester.pump();
+    expect(displayedSize(), FontSizeStore.minimumFontSize);
+    await inwardLeft.up();
+    await inwardRight.up();
+    await tester.pumpAndSettle();
+    expect(store.savedValues, [
+      FontSizeStore.maximumFontSize,
+      FontSizeStore.minimumFontSize,
+    ]);
+
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
+    await tester.pumpAndSettle();
+    expect(displayedSize(), 16.0);
+    expect(store.fontSize, 16.0);
+  });
+
   testWidgets('waits for the saved size, then persists reader changes', (
     tester,
   ) async {
@@ -57,7 +218,7 @@ void main() {
 
     expect(find.textContaining('fanaovanjiro hanazava'), findsNothing);
     final increaseButton = find.ancestor(
-      of: find.byTooltip('Increase text size'),
+      of: find.byTooltip(Copy.increaseTextSize),
       matching: find.byType(IconButton),
     );
     expect(tester.widget<IconButton>(increaseButton).onPressed, isNull);
@@ -69,8 +230,15 @@ void main() {
     final paragraph = find.textContaining('fanaovanjiro hanazava');
     expect(tester.widget<Text>(paragraph).style?.fontSize, 24.0);
 
-    await tester.tap(find.byTooltip('Increase text size'));
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
     await tester.pump();
+    expect(tester.widget<Text>(paragraph).style?.fontSize, 24.0);
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(
+      tester.widget<Text>(paragraph).style?.fontSize,
+      inExclusiveRange(24.0, 26.0),
+    );
+    await tester.pumpAndSettle();
     expect(tester.widget<Text>(paragraph).style?.fontSize, 26.0);
     expect(store.savedValues, [26.0]);
 
@@ -81,5 +249,45 @@ void main() {
     final reopenedParagraph = find.textContaining('fanaovanjiro hanazava');
     expect(tester.widget<Text>(reopenedParagraph).style?.fontSize, 26.0);
     expect(store.savedValues, [26.0]);
+
+    store.fontSize = 31;
+    await tester.pumpWidget(const SizedBox());
+    await _pumpReader(tester, store);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(reopenedParagraph).style?.fontSize, 31);
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
+    await tester.pumpAndSettle();
+    expect(store.savedValues.last, FontSizeStore.maximumFontSize);
+    expect(
+      tester.widget<Text>(reopenedParagraph).style?.fontSize,
+      FontSizeStore.maximumFontSize,
+    );
+  });
+
+  testWidgets('reduced motion applies the target size without a transition', (
+    tester,
+  ) async {
+    final store = _MemoryFontSizeStore(22);
+    store.loadCompleter.complete(store.fontSize);
+    await _pumpReader(tester, store);
+    await tester.pumpAndSettle();
+
+    final paragraph = find.textContaining('fanaovanjiro hanazava');
+    double? displayedSize() => tester.widget<Text>(paragraph).style?.fontSize;
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(displayedSize(), inExclusiveRange(22.0, 24.0));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    expect(displayedSize(), 24.0);
+
+    await tester.tap(find.byTooltip(Copy.decreaseTextSize));
+    await tester.pump();
+    expect(displayedSize(), 22.0);
+    expect(store.savedValues, [24.0, 22.0]);
   });
 }
