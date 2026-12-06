@@ -88,8 +88,9 @@ Xcode Cloud assigns the build numbers. Bump `version:` in `pubspec.yaml` for eac
 One-time setup:
 
 1. In App Store Connect, create the app record for bundle ID `com.ridjvan.vavaka`.
-2. Open `ios/Runner.xcworkspace` in Xcode, go to Integrate > Create Workflow, and choose the `Runner`
-   scheme with an *Archive* action (iOS, distribution: App Store Connect) and a *TestFlight Internal
+2. Open `ios/Runner.xcworkspace` in Xcode, go to Integrate > Create Workflow, and grant Xcode Cloud
+   access to the GitHub repository when asked. Choose the `Runner` scheme with an *Archive* action
+   (iOS, deployment preparation: *TestFlight (Internal Testing Only)*) and a *TestFlight Internal
    Testing* post-action.
 
 ## Contributing

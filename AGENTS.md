@@ -26,7 +26,7 @@ lib/                      # Flutter app: screens/, widgets/, data/, theme.dart (
 assets/                   # bundled fonts and the brand logo
 test/                     # widget and unit tests
 scripts/normalize.py      # regenerates prayers.json / index.json from the Markdown
-ios/ci_scripts/           # Xcode Cloud hooks (installs Flutter before the build)
+ios/ci_scripts/           # Xcode Cloud hooks (installs Flutter, runs analyze + tests before the build)
 docs/agents/              # config for the engineering agent skills (issue tracker, labels, domain docs)
 .agents/skills/           # agent skills installed via skills.sh (see skills-lock.json)
 .claude/skills/           # symlinks to .agents/skills so Claude Code loads the same skills

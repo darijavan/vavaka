@@ -5,6 +5,7 @@ set -eu
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
 FLUTTER_VERSION=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
+[ -n "$FLUTTER_VERSION" ] || { echo "no flutter version in .fvmrc" >&2; exit 1; }
 git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$HOME/flutter"
 export PATH="$HOME/flutter/bin:$PATH"
 
