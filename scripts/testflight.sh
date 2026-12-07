@@ -14,6 +14,7 @@ set -eu
 : "${ASC_ISSUER_ID:?set ASC_ISSUER_ID to the App Store Connect issuer ID}"
 
 cd "$(dirname "$0")/.."
+git diff --quiet HEAD || { echo "commit your changes first, so the build matches a commit" >&2; exit 1; }
 
 PINNED=$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' .fvmrc)
 [ -n "$PINNED" ] || { echo "no flutter version in .fvmrc" >&2; exit 1; }
@@ -27,6 +28,5 @@ rm -rf build/ios/ipa  # altool gets exactly one .ipa
 # TestFlight needs each build of a version numbered higher than the last; Unix time only goes up.
 flutter build ipa --release --build-number="$(date +%s)"
 
-xcrun altool --upload-app --type ios \
-  --file build/ios/ipa/*.ipa \
-  --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+xcrun altool --upload-package build/ios/ipa/*.ipa \
+  --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID"
