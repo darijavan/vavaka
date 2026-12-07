@@ -322,5 +322,5 @@ class _DesktopTextScaler extends TextScaler {
       other is _DesktopTextScaler && other.system == system;
 
   @override
-  int get hashCode => system.hashCode;
+  int get hashCode => Object.hash(system, desktopTextScale);
 }

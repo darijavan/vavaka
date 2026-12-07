@@ -11,9 +11,9 @@ void main() {
   setUp(rootBundle.clear);
 
   for (final (platform, scale) in [
-    (TargetPlatform.macOS, desktopTextScale),
-    (TargetPlatform.windows, desktopTextScale),
-    (TargetPlatform.linux, desktopTextScale),
+    (TargetPlatform.macOS, kIsWeb ? 1.0 : desktopTextScale),
+    (TargetPlatform.windows, kIsWeb ? 1.0 : desktopTextScale),
+    (TargetPlatform.linux, kIsWeb ? 1.0 : desktopTextScale),
     (TargetPlatform.iOS, 1.0),
     (TargetPlatform.android, 1.0),
   ]) {
@@ -33,6 +33,7 @@ void main() {
         MediaQuery.textScalerOf(context).scale(10),
         closeTo(system.scale(10) * scale, 1e-9),
       );
+      // Reset before the end-of-test check, which runs before tear-downs.
       debugDefaultTargetPlatformOverride = null;
     });
   }
