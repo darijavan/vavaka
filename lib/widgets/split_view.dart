@@ -10,8 +10,13 @@ import 'vavaka_tab_bar.dart';
 
 const _splitViewWidth = 720.0;
 const _splitViewHeight = 360.0;
-const _masterPaneWidth = 384.0;
+const _minimumMasterPaneWidth = 384.0;
+const _maximumMasterPaneWidth = 480.0;
 const _minimumFoldPaneWidth = 320.0;
+
+/// The list pane takes 30% of a wide window, so the tab bar has room.
+double _masterPaneWidth(double windowWidth) =>
+    (windowWidth * 0.3).clamp(_minimumMasterPaneWidth, _maximumMasterPaneWidth);
 
 List<Rect> _displayPanes(MediaQueryData media) =>
     DisplayFeatureSubScreen.subScreensInBounds(
@@ -123,11 +128,11 @@ class AdaptiveShell extends HookWidget {
           Rect.fromLTWH(
             largest.left,
             largest.top,
-            _masterPaneWidth,
+            _masterPaneWidth(largest.width),
             largest.height,
           ),
           Rect.fromLTRB(
-            largest.left + _masterPaneWidth,
+            largest.left + _masterPaneWidth(largest.width),
             largest.top,
             largest.right,
             largest.bottom,

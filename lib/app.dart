@@ -277,7 +277,7 @@ class MyApp extends HookWidget {
               container: true,
               child: child!,
             )
-          : _isDesktop
+          : isDesktop
           ? (context, child) {
               // The type sizes come from the phone design, but a laptop
               // screen is read from about twice as far away, so desktop text
@@ -294,11 +294,6 @@ class MyApp extends HookWidget {
     );
   }
 }
-
-bool get _isDesktop =>
-    defaultTargetPlatform == TargetPlatform.macOS ||
-    defaultTargetPlatform == TargetPlatform.windows ||
-    defaultTargetPlatform == TargetPlatform.linux;
 
 /// How much larger text is on macOS, Windows and Linux than on phones.
 const desktopTextScale = 1.15;
