@@ -235,7 +235,8 @@ class _Welcome extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: SizedBox(
-            width: 160,
+            // Grows with the text, or larger text wraps into a thin column.
+            width: MediaQuery.textScalerOf(context).scale(280),
             child: SingleChildScrollView(
               primary: false,
               padding: const EdgeInsets.symmetric(vertical: 16),
