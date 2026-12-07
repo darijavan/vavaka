@@ -98,7 +98,9 @@ This context is useful when deciding how to structure the JSON schema.
 
 Web: `flutter build web --release` writes a static site to `build/web`. CI deploys `main` to the
 Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass; the site sits behind a
-Cloudflare Access login (Zero Trust → Access → Applications → "Vavaka") while it is in review. On web the app turns
+Cloudflare Access login (the "Vavaka" Access application) while it is in review.
+
+On web the app turns
 Flutter's accessibility tree on at startup and marks its content as Malagasy (`lang="mg"`);
 `test/accessibility_test.dart` checks every page against Flutter's tap-target, label and
 contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
