@@ -277,7 +277,45 @@ class MyApp extends HookWidget {
               container: true,
               child: child!,
             )
+          : isDesktop
+          ? (context, child) {
+              // The type sizes come from the phone design, but a laptop
+              // screen is read from about twice as far away, so desktop text
+              // is enlarged on top of the system text size.
+              final mediaQuery = MediaQuery.of(context);
+              return MediaQuery(
+                data: mediaQuery.copyWith(
+                  textScaler: _DesktopTextScaler(mediaQuery.textScaler),
+                ),
+                child: child!,
+              );
+            }
           : null,
     );
   }
+}
+
+/// How much larger text is on macOS, Windows and Linux than on phones.
+const desktopTextScale = 1.15;
+
+/// Enlarges whatever the system text size gives by [desktopTextScale],
+/// keeping its curve (Apple platforms scale large text less than small).
+class _DesktopTextScaler extends TextScaler {
+  const _DesktopTextScaler(this.system);
+
+  final TextScaler system;
+
+  @override
+  double scale(double fontSize) => system.scale(fontSize) * desktopTextScale;
+
+  @override
+  @Deprecated('Use scale() instead.')
+  double get textScaleFactor => scale(14) / 14;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _DesktopTextScaler && other.system == system;
+
+  @override
+  int get hashCode => Object.hash(system, desktopTextScale);
 }

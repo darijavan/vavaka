@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Vavaka design tokens from the Figma "Foundations" frame.
@@ -202,3 +203,10 @@ abstract final class VavakaText {
     letterSpacing: 0.88,
   );
 }
+
+/// macOS, Windows or Linux, in the browser too: read from further away
+/// than a phone.
+bool get isDesktop =>
+    defaultTargetPlatform == TargetPlatform.macOS ||
+    defaultTargetPlatform == TargetPlatform.windows ||
+    defaultTargetPlatform == TargetPlatform.linux;
