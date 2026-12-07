@@ -152,8 +152,16 @@ class BackAction extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: style,
                         );
+                        // Measured as the Text draws it: merged with the
+                        // inherited style and in the current locale.
                         final painter = TextPainter(
-                          text: TextSpan(text: label, style: style),
+                          text: TextSpan(
+                            text: label,
+                            style: DefaultTextStyle.of(
+                              context,
+                            ).style.merge(style),
+                          ),
+                          locale: Localizations.maybeLocaleOf(context),
                           maxLines: maxLines,
                           textDirection: Directionality.of(context),
                           textScaler: MediaQuery.textScalerOf(context),
