@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' show DisplayFeatureType;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme.dart';
 import 'vavaka_tab_bar.dart';
@@ -17,6 +19,14 @@ const _minimumFoldPaneWidth = 320.0;
 /// The list pane takes 30% of a wide window, so the tab bar has room.
 double _masterPaneWidth(double windowWidth) =>
     (windowWidth * 0.3).clamp(_minimumMasterPaneWidth, _maximumMasterPaneWidth);
+
+/// Where a dragged list pane width is kept between launches.
+const masterPaneWidthKey = 'master_pane_width';
+
+/// A dragged list pane keeps at least the fold minimum and leaves the reader
+/// at least half the window.
+double _clampDraggedWidth(double width, double windowWidth) =>
+    width.clamp(_minimumFoldPaneWidth, windowWidth / 2);
 
 List<Rect> _displayPanes(MediaQueryData media) =>
     DisplayFeatureSubScreen.subScreensInBounds(
@@ -111,9 +121,24 @@ class AdaptiveShell extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final selection = useState<String?>(null);
+    final draggedWidth = useState<double?>(null);
+    final dragStart = useRef<({double x, double width})?>(null);
+    useEffect(() {
+      var active = true;
+      SharedPreferences.getInstance().then((preferences) {
+        final saved = preferences.getDouble(masterPaneWidthKey);
+        if (active && saved != null && saved.isFinite) {
+          draggedWidth.value = saved;
+        }
+      });
+      return () => active = false;
+    }, const []);
     final media = MediaQuery.of(context);
     final panes = _displayPanes(media);
     final largest = _largestPane(panes);
+    final paneWidth = draggedWidth.value == null
+        ? _masterPaneWidth(largest.width)
+        : _clampDraggedWidth(draggedWidth.value!, largest.width);
     final (Rect master, Rect? detail) = switch (panes) {
       [final left, final right]
           when left.right <= right.left &&
@@ -125,14 +150,9 @@ class AdaptiveShell extends HookWidget {
           when largest.width >= _splitViewWidth &&
               largest.height >= _splitViewHeight =>
         (
-          Rect.fromLTWH(
-            largest.left,
-            largest.top,
-            _masterPaneWidth(largest.width),
-            largest.height,
-          ),
+          Rect.fromLTWH(largest.left, largest.top, paneWidth, largest.height),
           Rect.fromLTRB(
-            largest.left + _masterPaneWidth(largest.width),
+            largest.left + paneWidth,
             largest.top,
             largest.right,
             largest.bottom,
@@ -220,6 +240,47 @@ class AdaptiveShell extends HookWidget {
                 height: master.height,
                 width: 1,
                 child: IgnorePointer(child: ColoredBox(color: colors.divider)),
+              ),
+            // A fold fixes the panes; elsewhere desktop users can drag the
+            // divider, and double-click it to go back to the automatic width.
+            if (isDesktop && detail != null && !panes.contains(master))
+              Positioned(
+                left: master.right - 4,
+                top: master.top,
+                height: master.height,
+                width: 8,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.resizeColumn,
+                  child: GestureDetector(
+                    key: const ValueKey('split-view-resize-handle'),
+                    behavior: HitTestBehavior.translucent,
+                    // Measured from where the pointer went down, so the
+                    // divider stays under it past the drag threshold.
+                    dragStartBehavior: DragStartBehavior.down,
+                    onHorizontalDragStart: (details) => dragStart.value = (
+                      x: details.globalPosition.dx,
+                      width: master.width,
+                    ),
+                    onHorizontalDragUpdate: (details) {
+                      final start = dragStart.value!;
+                      draggedWidth.value = _clampDraggedWidth(
+                        start.width + details.globalPosition.dx - start.x,
+                        largest.width,
+                      );
+                    },
+                    onHorizontalDragEnd: (_) async {
+                      final width = draggedWidth.value;
+                      if (width == null) return;
+                      final preferences = await SharedPreferences.getInstance();
+                      await preferences.setDouble(masterPaneWidthKey, width);
+                    },
+                    onDoubleTap: () async {
+                      draggedWidth.value = null;
+                      final preferences = await SharedPreferences.getInstance();
+                      await preferences.remove(masterPaneWidthKey);
+                    },
+                  ),
+                ),
               ),
           ],
         ),
