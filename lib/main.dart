@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 
 import 'app.dart';
 import 'data/theme_mode_store.dart';
+import 'widgets/split_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,13 +14,18 @@ Future<void> main() async {
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
   // Read the saved theme before the first frame; the native splash stays up
   // meanwhile, so a saved dark theme doesn't flash light on launch.
+  // The dragged list pane width is read the same way, so it doesn't jump.
   var themeMode = ThemeMode.light;
+  double? masterPaneWidth;
   try {
-    themeMode = await SharedPreferencesThemeModeStore().loadThemeMode().timeout(
-      const Duration(seconds: 1),
-    );
+    (themeMode, masterPaneWidth) = await (
+      SharedPreferencesThemeModeStore().loadThemeMode(),
+      loadMasterPaneWidth(),
+    ).wait.timeout(const Duration(seconds: 1));
   } catch (_) {
-    // On error or timeout, start with the default theme rather than not at all.
+    // On error or timeout, start with the defaults rather than not at all.
   }
-  runApp(MyApp(initialThemeMode: themeMode));
+  runApp(
+    MyApp(initialThemeMode: themeMode, initialMasterPaneWidth: masterPaneWidth),
+  );
 }

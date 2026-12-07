@@ -1,5 +1,6 @@
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
 import 'package:vavaka/widgets/frosted_surface.dart';
+import 'package:vavaka/widgets/split_view.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 import 'package:vavaka/widgets/vavaka_tab_bar.dart';
 
@@ -285,5 +287,73 @@ void main() {
     final size = tester.widget<Slider>(find.byType(Slider)).value;
     expect(size, isNot(18));
     expect(tester.widget<Text>(paragraph).style?.fontSize, size);
+  });
+
+  group('desktop resize handle', () {
+    final handle = find.byKey(const ValueKey('split-view-resize-handle'));
+    final tabBar = find.byType(VavakaTabBar);
+
+    Future<void> pumpDesktop(
+      WidgetTester tester, {
+      TargetPlatform platform = TargetPlatform.macOS,
+      Map<String, Object> preferences = const {},
+    }) async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues(preferences);
+      // Loaded before the app starts, as main() does.
+      final width = await loadMasterPaneWidth();
+      await tester.pumpWidget(
+        MyApp(
+          repository: fakePrayerRepository(),
+          initialMasterPaneWidth: width,
+        ),
+      );
+    }
+
+    testWidgets('drags, remembers and resets the list pane width', (
+      tester,
+    ) async {
+      await pumpDesktop(tester);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(tabBar).right, 432);
+
+      await tester.drag(handle, const Offset(100, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(tabBar).right, 532);
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getDouble(masterPaneWidthKey), 532);
+
+      // The reader keeps at least half the window.
+      await tester.drag(handle, const Offset(1000, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(tabBar).right, 720);
+
+      await tester.tap(handle);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(handle);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(tabBar).right, 432);
+      expect(preferences.getDouble(masterPaneWidthKey), isNull);
+      // Reset before the end-of-test check, which runs before tear-downs.
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('restores a saved width at launch', (tester) async {
+      await pumpDesktop(tester, preferences: {masterPaneWidthKey: 500.0});
+      // Already in place on the first frame: no jump.
+      expect(tester.getRect(tabBar).right, 500);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('is not offered on an iPad', (tester) async {
+      await pumpDesktop(tester, platform: TargetPlatform.iOS);
+      await tester.pumpAndSettle();
+      expect(handle, findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 }
