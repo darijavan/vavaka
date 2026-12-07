@@ -1,12 +1,13 @@
 #!/bin/sh
-# Build the iOS app and upload it to TestFlight from this Mac.
+# Build the iOS and macOS apps and upload both to TestFlight from this Mac.
 #
 # One-time setup:
 #   1. App Store Connect > Users and Access > Integrations > Keys: create a key
 #      with the App Manager role and download AuthKey_<KEY_ID>.p8.
 #   2. Move it to ~/.appstoreconnect/private_keys/ (altool looks there).
 #   3. Sign in to Xcode (Settings > Accounts) with the team's Apple ID so
-#      automatic signing can create the distribution certificate and profile.
+#      automatic signing can create the distribution and Mac installer
+#      certificates and profiles (needs the Account Holder or Admin role).
 #
 # Usage: ASC_KEY_ID=... ASC_ISSUER_ID=... scripts/testflight.sh
 set -eu
@@ -24,9 +25,34 @@ flutter --version --machine | grep -qF "\"frameworkVersion\": \"$PINNED\"" ||
 flutter analyze
 flutter test
 
-rm -rf build/ios/ipa  # altool gets exactly one .ipa
-# TestFlight needs each build of a version numbered higher than the last; Unix time only goes up.
-flutter build ipa --release --build-number="$(date +%s)"
+TEAM=64K67G42D2
+MAC=build/macos/release
+rm -rf build/ios/ipa "$MAC"  # altool gets exactly one file per platform
+# Build numbers must keep increasing (on macOS, across versions too); Unix time only goes up.
+BUILD=$(date +%s)
 
-xcrun altool --upload-package build/ios/ipa/*.ipa \
-  --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID"
+flutter build ipa --release --build-number="$BUILD"
+
+# Flutter has no `build ipa` for macOS: archive and export a signed .pkg with xcodebuild.
+# Signing is passed here so the Xcode project stays ad-hoc signed for local runs.
+flutter build macos --config-only --release --build-number="$BUILD"
+mkdir -p "$MAC"
+xcodebuild -quiet -allowProvisioningUpdates -workspace macos/Runner.xcworkspace -scheme Runner \
+  -configuration Release -archivePath "$MAC/Vavaka.xcarchive" archive \
+  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development"
+cat > "$MAC/ExportOptions.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>teamID</key><string>$TEAM</string>
+  <key>signingStyle</key><string>automatic</string>
+</dict></plist>
+PLIST
+xcodebuild -quiet -allowProvisioningUpdates -exportArchive -archivePath "$MAC/Vavaka.xcarchive" \
+  -exportOptionsPlist "$MAC/ExportOptions.plist" -exportPath "$MAC"
+
+# Upload only once both platforms have built.
+for pkg in build/ios/ipa/*.ipa "$MAC"/*.pkg; do
+  xcrun altool --upload-package "$pkg" --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID"
+done
