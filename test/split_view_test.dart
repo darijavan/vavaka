@@ -379,7 +379,7 @@ void main() {
     // The chevron glyph's stroke starts 8px into its 24px box.
     expect(chevron.left + 8, title.left);
 
-    const longName = "Vavaka ho an'ny firenena rehetra sy ny mpitondra";
+    const longName = "Famaranana ny fivoarian'ny Antenimiera am-panahy";
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(

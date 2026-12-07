@@ -45,7 +45,8 @@ class CategoryDetailScreen extends HookWidget {
               actions: [
                 if (category != null)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    // With the bar's 8px trailing gap, ends 24px in like the rows.
+                    padding: const EdgeInsets.only(right: 16),
                     child: SectionLabel('${category.prayerCount} vavaka'),
                   ),
               ],
