@@ -316,9 +316,9 @@ void main() {
 
       await tester.drag(handle, const Offset(100, 0));
       await tester.pumpAndSettle();
-      expect(tester.getRect(tabBar).right, closeTo(532, 1));
+      expect(tester.getRect(tabBar).right, 532);
       final preferences = await SharedPreferences.getInstance();
-      expect(preferences.getDouble(masterPaneWidthKey), closeTo(532, 1));
+      expect(preferences.getDouble(masterPaneWidthKey), 532);
 
       // The reader keeps at least half the window.
       await tester.drag(handle, const Offset(1000, 0));

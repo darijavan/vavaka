@@ -127,12 +127,23 @@ class AdaptiveShell extends HookWidget {
       var active = true;
       SharedPreferences.getInstance().then((preferences) {
         final saved = preferences.getDouble(masterPaneWidthKey);
-        if (active && saved != null && saved.isFinite) {
+        // A drag that began before the load wins.
+        if (active &&
+            draggedWidth.value == null &&
+            saved != null &&
+            saved.isFinite) {
           draggedWidth.value = saved;
         }
       });
       return () => active = false;
     }, const []);
+    Future<void> saveWidth() async {
+      final width = draggedWidth.value;
+      if (width == null) return;
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setDouble(masterPaneWidthKey, width);
+    }
+
     final media = MediaQuery.of(context);
     final panes = _displayPanes(media);
     final largest = _largestPane(panes);
@@ -245,40 +256,41 @@ class AdaptiveShell extends HookWidget {
             // divider, and double-click it to go back to the automatic width.
             if (isDesktop && detail != null && !panes.contains(master))
               Positioned(
-                left: master.right - 4,
+                // Over the reader's edge, clear of the list's scrollbar.
+                left: master.right - 1,
                 top: master.top,
                 height: master.height,
                 width: 8,
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.resizeColumn,
-                  child: GestureDetector(
-                    key: const ValueKey('split-view-resize-handle'),
-                    behavior: HitTestBehavior.translucent,
-                    // Measured from where the pointer went down, so the
-                    // divider stays under it past the drag threshold.
-                    dragStartBehavior: DragStartBehavior.down,
-                    onHorizontalDragStart: (details) => dragStart.value = (
-                      x: details.globalPosition.dx,
-                      width: master.width,
+                // Pointer only: there is no keyboard or screen reader resize.
+                child: ExcludeSemantics(
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.resizeColumn,
+                    child: GestureDetector(
+                      key: const ValueKey('split-view-resize-handle'),
+                      behavior: HitTestBehavior.translucent,
+                      // Measured from where the pointer went down, so the
+                      // divider stays under it past the drag threshold.
+                      dragStartBehavior: DragStartBehavior.down,
+                      onHorizontalDragStart: (details) => dragStart.value = (
+                        x: details.globalPosition.dx,
+                        width: master.width,
+                      ),
+                      onHorizontalDragUpdate: (details) {
+                        final start = dragStart.value!;
+                        draggedWidth.value = _clampDraggedWidth(
+                          start.width + details.globalPosition.dx - start.x,
+                          largest.width,
+                        );
+                      },
+                      onHorizontalDragEnd: (_) => saveWidth(),
+                      onHorizontalDragCancel: saveWidth,
+                      onDoubleTap: () async {
+                        draggedWidth.value = null;
+                        final preferences =
+                            await SharedPreferences.getInstance();
+                        await preferences.remove(masterPaneWidthKey);
+                      },
                     ),
-                    onHorizontalDragUpdate: (details) {
-                      final start = dragStart.value!;
-                      draggedWidth.value = _clampDraggedWidth(
-                        start.width + details.globalPosition.dx - start.x,
-                        largest.width,
-                      );
-                    },
-                    onHorizontalDragEnd: (_) async {
-                      final width = draggedWidth.value;
-                      if (width == null) return;
-                      final preferences = await SharedPreferences.getInstance();
-                      await preferences.setDouble(masterPaneWidthKey, width);
-                    },
-                    onDoubleTap: () async {
-                      draggedWidth.value = null;
-                      final preferences = await SharedPreferences.getInstance();
-                      await preferences.remove(masterPaneWidthKey);
-                    },
                   ),
                 ),
               ),
