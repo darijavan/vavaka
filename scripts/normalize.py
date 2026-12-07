@@ -64,7 +64,7 @@ INSTRUCTION = re.compile(r"^\*(.+)\*$", re.DOTALL)
 def make_title(text: str, max_len: int = 60) -> str:
     """Truncate the first prayer paragraph to a readable title, breaking at a word boundary."""
     paras = [p for p in re.split(r"\n{2,}", text.strip()) if not INSTRUCTION.match(p.strip())]
-    first_para = " ".join(paras[0].split())
+    first_para = " ".join((paras or [text])[0].split())
     if len(first_para) <= max_len:
         return first_para
     truncated = first_para[:max_len].rsplit(" ", 1)[0]

@@ -87,7 +87,12 @@ class PrayerDetailScreen extends HookWidget {
       isSharing.value = true;
       try {
         await prayerSharer.share(
-          [prayer.fullTitle, prayer.author, ...prayer.paragraphs].join('\n\n'),
+          [
+            prayer.fullTitle,
+            prayer.author,
+            ?prayer.notes,
+            ...prayer.paragraphs,
+          ].join('\n\n'),
         );
       } catch (_) {
         if (context.mounted) {
@@ -336,10 +341,17 @@ class _PrayerCard extends HookWidget {
                 if (prayer.label case final label?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: VavakaText.title.copyWith(color: colors.text),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        // Follows the reader's text size, a step above it.
+                        style: VavakaText.title.copyWith(
+                          fontSize: fontSize * 1.2,
+                          color: colors.text,
+                        ),
+                      ),
                     ),
                   ),
                 if (notes != null)

@@ -1,6 +1,6 @@
 # Antenimiera am-panahy — Vavaka 02
 
-Raha miditra ao amin’ny efitranom-pivoriana ianareo, manaova ity vavaka ity amin’ny fo feno fitiavana an’Andriamanitra, ny fanahy voadio amin’izay rehetra tsy fahatsiarovana Azy, mba hanampian’Ilay Tompo Mahery am-pitiavana hahazo ny fandresena tampony.
+*Raha miditra ao amin’ny efitranom-pivoriana ianareo, manaova ity vavaka ity amin’ny fo feno fitiavana an’Andriamanitra, ny fanahy voadio amin’izay rehetra tsy fahatsiarovana Azy, mba hanampian’Ilay Tompo Mahery am-pitiavana hahazo ny fandresena tampony.*
 
 Ry Andriamanitro ô, Andriamanitro!
 
