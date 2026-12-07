@@ -27,6 +27,20 @@ class FakeScheduler implements ReminderScheduler {
 }
 
 void main() {
+  test('open-tab reminders check every minute since the last tick', () {
+    List<int> check(int last, int now) => [
+      for (final m in LocalNotificationScheduler.minutesToCheck(
+        DateTime(2026, 1, 1, 6, last),
+        DateTime(2026, 1, 1, 6, now),
+      ))
+        m.minute,
+    ];
+    expect(check(10, 10), isEmpty);
+    expect(check(10, 12), [11, 12]);
+    // After a long sleep only the last five minutes ring.
+    expect(check(0, 30), [26, 27, 28, 29, 30]);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(
@@ -162,29 +176,36 @@ void main() {
     },
   );
 
-  test('first launch shows the default reminders off until saved', () async {
-    SharedPreferences.setMockInitialValues({});
-    final reminders = await loaded(FakeScheduler());
+  test(
+    'first launch shows the default reminders off until saved',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final reminders = await loaded(FakeScheduler());
 
-    expect(reminders.value!.map((r) => (r.timeLabel, r.label, r.enabled)), [
-      ('06:00', 'Vavaka ny maraina', false),
-      ('20:00', 'Vavaka ny hariva', false),
-    ]);
-    // Each default opens the first prayer of the matching category.
-    final repository = PrayerRepository();
-    for (final (reminder, category) in [
-      (reminders.value![0], 'maraina'),
-      (reminders.value![1], 'hariva'),
-    ]) {
-      final first = (await repository.findCategoryBySlug(category)).prayers[0];
-      expect(reminder.prayer, (id: first.id, title: first.title));
-    }
+      expect(reminders.value!.map((r) => (r.timeLabel, r.label, r.enabled)), [
+        ('06:00', 'Vavaka ny maraina', false),
+        ('20:00', 'Vavaka ny hariva', false),
+      ]);
+      // Each default opens the first prayer of the matching category.
+      final repository = PrayerRepository();
+      for (final (reminder, category) in [
+        (reminders.value![0], 'maraina'),
+        (reminders.value![1], 'hariva'),
+      ]) {
+        final first = (await repository.findCategoryBySlug(
+          category,
+        )).prayers[0];
+        expect(reminder.prayer, (id: first.id, title: first.title));
+      }
 
-    for (final reminder in reminders.value!) {
-      await reminders.remove(reminder);
-    }
-    expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
-  });
+      for (final reminder in reminders.value!) {
+        await reminders.remove(reminder);
+      }
+      expect(await SharedPreferencesReminderStore().loadReminders(), isEmpty);
+    },
+    // Checks the defaults against the bundled data, which browsers can't load.
+    skip: kIsWeb,
+  );
 
   test('stores the attached prayer and can detach it', () async {
     final reminders = await loaded(FakeScheduler());
@@ -405,5 +426,7 @@ void main() {
         expect(at.isBefore(now.add(const Duration(days: 7))), isTrue);
       }
     },
+    // On web the scheduler takes its browser path whatever the platform.
+    skip: kIsWeb,
   );
 }

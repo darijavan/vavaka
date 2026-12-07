@@ -8,7 +8,7 @@ It is intentionally tool-agnostic and can be used with Claude Code, OpenAI Codex
 ## Project overview
 
 **Vavaka** is the data repository for the **Bahá'í Prayer App (Malagasy) — v2**, a Flutter app
-targeting Android, iOS, macOS, Windows and Linux. The v1 codebase was lost; this repo is the result of Phase 0 (data recovery):
+targeting Android, iOS, macOS, Windows, Linux and the web. The v1 codebase was lost; this repo is the result of Phase 0 (data recovery):
 prayer texts were extracted from the original APK (via ADB + apktool) and converted into structured
 Markdown files grouped by category. This dataset is the source of truth for the new Flutter app.
 
@@ -96,6 +96,21 @@ The data in this repo feeds a Flutter app with the following planned screens:
 
 State management: Riverpod or Provider. Navigation: go_router.
 This context is useful when deciding how to structure the JSON schema.
+
+Web: `flutter build web --release` writes a static site to `build/web`. CI deploys `main` to the
+Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass; the site sits behind a
+Cloudflare Access login (the "Vavaka" Access application) while it is in review.
+
+On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
+(`lang="mg"`); `test/accessibility_test.dart` checks every page against Flutter's tap-target, label
+and contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
+tab is open, because browsers can't schedule notifications.
+
+CI also runs `flutter test --platform chrome`, since the web engine lays out text differently.
+The browser test runner doesn't serve bundled assets, so tests that need prayers use the
+in-memory stand-in from `test/fake_prayers.dart` (`MyApp(repository: fakePrayerRepository())`).
+Only tests that check the real bundled data, or read files, are native-only (`@TestOn('vm')`
+or `skip: kIsWeb`).
 
 Flutter UI convention: use `flutter_hooks` for screen and component lifecycle/local state. Prefer
 `HookWidget` for hook-driven widgets, and `HookConsumerWidget` when Riverpod is introduced. Keep

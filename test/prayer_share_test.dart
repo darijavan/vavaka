@@ -197,6 +197,11 @@ void main() {
         greaterThan(tester.getTopLeft(cap).dx),
       );
       expect(tester.getTopLeft(remaining).dx, tester.getTopLeft(cap).dx);
+      // Two indented lines beside the cap, not one (web once split early).
+      expect(
+        tester.getSize(firstLines).height,
+        greaterThan(1.5 * tester.getSize(find.text('Hazavao ny foko.')).height),
+      );
       expect(
         tester.getTopLeft(remaining).dy,
         tester.getBottomLeft(firstLines).dy,

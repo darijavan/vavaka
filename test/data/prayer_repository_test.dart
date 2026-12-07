@@ -1,3 +1,7 @@
+// Checks the bundled prayer data, which browser tests can't load.
+@TestOn('vm')
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vavaka/data/prayer_repository.dart';
