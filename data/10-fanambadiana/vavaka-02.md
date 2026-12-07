@@ -8,7 +8,7 @@ Amin’izany, maneke hampiray, ao an-danitry ny famindramponao, ireto vorona roa
 
 “Nomeny lalana malalaka ny ranomasimbe roa mba hikambana. Amin’izy roa dia misy faritra izay tokony tsy  azony  hihoarana. Iza  amin’ny  soa avy
 
-(1)  Qur’an: 5.51 v.56
+*(1)  Qur’an: 5.51 v.56*
 
 amin’Andriamanitra no holavinareo? Avy amin’ny tsirairay amin’izy ireo dia mamoaka vatosoa lehibe sy madinika Izy. (1)
 

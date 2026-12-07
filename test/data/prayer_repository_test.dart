@@ -72,6 +72,25 @@ void main() {
       expect(prayer.paragraphs, hasLength(2));
     });
 
+    test(
+      'labels the obligatory prayers and marks their instructions',
+      () async {
+        final category = await PrayerRepository().findCategoryBySlug(
+          'vavaka-tsy-maintsy-atao',
+        );
+
+        expect(category.prayers.map((prayer) => prayer.label), [
+          'Vavaka fohy',
+          'Vavaka antonony',
+          'Vavaka lava',
+        ]);
+        final long = category.prayers.last;
+        expect(long.content.instructions, hasLength(15));
+        expect(long.content.instructions, isNot(contains(1)));
+        expect(long.paragraphs[0], startsWith('Raha hanao ity vavaka ity'));
+      },
+    );
+
     test('retries category loading after an initial asset failure', () async {
       final repository = PrayerRepository(assetBundle: _ThrowOnceAssetBundle());
 

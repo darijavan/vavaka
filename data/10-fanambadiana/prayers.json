@@ -113,7 +113,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "(1) Qur'an: 5.51 v.56"
+                "value": "(1) Qur'an: 5.51 v.56",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },

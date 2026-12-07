@@ -34,6 +34,9 @@ assets/                     # bundled fonts (Spectral, Hanken Grotesk — OFL) a
 —<Author>
 ```
 
+- `# <Category> — Vavaka <N> — <Label>`: the optional label (e.g. `Vavaka fohy`) is shown in bold before the title.
+- A paragraph wrapped in `*asterisks*` is an instruction or footnote, not prayer text. The app shows it in muted italics.
+
 Authors are either **Bahá'u'lláh**, **'Abdu'l-Bahá**, or **The Báb**.
 
 ### Categories

@@ -61,7 +61,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "(1)Ny andron'ny Há, ny andro manelanelana"
+                "value": "(1)Ny andron'ny Há, ny andro manelanelana",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           }

@@ -149,7 +149,7 @@ class _ReminderEditor extends HookWidget {
         builder: (_) => _PrayerPicker(repository: repository),
       );
       if (selected != null && context.mounted) {
-        prayer.value = (id: selected.id, title: selected.title);
+        prayer.value = (id: selected.id, title: selected.fullTitle);
       }
     }
 
@@ -467,7 +467,7 @@ class _PrayerPicker extends HookWidget {
       final items = <Object>[
         for (final category in categories)
           if (category.prayers.where(
-                (p) => p.title.toLowerCase().contains(needle),
+                (p) => p.fullTitle.toLowerCase().contains(needle),
               )
               case final prayers when prayers.isNotEmpty) ...[
             category.name,
@@ -492,7 +492,7 @@ class _PrayerPicker extends HookWidget {
           ),
           final Prayer prayer => ListTile(
             title: Text(
-              prayer.title,
+              prayer.fullTitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
