@@ -37,11 +37,13 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.title = const BrandLockup(),
     this.actions = const [],
+    this.titleSpacing = 16,
   });
 
   final Widget? leading;
   final Widget title;
   final List<Widget> actions;
+  final double titleSpacing;
 
   @override
   Size get preferredSize => const Size.fromHeight(52);
@@ -67,7 +69,7 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: leading == null
           ? null
           : Align(alignment: AlignmentDirectional.centerStart, child: leading),
-      titleSpacing: 16,
+      titleSpacing: titleSpacing,
       title: title,
       actions: [...actions, const SizedBox(width: 8)],
     );
@@ -103,11 +105,19 @@ class BrandLockup extends StatelessWidget {
 }
 
 /// Back chevron with an optional context label, e.g. the category name.
+/// A label cut off with an ellipsis shows in full in a tooltip, on hover or
+/// long-press.
 class BackAction extends StatelessWidget {
-  const BackAction({super.key, required this.onPressed, this.label});
+  const BackAction({
+    super.key,
+    required this.onPressed,
+    this.label,
+    this.maxLines = 1,
+  });
 
   final VoidCallback onPressed;
   final String? label;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -133,14 +143,39 @@ class BackAction extends StatelessWidget {
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 96),
-                      child: Text(
-                        label!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: VavakaText.action.copyWith(color: color),
-                      ),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final style = VavakaText.action.copyWith(color: color);
+                        final text = Text(
+                          label!,
+                          maxLines: maxLines,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        );
+                        // Measured as the Text draws it: merged with the
+                        // inherited style and in the current locale.
+                        final painter = TextPainter(
+                          text: TextSpan(
+                            text: label,
+                            style: DefaultTextStyle.of(
+                              context,
+                            ).style.merge(style),
+                          ),
+                          locale: Localizations.maybeLocaleOf(context),
+                          maxLines: maxLines,
+                          textDirection: Directionality.of(context),
+                          textScaler: MediaQuery.textScalerOf(context),
+                        )..layout(maxWidth: constraints.maxWidth);
+                        final overflows = painter.didExceedMaxLines;
+                        painter.dispose();
+                        return overflows
+                            ? Tooltip(
+                                message: label,
+                                excludeFromSemantics: true,
+                                child: text,
+                              )
+                            : text;
+                      },
                     ),
                   ),
                 ],

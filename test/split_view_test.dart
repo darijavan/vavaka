@@ -356,4 +356,26 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
   });
+
+  testWidgets('the master pane back button lines up with the prayer titles', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final chevron = tester.getRect(find.byIcon(Icons.chevron_left));
+    final title = tester.getRect(
+      find.textContaining(fakePrayerTitle('ankizy-01')).first,
+    );
+    // The chevron glyph's stroke starts 8px into its 24px box.
+    expect(chevron.left + 8, title.left);
+  });
 }
