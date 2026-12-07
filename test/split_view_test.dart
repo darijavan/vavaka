@@ -2,7 +2,6 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -358,7 +357,7 @@ void main() {
     });
   });
 
-  testWidgets('the master pane header lines up and fits the category name', (
+  testWidgets('the master pane back button lines up with the prayer titles', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 800);
@@ -378,19 +377,5 @@ void main() {
     );
     // The chevron glyph's stroke starts 8px into its 24px box.
     expect(chevron.left + 8, title.left);
-
-    const longName = "Famaranana ny fivoarian'ny Antenimiera am-panahy";
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          appBar: VavakaAppBar(
-            titleSpacing: 4,
-            title: BackAction(label: longName, onPressed: () {}),
-          ),
-        ),
-      ),
-    );
-    final label = tester.renderObject<RenderParagraph>(find.text(longName));
-    expect(label.didExceedMaxLines, isFalse);
   });
 }

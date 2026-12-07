@@ -41,7 +41,13 @@ class CategoryDetailScreen extends HookWidget {
               // Lines the chevron's stroke up with the prayer titles below:
               // 4 + 12 button padding + 8 glyph inset = 16 + 8 row padding.
               titleSpacing: 4,
-              title: BackAction(label: category?.name, onPressed: back),
+              title: BackAction(
+                label: category?.name,
+                // Two lines fit the longest category name in the default
+                // pane width, next to the count.
+                maxLines: 2,
+                onPressed: back,
+              ),
               actions: [
                 if (category != null)
                   Padding(

@@ -105,11 +105,19 @@ class BrandLockup extends StatelessWidget {
 }
 
 /// Back chevron with an optional context label, e.g. the category name.
+/// A label cut off with an ellipsis shows in full in a tooltip, on hover or
+/// long-press.
 class BackAction extends StatelessWidget {
-  const BackAction({super.key, required this.onPressed, this.label});
+  const BackAction({
+    super.key,
+    required this.onPressed,
+    this.label,
+    this.maxLines = 1,
+  });
 
   final VoidCallback onPressed;
   final String? label;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -135,11 +143,31 @@ class BackAction extends StatelessWidget {
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text(
-                      label!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: VavakaText.action.copyWith(color: color),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final style = VavakaText.action.copyWith(color: color);
+                        final text = Text(
+                          label!,
+                          maxLines: maxLines,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        );
+                        final painter = TextPainter(
+                          text: TextSpan(text: label, style: style),
+                          maxLines: maxLines,
+                          textDirection: Directionality.of(context),
+                          textScaler: MediaQuery.textScalerOf(context),
+                        )..layout(maxWidth: constraints.maxWidth);
+                        final overflows = painter.didExceedMaxLines;
+                        painter.dispose();
+                        return overflows
+                            ? Tooltip(
+                                message: label,
+                                excludeFromSemantics: true,
+                                child: text,
+                              )
+                            : text;
+                      },
                     ),
                   ),
                 ],
