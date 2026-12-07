@@ -100,10 +100,9 @@ Web: `flutter build web --release` writes a static site to `build/web`. CI deplo
 Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass; the site sits behind a
 Cloudflare Access login (the "Vavaka" Access application) while it is in review.
 
-On web the app turns
-Flutter's accessibility tree on at startup and marks its content as Malagasy (`lang="mg"`);
-`test/accessibility_test.dart` checks every page against Flutter's tap-target, label and
-contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
+On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
+(`lang="mg"`); `test/accessibility_test.dart` checks every page against Flutter's tap-target, label
+and contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
 tab is open, because browsers can't schedule notifications.
 
 CI also runs `flutter test --platform chrome`, since the web engine lays out text differently.
