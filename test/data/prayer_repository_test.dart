@@ -31,8 +31,8 @@ void main() {
           .expand((category) => category.prayers)
           .toList();
 
-      expect(categories, hasLength(28));
-      expect(prayers, hasLength(95));
+      expect(categories, hasLength(31));
+      expect(prayers, hasLength(116));
       expect(categories.first.slug, 'andro-manelanelana');
       expect(categories.first.prayerCount, 1);
       expect(categories[1].slug, 'ankizy');
@@ -77,7 +77,7 @@ void main() {
 
       await expectLater(repository.loadCategories(), throwsStateError);
 
-      expect(await repository.loadCategories(), hasLength(28));
+      expect(await repository.loadCategories(), hasLength(31));
     });
   });
 }

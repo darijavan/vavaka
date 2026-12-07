@@ -220,5 +220,64 @@
         ]
       }
     }
+  },
+  {
+    "id": "sedra-sy-fahasahiranana-07",
+    "title": "Ry Andriamanitra, ry Andriamanitro! Aza manalavitra ahy,…",
+    "category": "sedra-sy-fahasahiranana",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ry Andriamanitra, ry Andriamanitro! Aza manalavitra ahy, satria ny fahoriana dia nihavosa manodidina ahy. Ry Andriamanitra, ry Andriamanitro! Aza mamela ahy ho an'ny tenako ihany, satria ny fahoriana dia nianjady tamiko. Amin'ny ronono madion'ny Halemem-panahinao feno fitiavana, afaho ny hetahetako satria ny hetaheta dia mandevona ahy tanteraka. Eo amin'ny alokin'ny elatry ny Famindraponao, alofy aho satria ny fahavaloko rehetra, niara niombon-kevitra, dia namely ahy. Tehirizo eo akaikin'ny fanjakan'ny Fiandriananao aho, manoloana ny fanehoana ny marikin'ny Voninahitrao, satria ny loza dia nahatratra ahy tanteraka. Amin'ny voankazo ny Hazon'ny Mandrakizainao, fahano aho satria ny faharerahana mafy dia nahazo ahy. Amin'ny kapoakan'ny fifaliana atolotry ny tanan'ny Famindramponao be fitiavana, ampaherezo aho satria alahelo maro no nitambesatra mafy tamiko. Amin'ny akanjo voaravaky ny Fiandriananao mahery indrindra ampiakanjoy aho satria ny fahantrana dia nambabo ahy tanteraka. Rotsirotsian'ny fitolokon'ny Voromailalan'ny Mandrakizanao, avelao aho hiala sasatra satria ny fijaliana farany izay manjombona dia tonga tamiko. Manoloana ny fanjakan'ny maha-iray Anao sy ny taratry ny hatsaran'ny Endrikao, aoka honenako satria ny tahotra sy ny hovitra dia nandevona ahy. Ao amin'ny ranomasimben'ny Famelanao heloka, eo anoloan'ny fitopatopa tsy misy faran'ny fahalehibiazan'ny Voninahitrao, arobohy ao aho satria ny fahotako dia nanameloka ahy tanteraka."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "sedra-sy-fahasahiranana-08",
+    "title": "Ankalazaina sy omem-boninahitra Ianao, ry Andriamanitro ô!…",
+    "category": "sedra-sy-fahasahiranana",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ankalazaina sy omem-boninahitra Ianao, ry Andriamanitro ô! Mitalaho Aminao aho noho ny senton'ireo izay tia Anao sy ny ranomason'ireo izay maniry fatratra hijery Anao, tsy handà ho ahy ny Famindramponao feno fitiavana amin'izao Andronao izao ary tsy handiso anjara ahy amin'ny kalon'ny voromailala izay manandratra ny maha-iray Anao eo anoloan'ny fahazavan'ny Endrikao mamirapiratra. Izaho no iray amin'ireo ao anaty fahantrana, ry Andriamanitra ô! Jereo aho mifikitra mafy amin'ny Anaranao, Ilay Manana ny zavatra rehetra. Izaho ilay iray amin'ireo izay ho faty marina tokoa; jereo aho mamikitra amin'ny Anaranao, Ilay tsy mety maty. Koa noho izany, mitalaho Aminao aho, noho Ianao Ilay Ankalazaina, Ilay Tena Avo, mba tsy hamela ahy hitodika any amin'ny tenako ihany sy any amin'ireo fitsiriritana mirona amin'ny ratsy. Raiso amin'ny Tananao mahery ny tanako, ary afaho aho avy ao amin'ny halalin'ny hevitro diso sy ny fisainam-poanako, ary diovy aho amin'izay rehetra ankahalainao."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ataovy izay hitodihako tanteraka any Aminao, hametrahako Aminao ny fitokisako rehetra, hitadiavako Anao ho toy ny Fialofako ary handosirako ho eo anoloan'ny Endrikao. Ianao, marina tokoa, Ilay izay noho ny fahefan'ny Heriny, dia manao izay Irinao, ary noho ny herin'ny Sitrapony, dia mandidy izay Fidiany. Tsy misy afaka hanohitra ny fiasan'ny Didinao; tsy misy afaka hanodina ny fizotra ny Tendrinao. Ianao, marina tokoa, Ilay Mahery indrindra, Ilay be voninahitra, Ilay onena olona."
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

@@ -163,5 +163,200 @@
         ]
       }
     }
+  },
+  {
+    "id": "famelan-keloka-04",
+    "title": "Fantatro ry Tompo, fa ireo fahotako dia nandrakotra henatra…",
+    "category": "famelan-keloka",
+    "author": "Báb",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Fantatro ry Tompo, fa ireo fahotako dia nandrakotra henatra ny tavako teo Anatrehanao, ary nampanjoko ny lamosiko teo Anoloanao, nanelanelana ahy sy ny Hatsaran-tarehinao, nihodidina ahy tamin'izay naleha rehetra, nanakana ahy avy amin'ny lafiny rehetra tamin'ny fahazoana ny fidirana amin'ny fanambarana ny Fahefan-danitrao."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ry Tompo, raha tsy mamela ahy Ianao, iza indray no angatahana famelana, ary raha tsy mamindra fo amiko Ianao, iza no afaka ampiseho fangoraham-po? Voninahitra ho Anao, nahary ahy Ianao raha mbola tsy nisy akory aho ary novelominao aho raha mbola tsy nanana fahazoana akory. Dera anie ho Anao, ny porofom-pitiavana rehetra dia avy Aminao ary ny marikin'ny fahasoavana rehetra dia avy amin'ny harena sarobidin'ny Didinao."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "famelan-keloka-05",
+    "title": "Mangataka ny indrafonao aho, ry Andriamanitro, ary mitalaho…",
+    "category": "famelan-keloka",
+    "author": "Báb",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Mangataka ny indrafonao aho, ry Andriamanitro, ary mitalaho ny famelanao araka ny fomba izay irinao itodihan'ireo mpanomponao any Aminao. Miangavy Anao aho mba hikosoka ny fahotanay araka ny Fiandriananao sy hamela ahy , ireo ray aman-dreniko, sy ireo izay, araka ny Fanombananao , tafiditra teo amin'ny fonenan'ny Fitiavanao tamin'ny fomba mendrika ny Fiandriananao ambony indrindra sy mifanaraka amin'ny voninahitry ny Fahefan-danitrao."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ry Andriamanitro! Nomenao aingam-panahy ny fanahiko mba haneho Aminao ny fitalahoany, ary raha tsy Ianao, tsy ho niantso Anao aho; ho deraina sy homem-boninahitra Ianao; mankalaza Anao aho satria niseho tamiko Ianao; ary mangataka Aminao aho mba hamela ahy, satria tsy nahatanteraka ny andraikitro hahafantatra Anao ary tsy nandeha tamin'ny lalan'ny Fitiavanao."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "famelan-keloka-06",
+    "title": "Deraina anie Ianao, ry Tompo. Mamela ny helokay, mamindra…",
+    "category": "famelan-keloka",
+    "author": "Báb",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Deraina anie Ianao, ry Tompo. Mamela ny helokay, mamindra fo aminay ary avelao izahay hiverina any Aminao. Sakano izahay tsy hiantehetra na amin'iza na amin'iza afa-tsy Aminao, ary omeo anay, amin'ny alalan' ny Hatsaran-toetranao, izay tianao sy irinao ary izay mendrika Anao. Asandrato ny laharan'ireo izay tena nino ary mamela heloka azy ireo noho ny Famelanao be indrafo. Marina tokoa, Ianao Ilay Mpamonjy amin'ny loza, Ilay Mampisy ny tenany amin'ny alalan'ny tenany."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "famelan-keloka-07",
+    "title": "Ry Andriamanitro, ry Tompoko, ry Mpampianatro! Miangavy…",
+    "category": "famelan-keloka",
+    "author": "Báb",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ry Andriamanitro, ry Tompoko, ry Mpampianatro! Miangavy Anao aho hamela ny heloko amin'ny fikarohako fahafinaretana hafa afa-tsy ny fitiavanao, fanohanana izay tsy ho eo akaiky Anao na fifaliana ankoatry ny fahafinaretanao, ny fiaimpiainana hafa tsy miray Aminao."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "famelan-keloka-08",
+    "title": "Izaho, ry Andriamanitro, ilay izay nampitodika ny tavako…",
+    "category": "famelan-keloka",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Izaho, ry Andriamanitro, ilay izay nampitodika ny tavako eny Aminao sy nametraka ny fanantenako tao amin'ireo zava-mahagagan'ny Fahasoavanao sy ny fanambarana ny Fahalalan-tananao. Miangavy Anao aho, aza avela aho hanalavitra amim-pahadisoam-panantenana ny varavaran'ny Indrafonao ary aza mandao ahy eo am-pelantanan-ireo voaharinao izay nandà ny Fototrao."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Izaho, ry Andriamanitro, dia mpanomponao sy zanaky ny mpanomponao. Nahafantatra ny Fahamarinanao aho tamin'ireo Andronao, notarihako ny diako ho eny amoron'ny Firaisankinanao, nihaiky aho fa Irery sy Tokana Ianao ary nanantena ny Famelankelokao aho. Manana fahefana hanao izay fantatrao fa tsara Ianao; tsy misy Andriamanitra hafa afa-tsy Ianao, ilay Be Voninahitra, Ilay Mpamindrafo mandrakizay."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "famelan-keloka-09",
+    "title": "Ry Tsitoaha! Mpanota aho, nefa Ianao Ilay izay mamela…",
+    "category": "famelan-keloka",
+    "author": "'Abdu'l-Bahá",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ry Tsitoaha! Mpanota aho, nefa Ianao Ilay izay mamela heloka! Malemy aho eo anatrehan'ny fakampanahy, nefa Ianao Ilay izay Mpangoraka! Ao anaty aizim-piton'ny fahadisoana aho, nefa Ianao no fahazavan'ny famotsorana!"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ianao, ry Andriamanitra be fitiavana, mamela ny heloko, omeo ahy ny tolotrao, mamindra fo amin'ny fahadisoaka, aoka ho fialofako Ianao, asitrio ao amin'ny loharanom-paharetanao aho ary sitrano amin'ny fangirifiriana sy ny aretina rehetra."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Diovy aho ary atolory ahy ny fahamasinanao. Aoka mba handray anjara amin'ny firotsahan'ny fahamasinanao aho mba ho levona ny fahoriako sy ny alaheloko, hiova ho fifaliana sy fahatoniana ny fahakiviana sy ny fahadisoam-panantenana, hisolo herim-po ny ahiahy. Marina tokoa, Ianao Ilay mamela heloka, Ilay mpangoraka, Ianao ilay Onena olona, ilay malala."
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

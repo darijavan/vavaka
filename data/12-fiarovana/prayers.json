@@ -328,5 +328,73 @@
         ]
       }
     }
+  },
+  {
+    "id": "fiarovana-07",
+    "title": "Deraina Ianao, ry Tompo Andriamanitro ô! Ity ny mpanomponao…",
+    "category": "fiarovana",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Deraina Ianao, ry Tompo Andriamanitro ô! Ity ny mpanomponao izay nisotro avy tamin'ny tanam-pitiavanao ny divain'ny Famindramponao ary nanandrana ny tsiron'ny Fitiavanao ao amin'ireo Andronao. Mitalaho Aminao aho, noho ny fanehoana ny Anaranao, izay tsy misy alahelo afaka misakana ny fifaliana ao amin'ny fitiavanao na ny fandinihana ny Endrikao, ary izay tsy misy tompon'ny fiahiahiana hanan-kery hampiodina amin'ny lalan'ny Fahafinaretanao, mba hitalaho aminy ny harena tsara izay anananao ary hanandratra Azy amin'ny toerana ambony ka hijereny izao tontolo izao ho toy ny aloka izay hanjavona haingana kokoa noho ny indray mipi-maso."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Arovy ihany koa izy, ry Andriamanitro ô, noho ny fahefan'ny Fiandriananao tsy hita lany, amin'ireo rehetra izay ankahalainao. Ianao, marina tokoa, no Tompony sy Tompon'izao tontolo izao."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "fiarovana-08",
+    "title": "Tariho, Andriamanitra, ireo mpanomponao hatrany androvan'ny…",
+    "category": "fiarovana",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Tariho, Andriamanitra, ireo mpanomponao hatrany androvan'ny Fahasoavanao sy ny Fitiavanao ary aoka tsy ho diso anjara amin'ireo zava-mahagagan'ny Fitiavanao sy ny habetsahan'ny tsodranonao."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Satria tsy fantatr'izy ireo izay atokan'ny Famindramponao manerana ny fahariana rehetra. Izy ireo, ry Tompo, dia malemy sy tsy manan-kery raha jerena ivelany, ary ao anaty dia olo-mahantra ihany koa. Ianao ilay Tena tsara, ilay Be Fitiavana, Tena Mendrika, Tena Lehibe. Aza mampihatra amin'izy ireo, ry Andriamanitro, ny hamafin'ny fahatezeranao, sakano izy ireo amin'ny lalan'ny ratsy ambara-pisehoan'ireo zava-mahagagan'ny Indrafonao mba ho afaka hiverina Aminao sy hangataka famelana ireo fahadisoana izay vitany taminao. Satria ianao marina tokoa, ilay Malemy Fanahy, ilay Tena be indrafo."
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

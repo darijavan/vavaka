@@ -19,7 +19,7 @@ Markdown files grouped by category. This dataset is the source of truth for the 
 ```
 data/
   index.json              # category + prayer index loaded by the app
-  <id>-<category-slug>/   # one folder per prayer category (28 categories total)
+  <id>-<category-slug>/   # one folder per prayer category (31 categories total)
     prayers.json          # DAST-encoded prayers consumed by the app
     vavaka-NN.md          # source transcriptions in Malagasy
 lib/                      # Flutter app: screens/, widgets/, data/, theme.dart (design tokens)
