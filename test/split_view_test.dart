@@ -304,14 +304,21 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues(preferences);
-      await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
-      await tester.pumpAndSettle();
+      // Loaded before the app starts, as main() does.
+      final width = await loadMasterPaneWidth();
+      await tester.pumpWidget(
+        MyApp(
+          repository: fakePrayerRepository(),
+          initialMasterPaneWidth: width,
+        ),
+      );
     }
 
     testWidgets('drags, remembers and resets the list pane width', (
       tester,
     ) async {
       await pumpDesktop(tester);
+      await tester.pumpAndSettle();
       expect(tester.getRect(tabBar).right, 432);
 
       await tester.drag(handle, const Offset(100, 0));
@@ -337,12 +344,14 @@ void main() {
 
     testWidgets('restores a saved width at launch', (tester) async {
       await pumpDesktop(tester, preferences: {masterPaneWidthKey: 500.0});
+      // Already in place on the first frame: no jump.
       expect(tester.getRect(tabBar).right, 500);
       debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('is not offered on an iPad', (tester) async {
       await pumpDesktop(tester, platform: TargetPlatform.iOS);
+      await tester.pumpAndSettle();
       expect(handle, findsNothing);
       debugDefaultTargetPlatformOverride = null;
     });

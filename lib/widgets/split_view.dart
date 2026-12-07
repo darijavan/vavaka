@@ -23,6 +23,14 @@ double _masterPaneWidth(double windowWidth) =>
 /// Where a dragged list pane width is kept between launches.
 const masterPaneWidthKey = 'master_pane_width';
 
+/// The list pane width dragged in an earlier session, read before the first
+/// frame so the pane doesn't jump at launch.
+Future<double?> loadMasterPaneWidth() async {
+  final preferences = await SharedPreferences.getInstance();
+  final width = preferences.getDouble(masterPaneWidthKey);
+  return width != null && width.isFinite ? width : null;
+}
+
 /// A dragged list pane keeps at least the fold minimum and leaves the reader
 /// at least half the window.
 double _clampDraggedWidth(double width, double windowWidth) =>
@@ -112,31 +120,21 @@ class AdaptiveShell extends HookWidget {
     super.key,
     required this.shell,
     required this.readerBuilder,
+    this.initialMasterPaneWidth,
   });
 
   final StatefulNavigationShell shell;
   final Widget Function(String prayerId, bool embedded, VoidCallback onBack)
   readerBuilder;
 
+  /// The list pane width dragged in an earlier session, if any.
+  final double? initialMasterPaneWidth;
+
   @override
   Widget build(BuildContext context) {
     final selection = useState<String?>(null);
-    final draggedWidth = useState<double?>(null);
+    final draggedWidth = useState(initialMasterPaneWidth);
     final dragStart = useRef<({double x, double width})?>(null);
-    useEffect(() {
-      var active = true;
-      SharedPreferences.getInstance().then((preferences) {
-        final saved = preferences.getDouble(masterPaneWidthKey);
-        // A drag that began before the load wins.
-        if (active &&
-            draggedWidth.value == null &&
-            saved != null &&
-            saved.isFinite) {
-          draggedWidth.value = saved;
-        }
-      });
-      return () => active = false;
-    }, const []);
     Future<void> saveWidth() async {
       final width = draggedWidth.value;
       if (width == null) return;

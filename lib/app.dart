@@ -33,6 +33,7 @@ class MyApp extends HookWidget {
     this.fontSizeStore,
     this.themeModeStore,
     this.initialThemeMode = ThemeMode.light,
+    this.initialMasterPaneWidth,
     this.prayerSharer,
     this.initialLocation = '/',
   });
@@ -47,6 +48,9 @@ class MyApp extends HookWidget {
 
   /// Theme for the first frame, so a saved dark theme doesn't flash light.
   final ThemeMode initialThemeMode;
+
+  /// List pane width dragged in an earlier session, so it doesn't jump.
+  final double? initialMasterPaneWidth;
   final PrayerSharer? prayerSharer;
   final String initialLocation;
 
@@ -115,6 +119,7 @@ class MyApp extends HookWidget {
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => AdaptiveShell(
               shell: shell,
+              initialMasterPaneWidth: initialMasterPaneWidth,
               readerBuilder: (prayerId, embedded, onBack) => PrayerDetailScreen(
                 key: ValueKey(prayerId),
                 repository: resolvedRepository,
