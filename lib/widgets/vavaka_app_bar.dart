@@ -37,11 +37,13 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.title = const BrandLockup(),
     this.actions = const [],
+    this.titleSpacing = 16,
   });
 
   final Widget? leading;
   final Widget title;
   final List<Widget> actions;
+  final double titleSpacing;
 
   @override
   Size get preferredSize => const Size.fromHeight(52);
@@ -67,7 +69,7 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: leading == null
           ? null
           : Align(alignment: AlignmentDirectional.centerStart, child: leading),
-      titleSpacing: 16,
+      titleSpacing: titleSpacing,
       title: title,
       actions: [...actions, const SizedBox(width: 8)],
     );
@@ -133,14 +135,11 @@ class BackAction extends StatelessWidget {
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 96),
-                      child: Text(
-                        label!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: VavakaText.action.copyWith(color: color),
-                      ),
+                    child: Text(
+                      label!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: VavakaText.action.copyWith(color: color),
                     ),
                   ),
                 ],

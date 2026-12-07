@@ -2,6 +2,7 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -355,5 +356,41 @@ void main() {
       expect(handle, findsNothing);
       debugDefaultTargetPlatformOverride = null;
     });
+  });
+
+  testWidgets('the master pane header lines up and fits the category name', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final chevron = tester.getRect(find.byIcon(Icons.chevron_left));
+    final title = tester.getRect(
+      find.textContaining(fakePrayerTitle('ankizy-01')).first,
+    );
+    // The chevron glyph's stroke starts 8px into its 24px box.
+    expect(chevron.left + 8, title.left);
+
+    const longName = "Vavaka ho an'ny firenena rehetra sy ny mpitondra";
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          appBar: VavakaAppBar(
+            titleSpacing: 4,
+            title: BackAction(label: longName, onPressed: () {}),
+          ),
+        ),
+      ),
+    );
+    final label = tester.renderObject<RenderParagraph>(find.text(longName));
+    expect(label.didExceedMaxLines, isFalse);
   });
 }

@@ -38,6 +38,9 @@ class CategoryDetailScreen extends HookWidget {
       // the brand, like the Figma "ipad-prayer-list" frames.
       appBar: isInMasterPane(context)
           ? VavakaAppBar(
+              // Lines the chevron's stroke up with the prayer titles below:
+              // 4 + 12 button padding + 8 glyph inset = 16 + 8 row padding.
+              titleSpacing: 4,
               title: BackAction(label: category?.name, onPressed: back),
               actions: [
                 if (category != null)
