@@ -84,8 +84,10 @@ Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `sk
 Releases are built and uploaded from a Mac with `scripts/testflight.sh`. It checks that the active
 Flutter matches `.fvmrc`, runs `flutter analyze` and `flutter test`, builds a signed iOS IPA and a
 signed macOS `.pkg` with the current Unix time as the build number, and uploads both with
-`xcrun altool` once both have built. Bump `version:` in
-`pubspec.yaml` for each new release.
+`xcrun altool` once both have built. Bump `version:` in `pubspec.yaml` for each new release.
+
+The iOS build uploads first. If the macOS upload then fails, the iOS build is already in App Store
+Connect; fix the cause and run the script again, which uploads both under a new build number.
 
 One-time setup:
 
@@ -93,7 +95,9 @@ One-time setup:
    macOS platform to it so both apps share one record.
 2. Under Users and Access > Integrations > Keys, create an API key with the App Manager role and move
    the downloaded `AuthKey_<KEY_ID>.p8` to `~/.appstoreconnect/private_keys/`.
-3. Sign in to Xcode (Settings > Accounts) with the team's Apple ID so automatic signing works.
+3. Sign in to Xcode (Settings > Accounts) with the team's Apple ID so automatic signing can create the
+   distribution certificates (including the Mac Installer one) and profiles. This needs the Account
+   Holder or Admin role.
 
 Then release with `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`.
 

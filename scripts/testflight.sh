@@ -6,7 +6,8 @@
 #      with the App Manager role and download AuthKey_<KEY_ID>.p8.
 #   2. Move it to ~/.appstoreconnect/private_keys/ (altool looks there).
 #   3. Sign in to Xcode (Settings > Accounts) with the team's Apple ID so
-#      automatic signing can create the distribution certificate and profile.
+#      automatic signing can create the distribution and Mac installer
+#      certificates and profiles (needs the Account Holder or Admin role).
 #
 # Usage: ASC_KEY_ID=... ASC_ISSUER_ID=... scripts/testflight.sh
 set -eu
