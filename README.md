@@ -79,6 +79,22 @@ The Flutter SDK version is pinned in `.fvmrc`. Run `flutter analyze` and `flutte
 Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `skills-lock.json`
 (`npx skills experimental_install` restores them).
 
+## Releasing to TestFlight
+
+Releases are built and uploaded from a Mac with `scripts/testflight.sh`. It checks that the active
+Flutter matches `.fvmrc`, runs `flutter analyze` and `flutter test`, builds a signed IPA with the
+current Unix time as the build number, and uploads it with `xcrun altool`. Bump `version:` in
+`pubspec.yaml` for each new release.
+
+One-time setup:
+
+1. In App Store Connect, create the app record for bundle ID `com.darijavan.vavaka`.
+2. Under Users and Access > Integrations > Keys, create an API key with the App Manager role and move
+   the downloaded `AuthKey_<KEY_ID>.p8` to `~/.appstoreconnect/private_keys/`.
+3. Sign in to Xcode (Settings > Accounts) with the team's Apple ID so automatic signing works.
+
+Then release with `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`.
+
 ## Contributing
 
 - Encoding: UTF-8. Preserve all accented Malagasy characters exactly.

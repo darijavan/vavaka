@@ -64,7 +64,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
         web: WebInitializationSettings(),
         windows: WindowsInitializationSettings(
           appName: 'Vavaka',
-          appUserModelId: 'Ridjvan.Vavaka',
+          appUserModelId: 'Darijavan.Vavaka',
           guid: 'a5d8eb2e-c2ad-4d28-aa7a-980061a1a967',
         ),
       ),
