@@ -35,7 +35,7 @@
   },
   {
     "id": "fahafatesana-02",
-    "title": "Raha vehivavy no maty dia izao no lazaina: Ity no…",
+    "title": "Ry Andriamanitro ô! Ity ny mpanompolahinao sy ny…",
     "category": "fahafatesana",
     "author": "Bahá'u'lláh",
     "notes": null,
@@ -50,7 +50,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Raha vehivavy no maty dia izao no lazaina: Ity no mpanompovavinao sy ny zanakavavin'ny mpanompovavinao."
+                "value": "Raha vehivavy no maty dia izao no lazaina: Ity no mpanompovavinao sy ny zanakavavin'ny mpanompovavinao.",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -86,7 +89,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Aoka averina in-6 izao teny izao: \"Alláh'u'Abhá\", ary averina in-19 mifanarakaraka ny andininy tsirairay avy manaraka izao:"
+                "value": "Aoka averina in-6 izao teny izao: \"Alláh'u'Abhá\", ary averina in-19 mifanarakaraka ny andininy tsirairay avy manaraka izao:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },

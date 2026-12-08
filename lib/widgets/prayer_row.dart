@@ -54,6 +54,7 @@ class PrayerRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HighlightedText(
+                      prefix: prayer.label,
                       text: prayer.title,
                       query: highlight,
                       maxLines: 2,
@@ -134,8 +135,11 @@ class HighlightedText extends StatelessWidget {
     required this.query,
     required this.style,
     this.maxLines,
+    this.prefix,
   });
 
+  /// Shown in bold before [text], followed by a dash.
+  final String? prefix;
   final String text;
   final String query;
   final TextStyle style;
@@ -143,6 +147,25 @@ class HighlightedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final prefix = this.prefix;
+    final spans = <TextSpan>[
+      if (prefix != null) ...[
+        TextSpan(
+          text: '$prefix – ',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ],
+      ..._highlight(),
+    ];
+
+    return Text.rich(
+      TextSpan(style: style, children: spans),
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    );
+  }
+
+  List<TextSpan> _highlight() {
     final spans = <TextSpan>[];
     final lowerText = text.toLowerCase();
     var start = 0;
@@ -160,11 +183,6 @@ class HighlightedText extends StatelessWidget {
       start = match + query.length;
     }
     spans.add(TextSpan(text: text.substring(start)));
-
-    return Text.rich(
-      TextSpan(style: style, children: spans),
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-    );
+    return spans;
   }
 }

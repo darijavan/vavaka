@@ -62,7 +62,7 @@
   },
   {
     "id": "antenimiera-am-panahy-02",
-    "title": "Raha miditra ao amin'ny efitranom-pivoriana ianareo,…",
+    "title": "Ry Andriamanitro ô, Andriamanitro!",
     "category": "antenimiera-am-panahy",
     "author": "'Abdu'l-Bahá",
     "notes": null,
@@ -77,7 +77,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Raha miditra ao amin'ny efitranom-pivoriana ianareo, manaova ity vavaka ity amin'ny fo feno fitiavana an'Andriamanitra, ny fanahy voadio amin'izay rehetra tsy fahatsiarovana Azy, mba hanampian'Ilay Tompo Mahery am-pitiavana hahazo ny fandresena tampony."
+                "value": "Raha miditra ao amin'ny efitranom-pivoriana ianareo, manaova ity vavaka ity amin'ny fo feno fitiavana an'Andriamanitra, ny fanahy voadio amin'izay rehetra tsy fahatsiarovana Azy, mba hanampian'Ilay Tompo Mahery am-pitiavana hahazo ny fandresena tampony.",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },

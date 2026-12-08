@@ -1,4 +1,4 @@
-# Vavaka tsy maintsy atao — Vavaka 01
+# Vavaka tsy maintsy atao — Vavaka 01 — Vavaka fohy
 
 (Vavaka fohy tsy maintsy atao isan’andro eo anelanelan’ny roa ambinifolo ora atoandro hatramin’ny filetehan’ny masoandro).
 

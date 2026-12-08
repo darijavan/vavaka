@@ -1,6 +1,6 @@
 # Martiora — Vavaka 01
 
-Raha hanao ity tonom-bavaka ity, izay averina in-tsivy (9) hoy i Baha’u’llah, dia aoka hikipy maso amin’izay manodidina rehetra .
+*Raha hanao ity tonom-bavaka ity, izay averina in-tsivy (9) hoy i Baha’u’llah, dia aoka hikipy maso amin’izay manodidina rehetra .*
 
 Marina tokoa, Izy no mahefa ny zavatra rehetra, Ilay manana ny fanapahana farany! Eny ianao Tompon'ny anarana rehetra ô, ary mpandavorary ny any an-danitra koa. Afaho amin’ny fonjan’ireo fahavalo ny mpanaraka anao.Marina tokoa, ianao no Mpanjaka Mpandahatra ny didinao, ilay Taratra mamiratra, Mahatalanjona ery am-paravodilanitry ny voahary .
 

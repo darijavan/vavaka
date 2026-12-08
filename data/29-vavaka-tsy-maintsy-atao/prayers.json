@@ -1,6 +1,7 @@
 [
   {
     "id": "vavaka-tsy-maintsy-atao-01",
+    "label": "Vavaka fohy",
     "title": "Vavolombelona aho, ry Andriamanitro ô, fa noharianao mba…",
     "category": "vavaka-tsy-maintsy-atao",
     "author": "Bahá'u'lláh",
@@ -35,16 +36,29 @@
   },
   {
     "id": "vavaka-tsy-maintsy-atao-02",
+    "label": "Vavaka antonony",
     "title": "Atanjaho ny tanako, ry Andriamanitro ô, mba handray ny…",
     "category": "vavaka-tsy-maintsy-atao",
     "author": "Bahá'u'lláh",
-    "notes": "Vavaka tsy maintsy atao in-telo isan'andro: ny maraina, ny tolakandro, sy ny hariva hatramin'ny ora roa aorian'ny fiposahan'ny masoandro. Izay maniry hanao ity vavaka ity, aoka izy hanasa tanana, ary hiteny hoe:",
+    "notes": "Vavaka tsy maintsy atao in-telo isan'andro: ny maraina, ny tolakandro, sy ny hariva hatramin'ny ora roa aorian'ny fiposahan'ny masoandro.",
     "transliteration": null,
     "content": {
       "schema": "dast",
       "document": {
         "type": "root",
         "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Izay maniry hanao ity vavaka ity, aoka izy hanasa tanana, ary hiteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
+              }
+            ]
+          },
           {
             "type": "paragraph",
             "children": [
@@ -59,7 +73,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Eo am-panasana ny tava, aoka hiteny hoe:"
+                "value": "Eo am-panasana ny tava, aoka hiteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -77,7 +94,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Aoka izy hitsangana, mitodika any amin'ny Qiblíh (toeram-pankalazana, izany hoe Bahjí, any Akora), aoka hiteny hoe:"
+                "value": "Aoka izy hitsangana, mitodika any amin'ny Qiblíh (toeram-pankalazana, izany hoe Bahjí, any Akora), aoka hiteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -95,7 +115,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Aoka izy hiondrika ary manaraka izany, ny tanana apetraka eo amin'ny lohalika ary miteny hoe:"
+                "value": "Aoka izy hiondrika ary manaraka izany, ny tanana apetraka eo amin'ny lohalika ary miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -113,7 +136,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Avy eo, mitsangana, misokatra ny tanana, ny fela-tanana miakatra manoloana ny tava, dia miteny hoe:"
+                "value": "Avy eo, mitsangana, misokatra ny tanana, ny fela-tanana miakatra manoloana ny tava, dia miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -131,7 +157,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Aoka izy hipetraka ka hiteny hoe:"
+                "value": "Aoka izy hipetraka ka hiteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -149,7 +178,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Raha misy misafidy hanonona ireto teny ireto fa tsy ireo andalana lava dia ampy :"
+                "value": "Raha misy misafidy hanonona ireto teny ireto fa tsy ireo andalana lava dia ampy :",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -167,7 +199,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Torak'izany koa, eo am-pipetrahana, ampy ny misafidy hanonona ireto teny ireto :"
+                "value": "Torak'izany koa, eo am-pipetrahana, ampy ny misafidy hanonona ireto teny ireto :",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -186,16 +221,29 @@
   },
   {
     "id": "vavaka-tsy-maintsy-atao-03",
+    "label": "Vavaka lava",
     "title": "Ianao izay Tompon'ny anarana rehetra sy Mpahary ny lanitra!…",
     "category": "vavaka-tsy-maintsy-atao",
     "author": "Bahá'u'lláh",
-    "notes": "Tonom-bavaka lava izay vakiana indray mandeha isan'andro. Raha hanao ity vavaka ity, dia aoka hitsangana, mitodika any amin'Andriamanitra ary tsy miova toerana, miherikerika an-kavanana sy an-kavia toy ny miandry ny famindrampon'ny Tompo, Ilay tena be Indrafo, Ilay Onena. Aoka izy hiteny hoe:",
+    "notes": "Tonom-bavaka lava izay vakiana indray mandeha isan'andro.",
     "transliteration": null,
     "content": {
       "schema": "dast",
       "document": {
         "type": "root",
         "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Raha hanao ity vavaka ity, dia aoka hitsangana, mitodika any amin'Andriamanitra ary tsy miova toerana, miherikerika an-kavanana sy an-kavia toy ny miandry ny famindrampon'ny Tompo, Ilay tena be Indrafo, Ilay Onena. Aoka izy hiteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
+              }
+            ]
+          },
           {
             "type": "paragraph",
             "children": [
@@ -210,7 +258,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Aoka hanandratra ny tanana ho mariky ny fitalahoana amin'Andriamanitra, deraina sy ankalazaina anie Izy, ary hiteny hoe:"
+                "value": "Aoka hanandratra ny tanana ho mariky ny fitalahoana amin'Andriamanitra, deraina sy ankalazaina anie Izy, ary hiteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -237,7 +288,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mandohalika ary manondrika ny handrina amin'ny tany, miteny hoe:"
+                "value": "Mandohalika ary manondrika ny handrina amin'ny tany, miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -255,7 +309,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mitsangana indray ary miteny hoe:"
+                "value": "Mitsangana indray ary miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -273,7 +330,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Asandratra indray ny Tanana am-pitalahoana ary miteny hoe:"
+                "value": "Asandratra indray ny Tanana am-pitalahoana ary miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -291,7 +351,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Ampiakarina ny tanana ary mamerina in-telo ilay Anarana Lehibe (Alláh'u'Abhá). Miondrika rehefa avy eo anatrehan' Andriamanitra - deraina sy ankalazaina anie Izy -apetraka ny tanana eo ambony lohalika, ary miteny hoe:"
+                "value": "Ampiakarina ny tanana ary mamerina in-telo ilay Anarana Lehibe (Alláh'u'Abhá). Miondrika rehefa avy eo anatrehan' Andriamanitra - deraina sy ankalazaina anie Izy -apetraka ny tanana eo ambony lohalika, ary miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -309,7 +372,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mitraka indray, asandratra in-droa ny tanana ho mariky ny fitalahoana, ary milaza hoe:"
+                "value": "Mitraka indray, asandratra in-droa ny tanana ho mariky ny fitalahoana, ary milaza hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -327,7 +393,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Asandratra in-telo ny tanana ka miteny hoe:"
+                "value": "Asandratra in-telo ny tanana ka miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -345,7 +414,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mandohalika manaraka izany sy miankohaka amin'ny tany ka milaza hoe:"
+                "value": "Mandohalika manaraka izany sy miankohaka amin'ny tany ka milaza hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -363,7 +435,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Dia mipetraka ka milaza hoe:"
+                "value": "Dia mipetraka ka milaza hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -381,7 +456,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mitsangana ary miteny:"
+                "value": "Mitsangana ary miteny:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -399,7 +477,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Avereno in-telo : \"Alláh'u'Abhá\", miondreha ary ny tanana apetraka eo amin'ny lohalika, ka miteny hoe:"
+                "value": "Avereno in-telo : \"Alláh'u'Abhá\", miondreha ary ny tanana apetraka eo amin'ny lohalika, ka miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -417,7 +498,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mitsangana ka miteny hoe:"
+                "value": "Mitsangana ka miteny hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -435,7 +519,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Averina in-telo: \"Alláh'u'Abhá\", dia mandohalika, ny handrina miankohoka amin'ny tany, ka milaza hoe:"
+                "value": "Averina in-telo: \"Alláh'u'Abhá\", dia mandohalika, ny handrina miankohoka amin'ny tany, ka milaza hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },
@@ -453,7 +540,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mitraka amin'izay, mipetraka ary milaza hoe:"
+                "value": "Mitraka amin'izay, mipetraka ary milaza hoe:",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },

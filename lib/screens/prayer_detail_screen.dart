@@ -87,7 +87,12 @@ class PrayerDetailScreen extends HookWidget {
       isSharing.value = true;
       try {
         await prayerSharer.share(
-          [prayer.title, prayer.author, ...prayer.paragraphs].join('\n\n'),
+          [
+            prayer.fullTitle,
+            prayer.author,
+            ?prayer.notes,
+            ...prayer.paragraphs,
+          ].join('\n\n'),
         );
       } catch (_) {
         if (context.mounted) {
@@ -300,6 +305,18 @@ class _PrayerCard extends HookWidget {
       height: 1.7,
       color: colors.readerText,
     );
+    // Instructions and footnotes read as asides, not as prayer text.
+    final instructionStyle = paragraphStyle.copyWith(
+      fontStyle: FontStyle.italic,
+      color: colors.textSecondary,
+    );
+    final instructions = prayer.content.instructions;
+    final notes = prayer.notes;
+    final dropCapIndex = prayer.dropCap
+        ? Iterable.generate(
+            prayer.paragraphs.length,
+          ).where((index) => !instructions.contains(index)).firstOrNull
+        : null;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -321,14 +338,45 @@ class _PrayerCard extends HookWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (index, paragraph) in prayer.paragraphs.indexed)
-                  if (index == 0 && prayer.dropCap)
-                    _DropCapParagraph(text: paragraph, style: paragraphStyle)
-                  else
-                    Padding(
-                      padding: EdgeInsets.only(top: index == 0 ? 0 : 18),
-                      child: Text(paragraph, style: paragraphStyle),
+                if (prayer.label case final label?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        // Follows the reader's text size, a step above it.
+                        style: VavakaText.title.copyWith(
+                          fontSize: fontSize * 1.2,
+                          color: colors.text,
+                        ),
+                      ),
                     ),
+                  ),
+                if (notes != null)
+                  Text(
+                    notes,
+                    textAlign: TextAlign.center,
+                    style: instructionStyle,
+                  ),
+                for (final (index, paragraph) in prayer.paragraphs.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: index == 0 && notes == null ? 0 : 18,
+                    ),
+                    child: index == dropCapIndex
+                        ? _DropCapParagraph(
+                            text: paragraph,
+                            style: paragraphStyle,
+                          )
+                        : Text(
+                            paragraph,
+                            style: instructions.contains(index)
+                                ? instructionStyle
+                                : paragraphStyle,
+                          ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
                   child: Text(

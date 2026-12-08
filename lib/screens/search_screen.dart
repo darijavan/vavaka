@@ -109,7 +109,7 @@ class _Results extends StatelessWidget {
     final matches = [
       for (final category in categories)
         for (final prayer in category.prayers)
-          if (prayer.title.toLowerCase().contains(query) ||
+          if (prayer.fullTitle.toLowerCase().contains(query) ||
               prayer.author.toLowerCase().contains(query) ||
               prayer.plainText.toLowerCase().contains(query))
             (prayer, category.name),

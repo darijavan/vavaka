@@ -53,7 +53,7 @@
         },
         {
           "id": "antenimiera-am-panahy-02",
-          "title": "Raha miditra ao amin'ny efitranom-pivoriana ianareo,…",
+          "title": "Ry Andriamanitro ô, Andriamanitro!",
           "author": "'Abdu'l-Bahá"
         }
       ]
@@ -69,7 +69,7 @@
         },
         {
           "id": "fahafatesana-02",
-          "title": "Raha vehivavy no maty dia izao no lazaina: Ity no…",
+          "title": "Ry Andriamanitro ô! Ity ny mpanompolahinao sy ny…",
           "author": "Bahá'u'lláh"
         },
         {
@@ -436,7 +436,7 @@
       "prayers": [
         {
           "id": "fivahinianana-masina-01",
-          "title": "Atao ity rehefa manoloana ny Fasan'I Abdu'l Bahà; atao…",
+          "title": "Andriamanitra ô, Ry Andriamanitro! Amim-panetre-tena sy…",
           "author": "'Abdu'l-Bahá"
         }
       ]
@@ -516,7 +516,7 @@
       "prayers": [
         {
           "id": "martiora-01",
-          "title": "Raha hanao ity tonom-bavaka ity, izay averina in-tsivy (9)…",
+          "title": "Marina tokoa, Izy no mahefa ny zavatra rehetra, Ilay manana…",
           "author": "Bahá'u'lláh"
         },
         {
@@ -734,16 +734,19 @@
       "prayers": [
         {
           "id": "vavaka-tsy-maintsy-atao-01",
+          "label": "Vavaka fohy",
           "title": "Vavolombelona aho, ry Andriamanitro ô, fa noharianao mba…",
           "author": "Bahá'u'lláh"
         },
         {
           "id": "vavaka-tsy-maintsy-atao-02",
+          "label": "Vavaka antonony",
           "title": "Atanjaho ny tanako, ry Andriamanitro ô, mba handray ny…",
           "author": "Bahá'u'lláh"
         },
         {
           "id": "vavaka-tsy-maintsy-atao-03",
+          "label": "Vavaka lava",
           "title": "Ianao izay Tompon'ny anarana rehetra sy Mpahary ny lanitra!…",
           "author": "Bahá'u'lláh"
         }

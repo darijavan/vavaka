@@ -44,6 +44,53 @@ void main() {
       );
     });
 
+    test('reads instruction paragraphs and the title label', () {
+      Map<String, Object> paragraph(String value, [List<String>? marks]) => {
+        'type': 'paragraph',
+        'children': [
+          {'type': 'span', 'value': value, 'marks': ?marks},
+        ],
+      };
+      final prayer = Prayer.fromJson({
+        'id': 'vavaka-tsy-maintsy-atao-01',
+        'label': 'Vavaka fohy',
+        'title': 'Vavolombelona aho…',
+        'category': 'vavaka-tsy-maintsy-atao',
+        'author': "Bahá'u'lláh",
+        'content': {
+          'schema': 'dast',
+          'document': {
+            'type': 'root',
+            'children': [
+              paragraph('Aoka hiteny hoe:', ['emphasis']),
+              paragraph('Vavolombelona aho.'),
+              paragraph('Teny matanjaka.', ['strong']),
+            ],
+          },
+        },
+      });
+
+      expect(prayer.content.instructions, {0});
+      expect(prayer.fullTitle, 'Vavaka fohy – Vavolombelona aho…');
+      expect(
+        () => PrayerContent.fromJson({
+          'schema': 'dast',
+          'document': {
+            'type': 'root',
+            'children': [
+              {
+                'type': 'paragraph',
+                'children': [
+                  {'type': 'span', 'value': 'x', 'marks': 'emphasis'},
+                ],
+              },
+            ],
+          },
+        }),
+        throwsFormatException,
+      );
+    });
+
     test('rejects unsupported content schemas', () {
       expect(
         () => PrayerContent.fromJson({

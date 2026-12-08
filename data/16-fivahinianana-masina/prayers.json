@@ -1,7 +1,7 @@
 [
   {
     "id": "fivahinianana-masina-01",
-    "title": "Atao ity rehefa manoloana ny Fasan'I Abdu'l Bahà; atao…",
+    "title": "Andriamanitra ô, Ry Andriamanitro! Amim-panetre-tena sy…",
     "category": "fivahinianana-masina",
     "author": "'Abdu'l-Bahá",
     "notes": null,
@@ -16,7 +16,10 @@
             "children": [
               {
                 "type": "span",
-                "value": "Atao ity rehefa manoloana ny Fasan'I Abdu'l Bahà; atao ihany koa rehefa misy fihetseham-po manokana. Izay manao am-pietanana sy ampandavan-tena ity tonom-bavaka ity dia hitondra fifaliana sy firavoravoana ao am-pon'Ity mpanompo Ity, sahala amin'ny fifanatrehan-tava Taminy, ny fanaovany izany.Izy no tena Be Voninahitra!"
+                "value": "Atao ity rehefa manoloana ny Fasan'I Abdu'l Bahà; atao ihany koa rehefa misy fihetseham-po manokana. Izay manao am-pietanana sy ampandavan-tena ity tonom-bavaka ity dia hitondra fifaliana sy firavoravoana ao am-pon'Ity mpanompo Ity, sahala amin'ny fifanatrehan-tava Taminy, ny fanaovany izany.Izy no tena Be Voninahitra!",
+                "marks": [
+                  "emphasis"
+                ]
               }
             ]
           },

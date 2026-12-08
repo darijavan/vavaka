@@ -5,6 +5,7 @@ class Prayer {
     required this.category,
     required this.author,
     required this.content,
+    this.label,
     this.notes,
     this.transliteration,
     this.dropCap = true,
@@ -20,6 +21,7 @@ class Prayer {
       title: _requiredString(json, 'title'),
       category: _requiredString(json, 'category'),
       author: _requiredString(json, 'author'),
+      label: _optionalString(json, 'label'),
       notes: _optionalString(json, 'notes'),
       transliteration: _optionalString(json, 'transliteration'),
       content: PrayerContent.fromJson(json['content']),
@@ -31,12 +33,18 @@ class Prayer {
   final String title;
   final String category;
   final String author;
+
+  /// Short name shown before the title, such as "Vavaka fohy".
+  final String? label;
   final String? notes;
   final String? transliteration;
   final PrayerContent content;
   final bool dropCap;
 
   List<String> get paragraphs => content.paragraphs;
+
+  /// The title with its [label] in front, for places that show plain text.
+  String get fullTitle => label == null ? title : '$label – $title';
 
   String get plainText => content.plainText;
 
@@ -46,8 +54,12 @@ class Prayer {
 final _whitespace = RegExp(r'\s+');
 
 class PrayerContent {
-  PrayerContent({required this.schema, required List<String> paragraphs})
-    : paragraphs = List.unmodifiable(paragraphs);
+  PrayerContent({
+    required this.schema,
+    required List<String> paragraphs,
+    Set<int> instructions = const {},
+  }) : paragraphs = List.unmodifiable(paragraphs),
+       instructions = Set.unmodifiable(instructions);
 
   factory PrayerContent.fromJson(Object? json) {
     final content = _requiredMap(json, 'content');
@@ -69,6 +81,7 @@ class PrayerContent {
       'content.document.children',
     );
     final paragraphs = <String>[];
+    final instructions = <int>{};
 
     for (
       var paragraphIndex = 0;
@@ -91,6 +104,7 @@ class PrayerContent {
         'content.document.children[$paragraphIndex].children',
       );
       final buffer = StringBuffer();
+      var emphasised = spans.isNotEmpty;
 
       for (var spanIndex = 0; spanIndex < spans.length; spanIndex++) {
         final span = _requiredMap(
@@ -104,12 +118,21 @@ class PrayerContent {
           );
         }
         buffer.write(_requiredString(span, 'value'));
+        final marks = span['marks'] ?? const <Object?>[];
+        if (marks is! List<dynamic>) {
+          throw FormatException(
+            'Expected the marks of paragraph $paragraphIndex, span '
+            '$spanIndex to be an array.',
+          );
+        }
+        emphasised &= marks.contains('emphasis');
       }
 
       final paragraphText = buffer.toString();
       if (paragraphText.isEmpty) {
         throw FormatException('Prayer paragraph $paragraphIndex is empty.');
       }
+      if (emphasised) instructions.add(paragraphs.length);
       paragraphs.add(paragraphText);
     }
 
@@ -117,11 +140,19 @@ class PrayerContent {
       throw const FormatException('Prayer content must contain a paragraph.');
     }
 
-    return PrayerContent(schema: schema, paragraphs: paragraphs);
+    return PrayerContent(
+      schema: schema,
+      paragraphs: paragraphs,
+      instructions: instructions,
+    );
   }
 
   final String schema;
   final List<String> paragraphs;
+
+  /// Indexes of [paragraphs] that are instructions or footnotes rather than
+  /// prayer text: every span in them carries the DAST `emphasis` mark.
+  final Set<int> instructions;
 
   String get plainText => paragraphs.join('\n\n');
 }

@@ -7,7 +7,10 @@ Produces:
   data/prayers.json                   — combined index of all prayers
 
 Text content is encoded as DatoCMS DAST (Document Abstract Syntax Tree).
-Each blank-line-separated paragraph becomes one `paragraph` node.
+Each blank-line-separated paragraph becomes one `paragraph` node. A paragraph
+wrapped in *asterisks* is an instruction or footnote rather than prayer text: its
+span gets the `emphasis` mark. An optional third part of the heading
+(`# Category — Vavaka 01 — Label`) becomes the prayer's `label`.
 """
 
 import json
@@ -55,10 +58,13 @@ def normalise_quotes(s: str) -> str:
     return s.replace("‘", "'").replace("’", "'").replace("“", '"').replace("”", '"')
 
 
+INSTRUCTION = re.compile(r"^\*(.+)\*$", re.DOTALL)
+
+
 def make_title(text: str, max_len: int = 60) -> str:
-    """Truncate the first paragraph to a readable title, breaking at a word boundary."""
-    first_para = re.split(r"\n{2,}", text.strip())[0]
-    first_para = " ".join(first_para.split())
+    """Truncate the first prayer paragraph to a readable title, breaking at a word boundary."""
+    paras = [p for p in re.split(r"\n{2,}", text.strip()) if not INSTRUCTION.match(p.strip())]
+    first_para = " ".join((paras or [text])[0].split())
     if len(first_para) <= max_len:
         return first_para
     truncated = first_para[:max_len].rsplit(" ", 1)[0]
@@ -70,12 +76,13 @@ def to_dast(text: str) -> dict:
     raw_paragraphs = re.split(r"\n{2,}", text.strip())
     nodes = []
     for para in raw_paragraphs:
-        value = " ".join(para.split())  # collapse internal whitespace
+        instruction = INSTRUCTION.match(para.strip())
+        value = " ".join((instruction.group(1) if instruction else para).split())
         if value:
-            nodes.append({
-                "type": "paragraph",
-                "children": [{"type": "span", "value": value}],
-            })
+            span = {"type": "span", "value": value}
+            if instruction:
+                span["marks"] = ["emphasis"]
+            nodes.append({"type": "paragraph", "children": [span]})
     return {
         "schema": "dast",
         "document": {"type": "root", "children": nodes},
@@ -87,7 +94,10 @@ def parse_prayer_file(path: Path, category_slug: str, index: int) -> dict:
 
     # Strip the H1 title line
     lines = raw.splitlines()
+    label = None
     if lines and lines[0].startswith("# "):
+        heading = lines[0][2:].split(" — ")
+        label = heading[2].strip() if len(heading) > 2 else None
         lines = lines[1:]
     body = "\n".join(lines).strip()
 
@@ -107,7 +117,7 @@ def parse_prayer_file(path: Path, category_slug: str, index: int) -> dict:
 
     prayer_id = f"{category_slug}-{index:02d}"
 
-    return {
+    prayer = {
         "id": prayer_id,
         "title": make_title(body),
         "category": category_slug,
@@ -116,6 +126,9 @@ def parse_prayer_file(path: Path, category_slug: str, index: int) -> dict:
         "transliteration": None,
         "content": to_dast(body),
     }
+    if label:
+        prayer = {"id": prayer_id, "label": label, **prayer}
+    return prayer
 
 
 def process_category(folder: Path) -> list[dict]:
@@ -150,11 +163,10 @@ def main() -> None:
                 "name": CATEGORY_NAMES.get(slug, slug),
                 "prayers": [],
             }
-        categories[slug]["prayers"].append({
-            "id": prayer["id"],
-            "title": prayer["title"],
-            "author": prayer["author"],
-        })
+        stub = {"id": prayer["id"], "title": prayer["title"], "author": prayer["author"]}
+        if "label" in prayer:
+            stub = {"id": prayer["id"], "label": prayer["label"], **stub}
+        categories[slug]["prayers"].append(stub)
 
     index = {"categories": list(categories.values())}
     combined = DATA_DIR / "index.json"

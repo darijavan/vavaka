@@ -12,6 +12,6 @@ Mitalaho Aminao aho, Ianao Ilay Mpanjakan’ny Mpanjaka, Izay hantra ny ampahori
 
 Ianao marina tokoa, Ilay Manan-kery hahefa ny zavatra rehetra, Ilay Mahalala ny zavatra rehetra, Ilay Mahafantatra.
 
-(1)Ny andron’ny Há, ny andro manelanelana
+*(1)Ny andron’ny Há, ny andro manelanelana*
 
 —Bahá'u'lláh
