@@ -12,6 +12,7 @@ import 'data/prayer_sharer.dart';
 import 'data/recent_store.dart';
 import 'data/reminders.dart';
 import 'data/theme_mode_store.dart';
+import 'platform/page_background.dart';
 import 'screens/category_detail_screen.dart';
 import 'screens/category_list_screen.dart';
 import 'screens/prayer_detail_screen.dart';
@@ -264,6 +265,14 @@ class MyApp extends HookWidget {
     });
     final lightTheme = useMemoized(() => buildVavakaTheme(Brightness.light));
     final darkTheme = useMemoized(() => buildVavakaTheme(Brightness.dark));
+    useEffect(() {
+      setPageBackground(
+        themeMode.value == ThemeMode.dark
+            ? VavakaColors.dark.background
+            : VavakaColors.light.background,
+      );
+      return null;
+    }, [themeMode.value]);
 
     return MaterialApp.router(
       title: 'Vavaka',
