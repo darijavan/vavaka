@@ -35,6 +35,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test --platform chrome
+      - run: flutter test --platform chrome --wasm
 
   # Publishes main to Cloudflare Pages (vavaka.app, behind Cloudflare Access)
   # once both test jobs pass.
