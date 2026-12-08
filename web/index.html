@@ -18,9 +18,17 @@
 
   <title>Vavaka</title>
   <link rel="manifest" href="manifest.json">
-  <!-- VavakaColors.light.background (lib/theme.dart) until the app syncs it:
-       Safari tints its bars from it. -->
+  <!-- Safari tints its bars from the page background, so paint it with the
+       saved theme (VavakaColors.*.background in lib/theme.dart) before Flutter
+       starts; lib/platform/page_background.dart keeps it in sync after that.
+       shared_preferences stores the theme as JSON under "flutter.theme_mode". -->
   <style>html { background-color: #F4ECDA; }</style>
+  <script>
+    if (localStorage.getItem('flutter.theme_mode') === '"dark"') {
+      document.documentElement.style.backgroundColor = '#140E12';
+      document.querySelector('meta[name="theme-color"]').content = '#140E12';
+    }
+  </script>
 </head>
 <body>
   <noscript>Mila JavaScript ity fampiharana ity.</noscript>
