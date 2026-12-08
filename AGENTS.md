@@ -98,7 +98,8 @@ State management: Riverpod or Provider. Navigation: go_router.
 This context is useful when deciding how to structure the JSON schema.
 
 Web: `flutter build web --release` writes a static site to `build/web`. CI deploys `main` to the
-Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass; the site sits behind a
+Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass, and each pull request from this
+repo to a preview at `<branch>.vavaka.pages.dev` (linked from the PR); all of it sits behind a
 Cloudflare Access login (the "Vavaka" Access application) while it is in review.
 
 On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
