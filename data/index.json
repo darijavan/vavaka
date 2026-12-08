@@ -155,6 +155,36 @@
           "id": "famelan-keloka-03",
           "title": "Ry Tompo mpamindra fo ô! Ianao no Fieren'ny mpanomponao…",
           "author": "'Abdu'l-Bahá"
+        },
+        {
+          "id": "famelan-keloka-04",
+          "title": "Fantatro ry Tompo, fa ireo fahotako dia nandrakotra henatra…",
+          "author": "Báb"
+        },
+        {
+          "id": "famelan-keloka-05",
+          "title": "Mangataka ny indrafonao aho, ry Andriamanitro, ary mitalaho…",
+          "author": "Báb"
+        },
+        {
+          "id": "famelan-keloka-06",
+          "title": "Deraina anie Ianao, ry Tompo. Mamela ny helokay, mamindra…",
+          "author": "Báb"
+        },
+        {
+          "id": "famelan-keloka-07",
+          "title": "Ry Andriamanitro, ry Tompoko, ry Mpampianatro! Miangavy…",
+          "author": "Báb"
+        },
+        {
+          "id": "famelan-keloka-08",
+          "title": "Izaho, ry Andriamanitro, ilay izay nampitodika ny tavako…",
+          "author": "Bahá'u'lláh"
+        },
+        {
+          "id": "famelan-keloka-09",
+          "title": "Ry Tsitoaha! Mpanota aho, nefa Ianao Ilay izay mamela…",
+          "author": "'Abdu'l-Bahá"
         }
       ]
     },
@@ -299,6 +329,16 @@
           "id": "fiarovana-06",
           "title": "Aza esorina aminay Tompo ô, ny latabatry ny fanasana…",
           "author": "'Abdu'l-Bahá"
+        },
+        {
+          "id": "fiarovana-07",
+          "title": "Deraina Ianao, ry Tompo Andriamanitro ô! Ity ny mpanomponao…",
+          "author": "Bahá'u'lláh"
+        },
+        {
+          "id": "fiarovana-08",
+          "title": "Tariho, Andriamanitra, ireo mpanomponao hatrany androvan'ny…",
+          "author": "Bahá'u'lláh"
         }
       ]
     },
@@ -335,6 +375,26 @@
           "id": "fiderana-sy-fisaorana-06",
           "title": "Izy no Andriamanitra ! Tompo ô, amin'ny fomba ahoana no…",
           "author": "'Abdu'l-Bahá"
+        },
+        {
+          "id": "fiderana-sy-fisaorana-07",
+          "title": "Deraina anie ny Anaranao, ry Andriamanitra. Ianao marina…",
+          "author": "Báb"
+        },
+        {
+          "id": "fiderana-sy-fisaorana-08",
+          "title": "Deraina sy omem-boninahitra anie Ianao, ry Andriamanitra!…",
+          "author": "Báb"
+        },
+        {
+          "id": "fiderana-sy-fisaorana-09",
+          "title": "Ankalazaina anie ny Anaranao, ry Tompo Andriamanitro! Ianao…",
+          "author": "Bahá'u'lláh"
+        },
+        {
+          "id": "fiderana-sy-fisaorana-10",
+          "title": "Deraina anie Ianao, ry Tompo Andriamanitro! Manolotra…",
+          "author": "Bahá'u'lláh"
         }
       ]
     },
@@ -515,6 +575,16 @@
           "id": "sedra-sy-fahasahiranana-06",
           "title": "Mitalaho Aminao aho Andriamanitra ô, noho ny Herinao…",
           "author": "Báb"
+        },
+        {
+          "id": "sedra-sy-fahasahiranana-07",
+          "title": "Ry Andriamanitra, ry Andriamanitro! Aza manalavitra ahy,…",
+          "author": "Bahá'u'lláh"
+        },
+        {
+          "id": "sedra-sy-fahasahiranana-08",
+          "title": "Ankalazaina sy omem-boninahitra Ianao, ry Andriamanitro ô!…",
+          "author": "Bahá'u'lláh"
         }
       ]
     },
@@ -618,6 +688,21 @@
           "id": "toetra-ara-panahy-14",
           "title": "Hamafiso ny dianay, ry Tompo ô, eo amin'ny lalanao ary…",
           "author": "'Abdu'l-Bahá"
+        },
+        {
+          "id": "toetra-ara-panahy-15",
+          "title": "Miangavy Anao aho hamela ny heloko, ry Tompo, noho ny…",
+          "author": "Báb"
+        },
+        {
+          "id": "toetra-ara-panahy-16",
+          "title": "Voninahitra ho Anao, ry Tompo Andriamanitro! Tsy misy afaka…",
+          "author": "Báb"
+        },
+        {
+          "id": "toetra-ara-panahy-17",
+          "title": "Ry Andriamanitro, noho ny herinao sy ny fiandriananao izay…",
+          "author": "Bahá'u'lláh"
         }
       ]
     },
@@ -640,6 +725,49 @@
           "id": "vavaka-ho-an-ny-firenen-drehetra-01",
           "title": "O Ianao, ry Andriamanitry ny Hatsaram-panahy! Noharianao…",
           "author": "'Abdu'l-Bahá"
+        }
+      ]
+    },
+    {
+      "category": "vavaka-tsy-maintsy-atao",
+      "name": "Vavaka tsy maintsy atao",
+      "prayers": [
+        {
+          "id": "vavaka-tsy-maintsy-atao-01",
+          "title": "Vavolombelona aho, ry Andriamanitro ô, fa noharianao mba…",
+          "author": "Bahá'u'lláh"
+        },
+        {
+          "id": "vavaka-tsy-maintsy-atao-02",
+          "title": "Atanjaho ny tanako, ry Andriamanitro ô, mba handray ny…",
+          "author": "Bahá'u'lláh"
+        },
+        {
+          "id": "vavaka-tsy-maintsy-atao-03",
+          "title": "Ianao izay Tompon'ny anarana rehetra sy Mpahary ny lanitra!…",
+          "author": "Bahá'u'lláh"
+        }
+      ]
+    },
+    {
+      "category": "misasak-alina",
+      "name": "Misasak'alina",
+      "prayers": [
+        {
+          "id": "misasak-alina-01",
+          "title": "Ry Tompo, natodiko teny amin'ny Fanjakan'ny maha-iray Anao…",
+          "author": "'Abdu'l-Bahá"
+        }
+      ]
+    },
+    {
+      "category": "takelaky-ny-afo",
+      "name": "Takelaky ny Afo",
+      "prayers": [
+        {
+          "id": "takelaky-ny-afo-01",
+          "title": "Amin'anaran'Andriamanitra, ilay Tranainy indrindra, ilay…",
+          "author": "Bahá'u'lláh"
         }
       ]
     }

@@ -265,5 +265,141 @@
         ]
       }
     }
+  },
+  {
+    "id": "fiderana-sy-fisaorana-07",
+    "title": "Deraina anie ny Anaranao, ry Andriamanitra. Ianao marina…",
+    "category": "fiderana-sy-fisaorana",
+    "author": "Báb",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Deraina anie ny Anaranao, ry Andriamanitra. Ianao marina tokoa no Tomponay. Hainao avokoa izay rehetra ao an-danitra sy eto an-tany. Koa noho izany, ampidino aminay ny mariky ny Famindramponao. Marina tokoa, mihoatra ireo rehetra be famindram-po Ianao. Ny dera anie ho Anao, ry Tompo. Didio ho anay eo anatrehanao izay hampafana ny fon'ireo marina eo amin'ireo mpanomponao. Ankalazaina ny lanitra sy ny tany sy ireo rehetra eo anelanelan'izy ireo. Ianao Ilay Tompo Andriamanitra, Tena Masina, Tsitoha, Tena Hendry. Deraina anie ny Anaranao, ry Andriamanitro, eo amin'ny Fanatrehanao, omeo ho an'ireo izay mino an'Andriamanitra sy ny famantarana Azy, ny fanampiana mahery izay hahazoany mifanandrina amin'ny olona rehetra"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "fiderana-sy-fisaorana-08",
+    "title": "Deraina sy omem-boninahitra anie Ianao, ry Andriamanitra!…",
+    "category": "fiderana-sy-fisaorana",
+    "author": "Báb",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Deraina sy omem-boninahitra anie Ianao, ry Andriamanitra! Aoka ho avy haingana ny andro izay anatratrarana ny fanatrehanao masina. Ampifalio ny fonay amin'ny herin'ny Fitiavanao sy ny Sitraponao tsara ary omeo anay ny fahamatorana mba hahafahanay manaiky an-tsitrapo ny Sitraponao sy ny Didinao. Marina tokoa, ny Fahalalanao dia mandrakotra ny zavatra noharianao sy hoharianao rehetra ary ny Fahefan-danitrao dia mihoatra noho ny an'izay nantsoinao sy izay hantsoinao ho amin'ny fisiana. Tsy misy ho tompoina afa-tsy Ianao, tsy misy hiriana afa-tsy Ianao, tsy misy ho deraina afa-tsy Ianao ary tsy misy ho tiavina afa-tsy ny Sitraponao tsara."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Marina tokoa, Ianao Ilay Mpanapaka ambony indrindra, Ilay Fahamarinana ambony indrindra, Ilay Mpamonjy amin'ny loza, Ilay Mampisy ny tenany amin'ny alalan'ny tenany."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "fiderana-sy-fisaorana-09",
+    "title": "Ankalazaina anie ny Anaranao, ry Tompo Andriamanitro! Ianao…",
+    "category": "fiderana-sy-fisaorana",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ankalazaina anie ny Anaranao, ry Tompo Andriamanitro! Ianao Ilay ankalazain'ny zavatra rehetra ary tsy mankalaza na inona na inona, Ilay Tompon'ny zavatra rehetra ary tsy eo ambany fahefan'iza na iza, Ilay mahalala ny zavatra rehetra ary tsy fantatr'iza na iza. Naniry hanao izay ahafantaran'ny olona Anao Ianao, noho izany, avy tamin'ny tenin'ny Vavanao iray, nampisy ny zava-boahary Ianao ary namolavola izao tontolo izao. Tsy misy Andriamanitra hafa afa-tsy Ianao, Ilay Mpamolavola, Ilay Mpamorona, Ilay Mahefa ny zavatra rehetra, Ilay Mahery indrindra."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Mitalaho Aminao aho, noho ilay teny izay namirapiratra teny amin'ny vodilanitrin'ny Sitraponao, mba hamela ahy hisotro ny halalin'ny ranon'aina izay namelombelona ny fon'ireo olom-boafidinao sy namelombelona ny fanahin'ireo izay tia Anao, mba ahazoako, na amin'ny fotoana inona na amin'ny fepetra inona, hampitodika ny endriko iray manontolo eny Aminao."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ianao ilay Andriamanitrin'ny hery, ny voninahitra sy ny fahalala-tanana. Tsy misy Andriamanitra hafa afa-tsy Ianao, ilay Mpandahatra faratampony, Ilay Be voninahitra, Ilay Mahalala ny zavatra rehetra."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "fiderana-sy-fisaorana-10",
+    "title": "Deraina anie Ianao, ry Tompo Andriamanitro! Manolotra…",
+    "category": "fiderana-sy-fisaorana",
+    "author": "Bahá'u'lláh",
+    "notes": null,
+    "transliteration": null,
+    "content": {
+      "schema": "dast",
+      "document": {
+        "type": "root",
+        "children": [
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Deraina anie Ianao, ry Tompo Andriamanitro! Manolotra fisaorana ho Anao aho noho ny namelanao ahy hahafantatra ny Fanehoana ny Tenanao, sy noho ny nanavahanao ahy tamin'ireo fahavalonao; nampiharihary teo imasoko ny zava-dratsy ataony sy ny haratsim-panahiny amin'izao andronao izao, ary noho nanafahanao ahy tamin'ny firaikena tamin'izy ireo ary nahatonga ahy hitodika tanteraka eny amin'ny Fahasoavanao sy ny Famindramponao. Misaotra Anao ihany koa aho noho ny nampidinanao teo amiko, avy amin'ny rahon'ny Sitraponao, izay nanamasina ahy ho voaaro tamin'ny filazan'ireo tsy mahatoky sy ny tondromolotr'ireo tsy mpino ka nampiorina mafy ny foko Taminao sy nampandositra ahy lavitra an'ireo izay nandà ny hahafantatra ny fahazavan'ny Tavanao. Mbola misaotra Anao aho noho ny nanomezanao hery ho mafy orina eo amin'ny fitiavanao, hanambara ny fiderana Anao sy hanandratra ny Hatsaranao, ary noho ny nampisotroanao ahy tamin'ny kapoaka ny Famindramponao izay mihoatra ireo zavatra rehetra hita sy tsy hita maso."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "children": [
+              {
+                "type": "span",
+                "value": "Ianao Ilay Mahery indrindra, Ilay Ambony indrindra, Ilay Be-voninahitra indrindra sy Ilay Be-fitiavana indrindra."
+              }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

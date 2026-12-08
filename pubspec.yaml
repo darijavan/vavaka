@@ -59,6 +59,9 @@ flutter:
     - data/26-toetra-ara-panahy/prayers.json
     - data/27-vavaka-fahasitranana-lava/prayers.json
     - data/28-vavaka-ho-an-ny-firenen-drehetra/prayers.json
+    - data/29-vavaka-tsy-maintsy-atao/prayers.json
+    - data/30-misasak-alina/prayers.json
+    - data/31-takelaky-ny-afo/prayers.json
 
   fonts:
     - family: Spectral

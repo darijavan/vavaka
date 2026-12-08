@@ -22,7 +22,7 @@ assets/                     # bundled fonts (Spectral, Hanken Grotesk — OFL) a
 .agents/skills/             # agent skills (symlinked into .claude/skills)
 ```
 
-28 categories, each containing one or more prayer files. Every Markdown file follows the same shape:
+31 categories, each containing one or more prayer files. Every Markdown file follows the same shape:
 
 ```markdown
 # <Category> — Vavaka <N>
@@ -58,7 +58,7 @@ Authors are either **Bahá'u'lláh**, **'Abdu'l-Bahá**, or **The Báb**.
 | 16 | fivahinianana-masina | Pilgrimage |
 | 17 | fivoriana | Meetings / Gatherings |
 | 18 | hariva | Evening |
-| 19 | mangiran-dratsy | Midnight |
+| 19 | mangiran-dratsy | Dawn |
 | 20 | maraina | Morning |
 | 21 | martiora | Martyrs |
 | 22 | naw-ruz | Naw-Rúz (Bahá'í New Year) |
@@ -68,6 +68,9 @@ Authors are either **Bahá'u'lláh**, **'Abdu'l-Bahá**, or **The Báb**.
 | 26 | toetra-ara-panahy | Spiritual Virtues |
 | 27 | vavaka-fahasitranana-lava | Long Healing Prayer |
 | 28 | vavaka-ho-an-ny-firenen-drehetra | Prayer for all Nations |
+| 29 | vavaka-tsy-maintsy-atao | Obligatory Prayers |
+| 30 | misasak-alina | Midnight |
+| 31 | takelaky-ny-afo | Fire Tablet |
 
 ---
 
