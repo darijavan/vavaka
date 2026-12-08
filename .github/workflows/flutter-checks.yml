@@ -52,7 +52,7 @@ jobs:
           flutter-version: 3.44.9
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release
+      - run: flutter build web --release --wasm
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
