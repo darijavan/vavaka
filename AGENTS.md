@@ -100,8 +100,10 @@ This context is useful when deciding how to structure the JSON schema.
 Web: `flutter build web --release --wasm` writes a static site to `build/web`. Flutter serves
 the WebAssembly build only to Chromium by default; `web/flutter_bootstrap.js` opts Safari in too
 (26.2+, not tested in Flutter's CI), and other browsers get the JavaScript build. CI deploys `main` to the
-Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass; the site sits behind a
-Cloudflare Access login (the "Vavaka" Access application) while it is in review.
+Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass, and each pull request from this
+repo to a preview at `pr-<number>.vavaka.pages.dev` (linked from the PR); all of it sits behind a
+Cloudflare Access login (the "Vavaka" Access application, which also covers every
+`*.vavaka.pages.dev` hostname) while it is in review.
 
 On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
 (`lang="mg"`), and paints the page background and `theme-color` to match the theme so browser bars
