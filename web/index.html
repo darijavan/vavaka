@@ -6,7 +6,7 @@
 
   <meta charset="UTF-8">
   <meta name="description" content="Vavaka Bahá’í amin’ny teny malagasy.">
-  <meta name="theme-color" content="#59343F">
+  <meta name="theme-color" content="#F4ECDA">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -18,6 +18,19 @@
 
   <title>Vavaka</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Safari tints its bars from the page background, so paint it with the
+       saved theme (VavakaColors.*.background in lib/theme.dart) before Flutter
+       starts; lib/platform/page_background.dart keeps it in sync after that.
+       shared_preferences stores the theme as JSON under "flutter.theme_mode". -->
+  <style>html { background-color: #F4ECDA; }</style>
+  <script>
+    try {
+      if (localStorage.getItem('flutter.theme_mode') === '"dark"') {
+        document.documentElement.style.backgroundColor = '#140E12';
+        document.querySelector('meta[name="theme-color"]').content = '#140E12';
+      }
+    } catch (_) {} // Storage can be blocked; the light colour stays.
+  </script>
 </head>
 <body>
   <noscript>Mila JavaScript ity fampiharana ity.</noscript>
