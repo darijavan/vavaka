@@ -1,0 +1,39 @@
+@TestOn('vm') // Reads files from web/.
+library;
+
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vavaka/data/theme_mode_store.dart';
+import 'package:vavaka/theme.dart';
+
+String _hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}'
+        .toUpperCase();
+
+// web/ is plain HTML and JSON, so it repeats values from Dart: keep them equal.
+void main() {
+  final light = _hex(VavakaColors.light.background);
+  final dark = _hex(VavakaColors.dark.background);
+
+  test('index.html pre-paints with the theme colours and preference key', () {
+    final html = File('web/index.html').readAsStringSync();
+    expect(html, contains('<meta name="theme-color" content="$light">'));
+    expect(html, contains('html { background-color: $light; }'));
+    expect(
+      html,
+      contains(
+        "localStorage.getItem('flutter."
+        "${SharedPreferencesThemeModeStore.preferenceKey}') === '\"dark\"'",
+      ),
+    );
+    expect(dark.allMatches(html).length, 2);
+  });
+
+  test('manifest.json uses the light background', () {
+    final manifest = File('web/manifest.json').readAsStringSync();
+    expect(manifest, contains('"background_color": "$light"'));
+    expect(manifest, contains('"theme_color": "$light"'));
+  });
+}

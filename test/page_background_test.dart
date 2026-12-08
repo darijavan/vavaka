@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/theme_mode_store.dart';
+import 'package:vavaka/theme.dart';
 import 'package:web/web.dart' as web;
 
 class _MemoryThemeModeStore implements ThemeModeStore {
@@ -23,6 +24,12 @@ class _MemoryThemeModeStore implements ThemeModeStore {
 
 String get _pageBackground =>
     (web.document.documentElement! as web.HTMLElement).style.backgroundColor;
+
+String _rgb(Color c) =>
+    'rgb(${(c.r * 255).round()}, ${(c.g * 255).round()}, ${(c.b * 255).round()})';
+
+String _hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 String? get _themeColor => web.document
     .querySelector('meta[name="theme-color"]')
@@ -47,14 +54,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_pageBackground, 'rgb(20, 14, 18)');
-    expect(_themeColor, '#140e12');
+    expect(_pageBackground, _rgb(VavakaColors.dark.background));
+    expect(_themeColor, _hex(VavakaColors.dark.background));
 
     await tester.tap(find.byTooltip(Copy.settings));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Endrika maizina'));
     await tester.pumpAndSettle();
-    expect(_pageBackground, 'rgb(244, 236, 218)');
-    expect(_themeColor, '#f4ecda');
+    expect(_pageBackground, _rgb(VavakaColors.light.background));
+    expect(_themeColor, _hex(VavakaColors.light.background));
   });
 }
