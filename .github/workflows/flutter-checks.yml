@@ -36,26 +36,43 @@ jobs:
       - run: flutter pub get
       - run: flutter test --platform chrome
 
-  # Publishes main to Cloudflare Pages (vavaka.app, behind Cloudflare Access)
-  # once both test jobs pass.
+  # Publishes main to Cloudflare Pages (vavaka.app) once both test jobs pass,
+  # and each pull request to a preview at pr-<number>.vavaka.pages.dev. Both sit
+  # behind Cloudflare Access, whose policy covers *.vavaka.pages.dev. Pull
+  # requests from forks and Dependabot get no secrets, so skip them.
   deploy-web:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.actor != 'dependabot[bot]')
     needs: [test, test-chrome]
     runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+      url: ${{ github.event_name == 'push' && 'https://vavaka.app' || steps.deploy.outputs.pages-deployment-alias-url }}
     concurrency:
-      group: deploy-web
-      cancel-in-progress: false
+      group: deploy-web-${{ github.event.number || 'main' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
+      # Build the PR's own commit, not GitHub's merge with main, so the
+      # preview matches the commit hash it is labelled with.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: 3.44.9
           cache: true
       - run: flutter pub get
       - run: flutter build web --release
-      - uses: cloudflare/wrangler-action@v4
+      - id: deploy
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: pages deploy build/web --project-name=vavaka --branch=main --commit-hash=${{ github.sha }}
+          command: >-
+            pages deploy build/web --project-name=vavaka
+            --branch=${{ github.event.number && format('pr-{0}', github.event.number) || 'main' }}
+            --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
