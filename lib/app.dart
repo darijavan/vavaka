@@ -288,34 +288,38 @@ class MyApp extends HookWidget {
       // strings, so the app locale stays English. Tell screen readers the
       // language here instead: this sets lang="mg" on the page content.
       // Web only: mobile and desktop screen readers have no Malagasy voice.
-      // Web also supplies the safe-area padding, which the engine leaves at
-      // zero; MediaQuery.of rebuilds this on every resize or rotation.
+      // Web also supplies the safe-area padding and, in iOS Safari, the
+      // toolbar and keyboard, which the engine reports as zero.
       builder: kIsWeb
-          ? (context, child) {
-              // Read first, so this rebuilds when the viewport changes.
-              final mediaQuery = MediaQuery.of(context);
-              final insets = safeAreaInsets();
-              final app = Semantics(
+          ? (context, child) => ValueListenableBuilder(
+              valueListenable: browserInsets,
+              child: Semantics(
                 localeForSubtree: const Locale('mg'),
                 container: true,
                 child: child!,
-              );
-              // Keep the engine's padding when the browser reports none.
-              if (insets == EdgeInsets.zero) return app;
-              return MediaQuery(
-                // Like native iOS, the keyboard covers the bottom inset.
-                data: mediaQuery.copyWith(
-                  padding: insets.copyWith(
-                    bottom: max(
-                      0,
-                      insets.bottom - mediaQuery.viewInsets.bottom,
+              ),
+              builder: (context, insets, app) {
+                final mediaQuery = MediaQuery.of(context);
+                // Keep the engine's values when the browser reports none.
+                if (insets.padding == EdgeInsets.zero && insets.keyboard == 0) {
+                  return app!;
+                }
+                final viewInsets = mediaQuery.viewInsets.copyWith(
+                  bottom: max(mediaQuery.viewInsets.bottom, insets.keyboard),
+                );
+                return MediaQuery(
+                  // Like native iOS, the keyboard covers the bottom inset.
+                  data: mediaQuery.copyWith(
+                    padding: insets.padding.copyWith(
+                      bottom: max(0, insets.padding.bottom - viewInsets.bottom),
                     ),
+                    viewPadding: insets.padding,
+                    viewInsets: viewInsets,
                   ),
-                  viewPadding: insets,
-                ),
-                child: app,
-              );
-            }
+                  child: app!,
+                );
+              },
+            )
           : isDesktop
           ? (context, child) {
               // The type sizes come from the phone design, but a laptop
