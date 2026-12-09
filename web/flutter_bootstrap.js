@@ -1,27 +1,37 @@
 {{flutter_js}}
 {{flutter_build_config}}
 
-// iOS Safari keeps a full-page Flutter app above its floating toolbar, since
-// only scrolling page content may go under it. So on iPhone and iPad run the
-// app embedded in #app, which index.html sizes to the large viewport (under
-// the toolbar), in a page kept scrolled by 2px; the app pads itself above the
-// toolbar (lib/platform/safe_area_web.dart). Other browsers get the full page.
-const iosSafari =
-  navigator.vendor === 'Apple Computer, Inc.' && navigator.maxTouchPoints > 1;
-if (iosSafari) document.documentElement.classList.add('ios-embed');
+// iOS browsers keep a full-page Flutter app above their floating toolbar,
+// since only scrolling page content may go under it. So in an iPhone or iPad
+// browser tab, run the app embedded in #app, which index.html sizes to the
+// large viewport (under the toolbar), in a page kept scrolled by 2px; the app
+// pads itself above the toolbar (lib/platform/safe_area_web.dart). Home
+// Screen apps have no toolbar, and other browsers get the full page.
+const iosTab =
+  navigator.vendor === 'Apple Computer, Inc.' &&
+  navigator.maxTouchPoints > 1 &&
+  !navigator.standalone;
+if (iosTab) {
+  document.documentElement.classList.add('ios-embed');
+  // Restoring an old scroll position would shift the app up.
+  history.scrollRestoration = 'manual';
+}
 
 _flutter.loader.load({
   onEntrypointLoaded: async (engineInitializer) => {
     const appRunner = await engineInitializer.initializeEngine(
-      iosSafari ? { hostElement: document.getElementById('app') } : {},
+      iosTab ? { hostElement: document.getElementById('app') } : {},
     );
     await appRunner.runApp();
-    if (iosSafari) {
+    if (iosTab) {
+      // iOS may scroll the page to show a focused field; scroll back.
       const keepScrolled = () => {
-        if (window.scrollY < 2) window.scrollTo(0, 2);
+        if (window.scrollY !== 2) window.scrollTo(0, 2);
       };
       keepScrolled();
       window.addEventListener('resize', keepScrolled);
+      window.visualViewport?.addEventListener('resize', keepScrolled);
+      document.addEventListener('focusout', keepScrolled);
     }
   },
 });

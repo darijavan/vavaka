@@ -5,6 +5,9 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- For embedded mode on iOS (flutter_bootstrap.js); elsewhere the engine
+       replaces it with the same values minus viewport-fit. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Vavaka Bahá’í amin’ny teny malagasy.">
   <meta name="theme-color" content="#F4ECDA">
 
@@ -25,11 +28,15 @@
        saved theme (VavakaColors.*.background in lib/theme.dart) before Flutter
        starts; lib/platform/page_background.dart keeps it in sync after that.
        shared_preferences stores the theme as JSON under "flutter.theme_mode". -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <style>
     html { background-color: #F4ECDA; }
-    /* iOS Safari: see flutter_bootstrap.js. */
+    /* iOS browsers: see flutter_bootstrap.js. Full-page mode sets the same
+       body styles itself. */
     .ios-embed, .ios-embed body { margin: 0; height: calc(100% + 2px); }
+    .ios-embed body {
+      -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
     .ios-embed #app {
       position: absolute; top: 0; left: 0; right: 0; height: 100lvh;
     }

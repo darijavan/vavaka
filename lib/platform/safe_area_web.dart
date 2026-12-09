@@ -16,7 +16,7 @@ void enableEdgeToEdge() {
   }
 }
 
-/// What the browser covers of the app: the safe area plus, in iOS Safari,
+/// What the browser covers of the app: the safe area plus, in an iOS tab,
 /// its toolbar as [padding], and the on-screen keyboard as [keyboard].
 /// Updated whenever the window or the visible part of it changes.
 ValueListenable<({EdgeInsets padding, double keyboard})> get browserInsets {
@@ -26,6 +26,7 @@ ValueListenable<({EdgeInsets padding, double keyboard})> get browserInsets {
       notifier.value = _measure();
     }).toJS;
     web.window.addEventListener('resize', update);
+    web.window.addEventListener('scroll', update);
     web.window.visualViewport?.addEventListener('resize', update);
     web.window.visualViewport?.addEventListener('scroll', update);
   }

@@ -288,7 +288,7 @@ class MyApp extends HookWidget {
       // strings, so the app locale stays English. Tell screen readers the
       // language here instead: this sets lang="mg" on the page content.
       // Web only: mobile and desktop screen readers have no Malagasy voice.
-      // Web also supplies the safe-area padding and, in iOS Safari, the
+      // Web also supplies the safe-area padding and, in iOS browser tabs, the
       // toolbar and keyboard, which the engine reports as zero.
       builder: kIsWeb
           ? (context, child) => ValueListenableBuilder(
@@ -300,21 +300,29 @@ class MyApp extends HookWidget {
               ),
               builder: (context, insets, app) {
                 final mediaQuery = MediaQuery.of(context);
-                // Keep the engine's values when the browser reports none.
-                if (insets.padding == EdgeInsets.zero && insets.keyboard == 0) {
-                  return app!;
-                }
-                final viewInsets = mediaQuery.viewInsets.copyWith(
-                  bottom: max(mediaQuery.viewInsets.bottom, insets.keyboard),
-                );
+                // Take the larger of the engine's and the browser's value on
+                // each side, and always wrap, so the tree keeps its shape.
+                EdgeInsets larger(EdgeInsets a, EdgeInsets b) =>
+                    EdgeInsets.fromLTRB(
+                      max(a.left, b.left),
+                      max(a.top, b.top),
+                      max(a.right, b.right),
+                      max(a.bottom, b.bottom),
+                    );
+                final keyboard = insets.keyboard;
                 return MediaQuery(
-                  // Like native iOS, the keyboard covers the bottom inset.
                   data: mediaQuery.copyWith(
-                    padding: insets.padding.copyWith(
-                      bottom: max(0, insets.padding.bottom - viewInsets.bottom),
+                    // Like native iOS, the keyboard covers the bottom inset.
+                    padding: larger(
+                      mediaQuery.padding,
+                      insets.padding.copyWith(
+                        bottom: max(0, insets.padding.bottom - keyboard),
+                      ),
                     ),
-                    viewPadding: insets.padding,
-                    viewInsets: viewInsets,
+                    viewPadding: larger(mediaQuery.viewPadding, insets.padding),
+                    viewInsets: mediaQuery.viewInsets.copyWith(
+                      bottom: max(mediaQuery.viewInsets.bottom, keyboard),
+                    ),
                   ),
                   child: app!,
                 );
