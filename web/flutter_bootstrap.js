@@ -3,8 +3,8 @@
 
 // iOS browsers keep a full-page Flutter app above their floating toolbar,
 // since only scrolling page content may go under it. So in an iPhone or iPad
-// browser tab, run the app embedded in #app, which index.html sizes to the
-// large viewport (under the toolbar), in a page kept scrolled by 2px; the app
+// browser tab, run the app embedded in #app, which reaches under the toolbar
+// (sized here and in index.html), in a page kept scrolled by 2px; the app
 // pads itself above the toolbar (lib/platform/safe_area_web.dart). Home
 // Screen apps have no toolbar, and other browsers get the full page.
 const iosTab =
@@ -15,6 +15,20 @@ if (iosTab) {
   document.documentElement.classList.add('ios-embed');
   // Restoring an old scroll position would shift the app up.
   history.scrollRestoration = 'manual';
+  // 100lvh stops at the top of the minimized toolbar, but the page never
+  // scrolls enough to minimize it, so on iPhones (toolbar at the bottom,
+  // page from the top of the screen) reach down to the bottom of the screen.
+  // iOS doesn't swap screen.width and height on rotation.
+  const [short, long] = [screen.width, screen.height].sort((a, b) => a - b);
+  if (short < 600) {
+    const sizeApp = () =>
+      document.documentElement.style.setProperty(
+        '--screen-height',
+        `${innerWidth > innerHeight ? short : long}px`,
+      );
+    sizeApp();
+    window.addEventListener('resize', sizeApp);
+  }
 }
 
 // Flutter serves its WebAssembly build only to Chromium by default. Safari

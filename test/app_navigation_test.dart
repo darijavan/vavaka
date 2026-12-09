@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/app.dart';
@@ -104,6 +105,24 @@ void main() {
     await tester.tap(increaseButton);
     await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
+  });
+
+  testWidgets('a pushed reader puts its path in the address bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
+    await tester.pumpAndSettle();
+
+    final router = GoRouter.of(
+      tester.element(find.byType(CategoryDetailScreen)),
+    );
+    router.push('/prayers/ankizy-01');
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      '/prayers/ankizy-01',
+    );
   });
 
   testWidgets('back navigation accepts taps outside the chevron', (

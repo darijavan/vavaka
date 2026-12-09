@@ -115,7 +115,8 @@ tab is open, because browsers can't schedule notifications.
 
 iOS Safari keeps a full-page Flutter app above its floating toolbar, since only scrolling page
 content may go under it. So in iPhone and iPad browser tabs `web/flutter_bootstrap.js` runs the app embedded in
-`#app`, sized by `web/index.html` to reach under the toolbar, in a page kept scrolled by 2px.
+`#app`, sized to reach under the toolbar (on iPhones, to the bottom of the screen, since the
+toolbar never minimizes), in a page kept scrolled by 2px.
 `lib/platform/safe_area.dart` then supplies what the web engine reports as zero: the safe area,
 the toolbar (so the floating tab bar stays above it while lists scroll under it) and the keyboard.
 Opened from the Home Screen there is no toolbar; the status bar keeps style `default`
