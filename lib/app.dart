@@ -289,8 +289,7 @@ class MyApp extends HookWidget {
       // language here instead: this sets lang="mg" on the page content.
       // Web only: mobile and desktop screen readers have no Malagasy voice.
       // Web also supplies the safe-area padding, which the engine leaves at
-      // zero (only a Home Screen web app has any); MediaQuery.of rebuilds
-      // this on every resize or rotation.
+      // zero; MediaQuery.of rebuilds this on every resize or rotation.
       builder: kIsWeb
           ? (context, child) {
               // Read first, so this rebuilds when the viewport changes.
@@ -301,7 +300,7 @@ class MyApp extends HookWidget {
                 container: true,
                 child: child!,
               );
-              // A Safari tab keeps the page inside the safe area: zero insets.
+              // Keep the engine's padding when the browser reports none.
               if (insets == EdgeInsets.zero) return app;
               return MediaQuery(
                 // Like native iOS, the keyboard covers the bottom inset.

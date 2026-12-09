@@ -10,10 +10,10 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <!-- Opened from the Home Screen, draw under the status bar too; in a Safari
-       tab the bars stay Safari's own. lib/platform/safe_area_web.dart adds
-       viewport-fit=cover and pads the app by the safe area. -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Opened from the Home Screen, the app fills the screen below a normal
+       status bar (lib/platform/safe_area_web.dart). black-translucent would
+       draw under it too, but always with white text: unreadable in light. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Vavaka">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
