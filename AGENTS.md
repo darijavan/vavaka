@@ -111,6 +111,14 @@ paints the saved dark theme before Flutter starts; `test/web_page_colors_test.da
 and contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
 tab is open, because browsers can't schedule notifications.
 
+iOS Safari keeps a full-page Flutter app above its floating toolbar, since only scrolling page
+content may go under it. So in iPhone and iPad browser tabs `web/flutter_bootstrap.js` runs the app embedded in
+`#app`, sized by `web/index.html` to reach under the toolbar, in a page kept scrolled by 2px.
+`lib/platform/safe_area.dart` then supplies what the web engine reports as zero: the safe area,
+the toolbar (so the floating tab bar stays above it while lists scroll under it) and the keyboard.
+Opened from the Home Screen there is no toolbar; the status bar keeps style `default`
+(`black-translucent` would draw under it too, but always with white text).
+
 CI also runs `flutter test --platform chrome`, since the web engine lays out text differently.
 The browser test runner doesn't serve bundled assets, so tests that need prayers use the
 in-memory stand-in from `test/fake_prayers.dart` (`MyApp(repository: fakePrayerRepository())`).

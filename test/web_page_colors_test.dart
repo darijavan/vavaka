@@ -31,6 +31,19 @@ void main() {
     expect(dark.allMatches(html).length, 2);
   });
 
+  // web/flutter_bootstrap.js embeds the app in #app on iOS, and
+  // lib/platform/safe_area_web.dart measures that element.
+  test('index.html has the iOS embedding host and viewport', () {
+    final html = File('web/index.html').readAsStringSync();
+    final bootstrap = File('web/flutter_bootstrap.js').readAsStringSync();
+    expect(html, contains('<div id="app"></div>'));
+    expect(html, contains('.ios-embed #app'));
+    expect(html, contains('height: 100lvh'));
+    expect(html, contains('viewport-fit=cover'));
+    expect(bootstrap, contains("classList.add('ios-embed')"));
+    expect(bootstrap, contains("getElementById('app')"));
+  });
+
   test('manifest.json uses the light background', () {
     final manifest = File('web/manifest.json').readAsStringSync();
     expect(manifest, contains('"background_color": "$light"'));
