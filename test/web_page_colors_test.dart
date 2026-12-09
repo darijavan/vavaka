@@ -38,10 +38,11 @@ void main() {
     final bootstrap = File('web/flutter_bootstrap.js').readAsStringSync();
     expect(html, contains('<div id="app"></div>'));
     expect(html, contains('.ios-embed #app'));
-    expect(html, contains('height: 100lvh'));
+    expect(html, contains('height: max(100lvh, var(--screen-height, 0px))'));
     expect(html, contains('viewport-fit=cover'));
     expect(bootstrap, contains("classList.add('ios-embed')"));
     expect(bootstrap, contains("getElementById('app')"));
+    expect(bootstrap, contains("'--screen-height'"));
   });
 
   test('manifest.json uses the light background', () {
