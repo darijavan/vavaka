@@ -34,7 +34,7 @@ if (iosTab) {
   // may also scroll it (to show a focused field, on a tap on the status bar,
   // or when restoring the page); scroll back.
   const keepScrolled = () => {
-    if (window.scrollY !== 2) window.scrollTo(0, 2);
+    if (Math.abs(window.scrollY - 2) > 0.5) window.scrollTo(0, 2);
   };
   keepScrolled();
   for (const event of ['resize', 'scroll', 'load', 'pageshow']) {
