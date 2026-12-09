@@ -309,7 +309,12 @@ class MyApp extends HookWidget {
                       max(a.right, b.right),
                       max(a.bottom, b.bottom),
                     );
-                final keyboard = insets.keyboard;
+                // The engine reports the keyboard in full-page mode, the
+                // browser in embedded mode (iOS tabs).
+                final keyboard = max(
+                  mediaQuery.viewInsets.bottom,
+                  insets.keyboard,
+                );
                 return MediaQuery(
                   data: mediaQuery.copyWith(
                     // Like native iOS, the keyboard covers the bottom inset.
@@ -321,7 +326,7 @@ class MyApp extends HookWidget {
                     ),
                     viewPadding: larger(mediaQuery.viewPadding, insets.padding),
                     viewInsets: mediaQuery.viewInsets.copyWith(
-                      bottom: max(mediaQuery.viewInsets.bottom, keyboard),
+                      bottom: keyboard,
                     ),
                   ),
                   child: app!,

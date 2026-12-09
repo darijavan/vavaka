@@ -24,12 +24,14 @@ _flutter.loader.load({
     );
     await appRunner.runApp();
     if (iosTab) {
-      // iOS may scroll the page to show a focused field; scroll back.
+      // iOS may scroll the page (to show a focused field, or on a tap on the
+      // status bar); scroll back.
       const keepScrolled = () => {
         if (window.scrollY !== 2) window.scrollTo(0, 2);
       };
       keepScrolled();
       window.addEventListener('resize', keepScrolled);
+      window.addEventListener('scroll', keepScrolled);
       window.visualViewport?.addEventListener('resize', keepScrolled);
       document.addEventListener('focusout', keepScrolled);
     }
