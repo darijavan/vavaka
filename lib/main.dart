@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 
 import 'app.dart';
 import 'data/theme_mode_store.dart';
+import 'platform/safe_area.dart';
 import 'widgets/split_view.dart';
 
 Future<void> main() async {
@@ -12,6 +13,7 @@ Future<void> main() async {
   // accessibility" button is pressed; build it from the start so screen
   // readers and keyboard users get the app as is.
   if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+  if (kIsWeb) enableEdgeToEdge();
   // Read the saved theme before the first frame; the native splash stays up
   // meanwhile, so a saved dark theme doesn't flash light on launch.
   // The dragged list pane width is read the same way, so it doesn't jump.
