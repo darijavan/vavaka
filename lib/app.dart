@@ -117,15 +117,45 @@ class MyApp extends HookWidget {
     // Pushed pages, like the reader, put their path in the address bar too,
     // so a reload reopens them rather than the page below.
     GoRouter.optionURLReflectsImperativeAPIs = true;
+    // The prayer open beside the list in wide windows. It is kept in the
+    // address bar as ?prayer=, so a reload reopens it, and carried along
+    // while browsing the list.
+    final prayerSelection = useMemoized(() => ValueNotifier<String?>(null));
+    useEffect(() => prayerSelection.dispose, [prayerSelection]);
+    final addressRead = useRef(false);
     final router = useMemoized(
       () => GoRouter(
         initialLocation: initialLocation,
         // On web the address bar wins, so links and reloads keep their page.
         overridePlatformDefaultLocation: !kIsWeb,
+        // The address opens a prayer on the first load (a reload or a
+        // link); after that the open prayer decides it, since tabs come back
+        // with the address they were left at.
+        redirect: (context, state) {
+          final uri = state.uri;
+          final firstLoad = !addressRead.value;
+          addressRead.value = true;
+          if (uri.path.startsWith('/prayers/')) return null;
+          final inAddress = uri.queryParameters['prayer'];
+          if (firstLoad && inAddress != null) {
+            prayerSelection.value = inAddress;
+            return null;
+          }
+          final open = prayerSelection.value;
+          if (inAddress == open) return null;
+          final query = {...uri.queryParameters}..remove('prayer');
+          if (open != null) query['prayer'] = open;
+          return Uri(
+            path: uri.path,
+            queryParameters: query.isEmpty ? null : query,
+          ).toString();
+        },
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => AdaptiveShell(
               shell: shell,
+              location: state.uri,
+              selection: prayerSelection,
               initialMasterPaneWidth: initialMasterPaneWidth,
               readerBuilder: (prayerId, embedded, onBack) => PrayerDetailScreen(
                 key: ValueKey(prayerId),

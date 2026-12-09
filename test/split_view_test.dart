@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
@@ -21,6 +22,77 @@ void main() {
   setUp(() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('the prayer open beside the list stays in the address', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
+    await tester.pumpAndSettle();
+
+    Uri address() => GoRouter.of(
+      tester.element(find.byType(VavakaTabBar)),
+    ).routeInformationProvider.value.uri;
+    expect(address().toString(), '/categories/ankizy?prayer=ankizy-01');
+
+    // Browsing the list keeps the prayer open, and in the address.
+    await tester.tap(find.byType(BackAction).first);
+    await tester.pumpAndSettle();
+    expect(address().toString(), '/?prayer=ankizy-01');
+    expect(find.byType(PrayerDetailScreen), findsOneWidget);
+
+    // A reload reopens it.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy?prayer=ankizy-01',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsOneWidget);
+  });
+
+  testWidgets('switching tabs keeps the open prayer', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tabBar = find.byType(VavakaTabBar);
+    Uri address() =>
+        GoRouter.of(tester.element(tabBar)).routeInformationProvider.value.uri;
+    Future<void> tapTab(int index) async {
+      await tester.tap(
+        find.descendant(of: tabBar, matching: find.byType(InkWell)).at(index),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
+    await tester.pumpAndSettle();
+    await tapTab(2);
+    await tapTab(0);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-02')).first);
+    await tester.pumpAndSettle();
+    await tapTab(2);
+    expect(address().queryParameters['prayer'], 'ankizy-02');
+    expect(find.textContaining(fakeParagraph('ankizy-02', 1)), findsOneWidget);
   });
 
   testWidgets('a vertical hinge separates browsing from the reader', (
