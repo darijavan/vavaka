@@ -114,6 +114,9 @@ class MyApp extends HookWidget {
       () => prayerSharer ?? const PlatformPrayerSharer(),
       [prayerSharer],
     );
+    // Pushed pages, like the reader, put their path in the address bar too,
+    // so a reload reopens them rather than the page below.
+    GoRouter.optionURLReflectsImperativeAPIs = true;
     final router = useMemoized(
       () => GoRouter(
         initialLocation: initialLocation,

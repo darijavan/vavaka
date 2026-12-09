@@ -15,6 +15,18 @@ if (iosTab) {
   document.documentElement.classList.add('ios-embed');
   // Restoring an old scroll position would shift the app up.
   history.scrollRestoration = 'manual';
+  // 100lvh stops at the top of the minimized toolbar, but the page never
+  // scrolls enough to minimize it, so reach down to the bottom of the screen.
+  // iOS doesn't swap screen.width and height on rotation.
+  const sizeApp = () => {
+    const [short, long] = [screen.width, screen.height].sort((a, b) => a - b);
+    document.documentElement.style.setProperty(
+      '--screen-height',
+      `${innerWidth > innerHeight ? short : long}px`,
+    );
+  };
+  sizeApp();
+  window.addEventListener('resize', sizeApp);
 }
 
 // Flutter serves its WebAssembly build only to Chromium by default. Safari
