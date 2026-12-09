@@ -1,20 +1,25 @@
 import 'dart:js_interop';
 
+import 'package:flutter/scheduler.dart';
 import 'package:web/web.dart' as web;
 
-var _lastPopState = -1.0;
+double? _popState;
 
 /// Notes each popstate; call once before the app runs.
 void listenForBrowserNavigation() {
   web.window.addEventListener(
     'popstate',
     ((web.Event _) {
-      _lastPopState = web.window.performance.now();
+      _popState = web.window.performance.now();
     }).toJS,
   );
 }
 
-/// True within a moment of a browser back or forward, by which time the app
-/// has started the matching page transition.
-bool browserJustNavigated() =>
-    _lastPopState >= 0 && web.window.performance.now() - _lastPopState < 500;
+/// True for the page transitions that start in the frame after a browser back
+/// or forward first asks, within a few seconds of it.
+bool browserJustNavigated() {
+  final at = _popState;
+  if (at == null || web.window.performance.now() - at > 3000) return false;
+  SchedulerBinding.instance.addPostFrameCallback((_) => _popState = null);
+  return true;
+}

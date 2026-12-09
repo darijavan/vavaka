@@ -66,7 +66,7 @@ jobs:
           flutter-version: 3.44.9
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release --wasm
+      - run: flutter build web --release --wasm --no-web-resources-cdn
       - id: deploy
         uses: cloudflare/wrangler-action@v4
         with:

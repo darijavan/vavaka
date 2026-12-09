@@ -63,6 +63,38 @@ void main() {
     expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsOneWidget);
   });
 
+  testWidgets('switching tabs keeps the open prayer', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tabBar = find.byType(VavakaTabBar);
+    Uri address() =>
+        GoRouter.of(tester.element(tabBar)).routeInformationProvider.value.uri;
+    Future<void> tapTab(int index) async {
+      await tester.tap(
+        find.descendant(of: tabBar, matching: find.byType(InkWell)).at(index),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-01')).first);
+    await tester.pumpAndSettle();
+    await tapTab(2);
+    await tapTab(0);
+    await tester.tap(find.textContaining(fakePrayerTitle('ankizy-02')).first);
+    await tester.pumpAndSettle();
+    await tapTab(2);
+    expect(address().queryParameters['prayer'], 'ankizy-02');
+    expect(find.textContaining(fakeParagraph('ankizy-02', 1)), findsOneWidget);
+  });
+
   testWidgets('a vertical hinge separates browsing from the reader', (
     tester,
   ) async {

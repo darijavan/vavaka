@@ -97,9 +97,11 @@ The data in this repo feeds a Flutter app with the following planned screens:
 State management: Riverpod or Provider. Navigation: go_router.
 This context is useful when deciding how to structure the JSON schema.
 
-Web: `flutter build web --release --wasm` writes a static site to `build/web`. Flutter serves
+Web: `flutter build web --release --wasm --no-web-resources-cdn` writes a static site to `build/web`. Flutter serves
 the WebAssembly build only to Chromium by default; `web/flutter_bootstrap.js` opts Safari in too
-(26.2+, not tested in Flutter's CI), and other browsers get the JavaScript build. CI deploys `main` to the
+(26.2+, not tested in Flutter's CI), and other browsers get the JavaScript build. The site serves the engine
+itself and is cross-origin isolated (`web/_headers`), so the Wasm renderer can draw on a worker
+thread; any outside resource must then allow it with CORS or `Cross-Origin-Resource-Policy`. CI deploys `main` to the
 Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass, and each pull request from this
 repo to a preview at `pr-<number>.vavaka.pages.dev` (linked from the PR); all of it sits behind a
 Cloudflare Access login (the "Vavaka" Access application, which also covers every

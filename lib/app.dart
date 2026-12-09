@@ -122,27 +122,33 @@ class MyApp extends HookWidget {
     // while browsing the list.
     final prayerSelection = useMemoized(() => ValueNotifier<String?>(null));
     useEffect(() => prayerSelection.dispose, [prayerSelection]);
+    final addressRead = useRef(false);
     final router = useMemoized(
       () => GoRouter(
         initialLocation: initialLocation,
         // On web the address bar wins, so links and reloads keep their page.
         overridePlatformDefaultLocation: !kIsWeb,
+        // The address opens a prayer on the first load (a reload or a
+        // link); after that the open prayer decides it, since tabs come back
+        // with the address they were left at.
         redirect: (context, state) {
           final uri = state.uri;
+          final firstLoad = !addressRead.value;
+          addressRead.value = true;
           if (uri.path.startsWith('/prayers/')) return null;
           final inAddress = uri.queryParameters['prayer'];
-          if (inAddress != null) {
+          if (firstLoad && inAddress != null) {
             prayerSelection.value = inAddress;
             return null;
           }
           final open = prayerSelection.value;
-          return open == null
-              ? null
-              : uri
-                    .replace(
-                      queryParameters: {...uri.queryParameters, 'prayer': open},
-                    )
-                    .toString();
+          if (inAddress == open) return null;
+          final query = {...uri.queryParameters}..remove('prayer');
+          if (open != null) query['prayer'] = open;
+          return Uri(
+            path: uri.path,
+            queryParameters: query.isEmpty ? null : query,
+          ).toString();
         },
         routes: [
           StatefulShellRoute.indexedStack(
