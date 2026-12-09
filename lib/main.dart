@@ -13,7 +13,10 @@ Future<void> main() async {
   // Flutter web builds its accessibility tree only after a hidden "enable
   // accessibility" button is pressed; build it from the start so screen
   // readers and keyboard users get the app as is.
-  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+  // Experiment: ?nosem leaves the accessibility tree off.
+  if (kIsWeb && !Uri.base.queryParameters.containsKey('nosem')) {
+    SemanticsBinding.instance.ensureSemantics();
+  }
   if (kIsWeb) enableEdgeToEdge();
   if (kIsWeb) listenForBrowserNavigation();
   // Read the saved theme before the first frame; the native splash stays up
