@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import 'app.dart';
-import 'platform/safe_area.dart';
 import 'data/theme_mode_store.dart';
+import 'platform/safe_area.dart';
 import 'widgets/split_view.dart';
 
 Future<void> main() async {

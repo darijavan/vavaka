@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -302,7 +304,16 @@ class MyApp extends HookWidget {
               // A Safari tab keeps the page inside the safe area: zero insets.
               if (insets == EdgeInsets.zero) return app;
               return MediaQuery(
-                data: mediaQuery.copyWith(padding: insets, viewPadding: insets),
+                // Like native iOS, the keyboard covers the bottom inset.
+                data: mediaQuery.copyWith(
+                  padding: insets.copyWith(
+                    bottom: max(
+                      0,
+                      insets.bottom - mediaQuery.viewInsets.bottom,
+                    ),
+                  ),
+                  viewPadding: insets,
+                ),
                 child: app,
               );
             }
