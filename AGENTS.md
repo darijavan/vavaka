@@ -105,7 +105,9 @@ Cloudflare Access login (the "Vavaka" Access application, which also covers ever
 
 On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
 (`lang="mg"`), and paints the page background and `theme-color` to match the theme so browser bars
-blend in (`lib/platform/page_background.dart`, plus an inline script in `web/index.html` that
+blend in (`lib/platform/page_background.dart`; a Safari tab can't be drawn under its bars, but
+opened from the Home Screen the app draws edge to edge and `lib/platform/safe_area.dart` supplies the
+safe-area padding the web engine leaves at zero; plus an inline script in `web/index.html` that
 paints the saved dark theme before Flutter starts; `test/web_page_colors_test.dart` keeps both and
 `web/manifest.json` in step with `lib/theme.dart`); `test/accessibility_test.dart` checks every page against Flutter's tap-target, label
 and contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the

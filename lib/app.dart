@@ -13,6 +13,7 @@ import 'data/recent_store.dart';
 import 'data/reminders.dart';
 import 'data/theme_mode_store.dart';
 import 'platform/page_background.dart';
+import 'platform/safe_area.dart';
 import 'screens/category_detail_screen.dart';
 import 'screens/category_list_screen.dart';
 import 'screens/prayer_detail_screen.dart';
@@ -285,12 +286,26 @@ class MyApp extends HookWidget {
       // strings, so the app locale stays English. Tell screen readers the
       // language here instead: this sets lang="mg" on the page content.
       // Web only: mobile and desktop screen readers have no Malagasy voice.
+      // Web also supplies the safe-area padding, which the engine leaves at
+      // zero (only a Home Screen web app has any); MediaQuery.of rebuilds
+      // this on every resize or rotation.
       builder: kIsWeb
-          ? (context, child) => Semantics(
-              localeForSubtree: const Locale('mg'),
-              container: true,
-              child: child!,
-            )
+          ? (context, child) {
+              // Read first, so this rebuilds when the viewport changes.
+              final mediaQuery = MediaQuery.of(context);
+              final insets = safeAreaInsets();
+              final app = Semantics(
+                localeForSubtree: const Locale('mg'),
+                container: true,
+                child: child!,
+              );
+              // A Safari tab keeps the page inside the safe area: zero insets.
+              if (insets == EdgeInsets.zero) return app;
+              return MediaQuery(
+                data: mediaQuery.copyWith(padding: insets, viewPadding: insets),
+                child: app,
+              );
+            }
           : isDesktop
           ? (context, child) {
               // The type sizes come from the phone design, but a laptop

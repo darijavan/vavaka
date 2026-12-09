@@ -10,7 +10,10 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <!-- Opened from the Home Screen, draw under the status bar too; in a Safari
+       tab the bars stay Safari's own. lib/platform/safe_area_web.dart adds
+       viewport-fit=cover and pads the app by the safe area. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Vavaka">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
