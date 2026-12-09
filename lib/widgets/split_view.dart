@@ -119,11 +119,19 @@ class AdaptiveShell extends HookWidget {
   const AdaptiveShell({
     super.key,
     required this.shell,
+    required this.location,
+    required this.selection,
     required this.readerBuilder,
     this.initialMasterPaneWidth,
   });
 
   final StatefulNavigationShell shell;
+
+  /// The current address, whose ?prayer= follows [selection].
+  final Uri location;
+
+  /// The prayer open in the reader pane, if any.
+  final ValueNotifier<String?> selection;
   final Widget Function(String prayerId, bool embedded, VoidCallback onBack)
   readerBuilder;
 
@@ -132,7 +140,27 @@ class AdaptiveShell extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selection = useState<String?>(null);
+    useListenable(selection);
+    // Opening or closing a prayer replaces the address rather than adding to
+    // the browser history.
+    final latestLocation = useRef(location)..value = location;
+    useEffect(() {
+      void reflect() {
+        final uri = latestLocation.value;
+        final id = selection.value;
+        if (uri.queryParameters['prayer'] == id) return;
+        final query = {...uri.queryParameters}..remove('prayer');
+        if (id != null) query['prayer'] = id;
+        final target = Uri(
+          path: uri.path,
+          queryParameters: query.isEmpty ? null : query,
+        );
+        Router.neglect(context, () => context.go(target.toString()));
+      }
+
+      selection.addListener(reflect);
+      return () => selection.removeListener(reflect);
+    }, [selection]);
     final draggedWidth = useState(initialMasterPaneWidth);
     final dragStart = useRef<({double x, double width})?>(null);
     Future<void> saveWidth() async {

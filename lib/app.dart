@@ -117,15 +117,39 @@ class MyApp extends HookWidget {
     // Pushed pages, like the reader, put their path in the address bar too,
     // so a reload reopens them rather than the page below.
     GoRouter.optionURLReflectsImperativeAPIs = true;
+    // The prayer open beside the list in wide windows. It is kept in the
+    // address bar as ?prayer=, so a reload reopens it, and carried along
+    // while browsing the list.
+    final prayerSelection = useMemoized(() => ValueNotifier<String?>(null));
+    useEffect(() => prayerSelection.dispose, [prayerSelection]);
     final router = useMemoized(
       () => GoRouter(
         initialLocation: initialLocation,
         // On web the address bar wins, so links and reloads keep their page.
         overridePlatformDefaultLocation: !kIsWeb,
+        redirect: (context, state) {
+          final uri = state.uri;
+          if (uri.path.startsWith('/prayers/')) return null;
+          final inAddress = uri.queryParameters['prayer'];
+          if (inAddress != null) {
+            prayerSelection.value = inAddress;
+            return null;
+          }
+          final open = prayerSelection.value;
+          return open == null
+              ? null
+              : uri
+                    .replace(
+                      queryParameters: {...uri.queryParameters, 'prayer': open},
+                    )
+                    .toString();
+        },
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => AdaptiveShell(
               shell: shell,
+              location: state.uri,
+              selection: prayerSelection,
               initialMasterPaneWidth: initialMasterPaneWidth,
               readerBuilder: (prayerId, embedded, onBack) => PrayerDetailScreen(
                 key: ValueKey(prayerId),
