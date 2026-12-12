@@ -24,6 +24,8 @@ data/
     vavaka-NN.md          # source transcriptions in Malagasy
 lib/                      # Flutter app: screens/, widgets/, data/, theme.dart (design tokens)
 assets/                   # bundled fonts and the brand logo
+ios/VavakaWatch/          # native SwiftUI Apple Watch app, embedded in the iOS app; bundles data/ JSON
+ios/VavakaWatchTests/     # its unit tests (scheme VavakaWatch, run on a watch simulator)
 test/                     # widget and unit tests
 scripts/normalize.py      # regenerates prayers.json / index.json from the Markdown
 scripts/testflight.sh     # checks, builds and uploads the iOS and macOS apps to TestFlight (CI: main)

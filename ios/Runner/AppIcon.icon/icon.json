@@ -24,6 +24,9 @@
   "supported-platforms": {
     "squares": [
       "iOS"
+    ],
+    "circles": [
+      "watchOS"
     ]
   }
 }
