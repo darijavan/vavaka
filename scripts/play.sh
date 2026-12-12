@@ -18,7 +18,7 @@
 #      `flutter build appbundle --release` and upload
 #      build/app/outputs/bundle/release/app-release.aab by hand in Play Console.
 #
-# CI runs this for each new release of main once set up; see the upload-play job in
+# CI runs this for each push to main that changes the app, once set up; see the upload-play job in
 # .github/workflows/flutter-checks.yml.
 #
 # Usage: PLAY_SERVICE_ACCOUNT=path/to/key.json [PLAY_TRACK=internal] [PLAY_STATUS=completed] scripts/play.sh

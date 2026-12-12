@@ -9,7 +9,7 @@
 #      automatic signing can create the distribution and Mac installer
 #      certificates and profiles (needs the Account Holder or Admin role).
 #
-# CI runs this for each new release of main once set up; see the upload-testflight job in
+# CI runs this for each push to main that changes the app, once set up; see the upload-testflight job in
 # .github/workflows/flutter-checks.yml. There no one is signed in to Xcode, so ASC_KEY_PATH
 # names the .p8 file and xcodebuild signs with the key (which then needs the Admin role).
 #

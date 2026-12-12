@@ -38,16 +38,20 @@ jobs:
       - run: flutter test --platform chrome
       - run: flutter test --platform chrome --wasm
 
-  # Tags each push to main that changes the version (scripts/version.sh: feat ->
-  # minor, fix/perf -> patch, breaking -> major) and publishes a GitHub release
-  # with notes from the merged PRs. The store uploads run only when it tags a
-  # new version, so docs, ci, chore, refactor, test and style pushes skip them.
+  # Decides whether a push to main ships to the stores: only when the commits
+  # since the last shipped one (the "shipped" branch, which it then moves)
+  # change the app (feat, fix, perf or breaking), so docs, ci, chore, refactor,
+  # test and style pushes skip the uploads. Once the repository variable
+  # RELEASE_TAGGING is "true", it also tags the version (scripts/version.sh)
+  # and publishes a GitHub release with notes from the merged PRs. Until then
+  # nothing is tagged and every build is pubspec.yaml's version (1.0.0 until
+  # v1 is published; see docs/releasing.md).
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [test, test-chrome]
     runs-on: ubuntu-latest
     outputs:
-      released: ${{ steps.tag.outputs.released }}
+      ship: ${{ steps.tag.outputs.ship }}
     permissions:
       contents: write
     concurrency:
@@ -60,17 +64,38 @@ jobs:
       - id: tag
         env:
           GH_TOKEN: ${{ github.token }}
+          TAGGING: ${{ vars.RELEASE_TAGGING }}
         run: |
-          VERSION=$(scripts/version.sh)
-          # A newer push to main tags the cumulative bump itself; don't tag older code after it.
+          # The branch "shipped" marks the last commit this job sent on to the
+          # uploads. Judging the commits since it, not since the previous push,
+          # means changes whose test or release run was cancelled or failed still
+          # ship with the next push. Without the branch, judge this push alone.
           git fetch -q origin main
-          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+          MAIN=$(git rev-parse FETCH_HEAD)
+          SINCE=$GITHUB_SHA~1
+          if git fetch -q origin refs/heads/shipped:refs/remotes/origin/shipped 2>/dev/null; then
+            SINCE=origin/shipped
+          fi
+          SHIP=false
+          if [ "$MAIN" != "$GITHUB_SHA" ]; then
+            # A newer push to main covers this commit's changes in its own run.
+            echo "main has moved past this commit; its own release run handles it."
+          elif [ "$(scripts/version.sh --bump "$SINCE..$GITHUB_SHA")" != none ]; then
+            SHIP=true
+            # Forced, so a rewritten main can't leave it stuck; the concurrency
+            # group and the check above keep it from moving backwards.
+            git push -q origin "+$GITHUB_SHA:refs/heads/shipped"
+          fi
+          echo "ship=$SHIP" >> "$GITHUB_OUTPUT"
+          VERSION=$(scripts/version.sh)
+          if [ "$TAGGING" != true ]; then
+            echo "RELEASE_TAGGING is off; building v$VERSION untagged."
+          elif [ "$MAIN" != "$GITHUB_SHA" ]; then
             echo "main has moved past this commit; its own release run tags it."
           elif git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
             echo "v$VERSION is already released; nothing to tag."
           else
             gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
-            echo released=true >> "$GITHUB_OUTPUT"
           fi
 
   # Publishes main to Cloudflare Pages (vavaka.app) once both test jobs pass,
@@ -118,7 +143,7 @@ jobs:
             --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
 
   # Uploads main to the internal testing track on Google Play when the release
-  # job tags a new version, with scripts/play.sh. Off until the repository variable
+  # job says the push ships, with scripts/play.sh. Off until the repository variable
   # PLAY_UPLOADS is "true", since Play rejects API uploads until the app's
   # first release has been uploaded by hand. Secrets, in the "play"
   # environment: PLAY_UPLOAD_KEYSTORE (base64 of the upload .jks, alias
@@ -127,7 +152,7 @@ jobs:
   # PLAY_SERVICE_ACCOUNT_JSON (the key file). See docs/releasing.md.
   upload-play:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLAY_UPLOADS == 'true' &&
-      needs.release.outputs.released == 'true'
+      needs.release.outputs.ship == 'true'
     needs: release
     runs-on: ubuntu-latest
     environment: play
@@ -155,8 +180,8 @@ jobs:
           printf '%s' "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/play.json"
           PLAY_SERVICE_ACCOUNT="$RUNNER_TEMP/play.json" scripts/play.sh
 
-  # Uploads main to TestFlight (iOS and macOS) when the release job tags a new
-  # version, with scripts/testflight.sh. Off until the repository variable TESTFLIGHT_UPLOADS
+  # Uploads main to TestFlight (iOS and macOS) when the release job says the push
+  # ships, with scripts/testflight.sh. Off until the repository variable TESTFLIGHT_UPLOADS
   # is "true". Secrets, in the "testflight" environment: ASC_KEY_ID,
   # ASC_ISSUER_ID and ASC_KEY_P8 (an App Store Connect API key with the Admin
   # role, so Xcode can sign with the cloud-managed distribution certificates),
@@ -165,7 +190,7 @@ jobs:
   # See docs/releasing.md.
   upload-testflight:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TESTFLIGHT_UPLOADS == 'true' &&
-      needs.release.outputs.released == 'true'
+      needs.release.outputs.ship == 'true'
     needs: release
     runs-on: macos-latest
     environment: testflight
