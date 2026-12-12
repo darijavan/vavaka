@@ -14,8 +14,9 @@
 #      Google Play Android Developer API enabled, add a JSON key, and keep the
 #      file outside the repo. Play Console > Users and permissions: invite the
 #      service account's email with release rights for the app.
-#   3. Google rejects API uploads until the app has a release: upload the first
-#      bundle (build/app/outputs/bundle/release/app-release.aab) by hand in Play Console.
+#   3. Google rejects API uploads until the app has a release: build the first bundle with
+#      `flutter build appbundle --release` and upload
+#      build/app/outputs/bundle/release/app-release.aab by hand in Play Console.
 #
 # Usage: PLAY_SERVICE_ACCOUNT=path/to/key.json [PLAY_TRACK=internal] [PLAY_STATUS=completed] scripts/play.sh
 # PLAY_TRACK: internal, alpha (closed testing), beta (open testing) or production.
@@ -48,6 +49,7 @@ AAB=build/app/outputs/bundle/release/app-release.aab
 b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 KEY=$(mktemp)
 trap 'rm -f "$KEY"' EXIT
+trap 'exit 1' INT TERM HUP  # so the EXIT trap removes the key in every shell
 jq -r .private_key "$PLAY_SERVICE_ACCOUNT" > "$KEY"
 NOW=$(date +%s)
 HEADER=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
@@ -69,7 +71,7 @@ VERSION=$(api -X POST -H 'Content-Type: application/octet-stream' --data-binary 
   "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PACKAGE/edits/$EDIT/bundles?uploadType=media" |
   jq -er .versionCode)
 jq -n --arg track "$TRACK" --arg version "$VERSION" --arg status "$STATUS" \
-  '{track: $track, releases: [{versionCode: [$version], status: $status}]}' |
+  '{track: $track, releases: [{versionCodes: [$version], status: $status}]}' |
   api -X PUT -H 'Content-Type: application/json' --data-binary @- "$API/$EDIT/tracks/$TRACK" > /dev/null
 api -X POST "$API/$EDIT:commit" > /dev/null
 echo "Uploaded version code $VERSION to the $TRACK track ($STATUS)."
