@@ -40,6 +40,16 @@ mkdir -p "$MAC"
 xcodebuild -quiet -allowProvisioningUpdates -workspace macos/Runner.xcworkspace -scheme Runner \
   -configuration Release -archivePath "$MAC/Vavaka.xcarchive" archive \
   DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development"
+# The plugins' resource bundles (privacy manifests from Swift packages) keep the archive's
+# development signature: the export re-signs the app and its frameworks but not them, and
+# App Store Connect rejects that (ITMS-90284). Bundles without code (as the iOS build already
+# ships them) drop their signatures, and the app's distribution signature seals them as resources.
+for bundle in "$MAC"/Vavaka.xcarchive/Products/Applications/*.app/Contents/Resources/*.bundle; do
+  if [ -e "$bundle" ] && [ ! -e "$bundle/Contents/MacOS" ]; then
+    codesign --remove-signature "$bundle"
+    rm -rf "$bundle/Contents/_CodeSignature"
+  fi
+done
 cat > "$MAC/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
