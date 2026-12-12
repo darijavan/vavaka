@@ -9,9 +9,12 @@
 /* Begin PBXBuildFile section */
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		150E435FF80F6BE8FE4BA309 /* VavakaWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B0CFB0EE0D226321720EA9 /* VavakaWatchApp.swift */; };
+		2CE991DA16E8A14B66AC3163 /* CounterStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A82C9233267241CDF24DA6 /* CounterStoreTests.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		3E772E76956E8B289A4BCC6D /* CounterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 679B225380DFFAAC2869F44A /* CounterView.swift */; };
 		5F96FFED8EE59E9AE20EF107 /* PrayerLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E022363B2C162FA166C6BFD /* PrayerLibrary.swift */; };
+		60E9AF16E6480E74103A13B9 /* CounterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B562ED7A285BA2DFDE00FDF2 /* CounterStore.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -21,6 +24,7 @@
 		AAC934BEE50C2F07B2EC9413 /* PrayerLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A5FAD73D5CED674A7D2615 /* PrayerLibraryTests.swift */; };
 		B8D892E1757987F296EC53A3 /* VavakaWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EB036FA0251B6A567B2C027C /* VavakaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D90A68BBCBC90D5F07DA8FAE /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = F74C8124D2D345A19E7645F1 /* AppIcon.icon */; };
+		F004DFEFA97C39C438056F3D /* RoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D0AFF346B4CA1F07429FF9 /* RoseView.swift */; };
 		F74C8123D2D345A19E7645F1 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = F74C8124D2D345A19E7645F1 /* AppIcon.icon */; };
 /* End PBXBuildFile section */
 
@@ -76,11 +80,13 @@
 		0E022363B2C162FA166C6BFD /* PrayerLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrayerLibrary.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		29A82C9233267241CDF24DA6 /* CounterStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CounterStoreTests.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		4423C6F8A7D1A2B28DE9B9D6 /* VavakaWatchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VavakaWatchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57A5FAD73D5CED674A7D2615 /* PrayerLibraryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrayerLibraryTests.swift; sourceTree = "<group>"; };
+		679B225380DFFAAC2869F44A /* CounterView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CounterView.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -94,6 +100,8 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A2D0AFF346B4CA1F07429FF9 /* RoseView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RoseView.swift; sourceTree = "<group>"; };
+		B562ED7A285BA2DFDE00FDF2 /* CounterStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CounterStore.swift; sourceTree = "<group>"; };
 		EB036FA0251B6A567B2C027C /* VavakaWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VavakaWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F74C8124D2D345A19E7645F1 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -129,6 +137,9 @@
 			children = (
 				92B0CFB0EE0D226321720EA9 /* VavakaWatchApp.swift */,
 				0E022363B2C162FA166C6BFD /* PrayerLibrary.swift */,
+				B562ED7A285BA2DFDE00FDF2 /* CounterStore.swift */,
+				A2D0AFF346B4CA1F07429FF9 /* RoseView.swift */,
+				679B225380DFFAAC2869F44A /* CounterView.swift */,
 			);
 			name = VavakaWatch;
 			path = VavakaWatch;
@@ -153,6 +164,7 @@
 			isa = PBXGroup;
 			children = (
 				57A5FAD73D5CED674A7D2615 /* PrayerLibraryTests.swift */,
+				29A82C9233267241CDF24DA6 /* CounterStoreTests.swift */,
 			);
 			name = VavakaWatchTests;
 			path = VavakaWatchTests;
@@ -432,6 +444,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AAC934BEE50C2F07B2EC9413 /* PrayerLibraryTests.swift in Sources */,
+				2CE991DA16E8A14B66AC3163 /* CounterStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,6 +462,9 @@
 			files = (
 				150E435FF80F6BE8FE4BA309 /* VavakaWatchApp.swift in Sources */,
 				5F96FFED8EE59E9AE20EF107 /* PrayerLibrary.swift in Sources */,
+				60E9AF16E6480E74103A13B9 /* CounterStore.swift in Sources */,
+				F004DFEFA97C39C438056F3D /* RoseView.swift in Sources */,
+				3E772E76956E8B289A4BCC6D /* CounterView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
