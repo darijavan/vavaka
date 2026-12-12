@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vavaka/screens/settings_screen.dart';
 
 void main() {
-  test('settings shows the pubspec version', () {
+  test('settings defaults to the pubspec version', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final version = RegExp(
       r'^version: ([^+\s]+)',
