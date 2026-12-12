@@ -9,7 +9,11 @@
 #      automatic signing can create the distribution and Mac installer
 #      certificates and profiles (needs the Account Holder or Admin role).
 #
-# Usage: ASC_KEY_ID=... ASC_ISSUER_ID=... scripts/testflight.sh
+# CI runs this on every push to main once set up; see the upload-testflight job in
+# .github/workflows/flutter-checks.yml. There no one is signed in to Xcode, so ASC_KEY_PATH
+# names the .p8 file and xcodebuild signs with the key (which then needs the Admin role).
+#
+# Usage: ASC_KEY_ID=... ASC_ISSUER_ID=... [ASC_KEY_PATH=...] scripts/testflight.sh
 set -eu
 : "${ASC_KEY_ID:?set ASC_KEY_ID to the App Store Connect API key ID}"
 : "${ASC_ISSUER_ID:?set ASC_ISSUER_ID to the App Store Connect issuer ID}"
@@ -26,20 +30,32 @@ flutter analyze
 flutter test
 
 TEAM=64K67G42D2
+IOS=build/ios/ipa
 MAC=build/macos/release
-rm -rf build/ios/ipa "$MAC"  # altool gets exactly one file per platform
+rm -rf "$IOS" "$MAC"  # altool gets exactly one file per platform
+mkdir -p "$IOS" "$MAC"
 # Build numbers must keep increasing (on macOS, across versions too); Unix time only goes up.
 BUILD=$(date +%s)
 
-flutter build ipa --release --build-number="$BUILD"
+# Without ASC_KEY_PATH, xcodebuild signs with the account signed in to Xcode.
+set -- -quiet -allowProvisioningUpdates
+if [ -n "${ASC_KEY_PATH:-}" ]; then
+  set -- "$@" -authenticationKeyPath "$ASC_KEY_PATH" \
+    -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+fi
 
-# Flutter has no `build ipa` for macOS: archive and export a signed .pkg with xcodebuild.
-# Signing is passed here so the Xcode project stays ad-hoc signed for local runs.
+# Both platforms are archived and exported with xcodebuild (not `flutter build ipa`, which
+# can't sign with an API key). Signing is passed here for both, so the macOS project can stay
+# ad-hoc signed for local runs.
+flutter build ios --config-only --release --build-number="$BUILD"
 flutter build macos --config-only --release --build-number="$BUILD"
-mkdir -p "$MAC"
-xcodebuild -quiet -allowProvisioningUpdates -workspace macos/Runner.xcworkspace -scheme Runner \
-  -configuration Release -archivePath "$MAC/Vavaka.xcarchive" archive \
-  DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development"
+for platform in ios macos; do
+  out=$IOS; [ $platform = macos ] && out=$MAC
+  xcodebuild "$@" -workspace $platform/Runner.xcworkspace -scheme Runner -configuration Release \
+    -destination "generic/platform=$([ $platform = ios ] && echo iOS || echo macOS)" \
+    -archivePath "$out/Vavaka.xcarchive" archive \
+    DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development"
+done
 # The plugins' resource bundles (privacy manifests from Swift packages) keep the archive's
 # development signature: the export re-signs the app and its frameworks but not them, and
 # App Store Connect rejects that (ITMS-90284). Bundles without code (as the iOS build already
@@ -50,7 +66,8 @@ for bundle in "$MAC"/Vavaka.xcarchive/Products/Applications/*.app/Contents/Resou
     rm -rf "$bundle/Contents/_CodeSignature"
   fi
 done
-cat > "$MAC/ExportOptions.plist" <<PLIST
+# One export options file serves both platforms.
+cat > build/ExportOptions.plist <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -59,10 +76,12 @@ cat > "$MAC/ExportOptions.plist" <<PLIST
   <key>signingStyle</key><string>automatic</string>
 </dict></plist>
 PLIST
-xcodebuild -quiet -allowProvisioningUpdates -exportArchive -archivePath "$MAC/Vavaka.xcarchive" \
-  -exportOptionsPlist "$MAC/ExportOptions.plist" -exportPath "$MAC"
+for out in "$IOS" "$MAC"; do
+  xcodebuild "$@" -exportArchive -archivePath "$out/Vavaka.xcarchive" \
+    -exportOptionsPlist build/ExportOptions.plist -exportPath "$out"
+done
 
 # Upload only once both platforms have built.
-for pkg in build/ios/ipa/*.ipa "$MAC"/*.pkg; do
+for pkg in "$IOS"/*.ipa "$MAC"/*.pkg; do
   xcrun altool --upload-package "$pkg" --api-key "$ASC_KEY_ID" --api-issuer "$ASC_ISSUER_ID"
 done

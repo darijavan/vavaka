@@ -9,7 +9,7 @@ Build numbers are the current Unix time, so they always increase.
 |---|---|---|---|
 | Web | Cloudflare Pages (vavaka.app) | CI `deploy-web` job | Every push to `main`, plus a preview for each PR |
 | Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads `main` to internal testing, once enabled |
-| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | No, run it from a Mac |
+| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | CI `upload-testflight` job uploads `main`, once enabled |
 | Windows, Linux | None yet | n/a | n/a |
 
 ## Android: Google Play
@@ -105,8 +105,9 @@ release in Play Console. You can also run the script locally with `PLAY_TRACK` s
 
 ## iOS and macOS: TestFlight
 
-Releases are built and uploaded from a Mac with `scripts/testflight.sh`. It builds a signed iOS
-IPA and a signed macOS `.pkg`, and uploads both with `xcrun altool` once both have built.
+`scripts/testflight.sh` archives and exports a signed iOS IPA and a signed macOS `.pkg` with
+`xcodebuild`, and uploads both with `xcrun altool` once both have built. CI runs it on every push
+to `main` once set up (below), and you can run it from a Mac.
 
 The iOS build uploads first. If the macOS upload then fails, the iOS build is already in App Store
 Connect. Fix the cause and run the script again, which uploads both under a new build number.
@@ -122,6 +123,39 @@ One-time setup:
    Holder or Admin role.
 
 Then release with `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`.
+
+### Automatic uploads from CI
+
+The `upload-testflight` job in `.github/workflows/flutter-checks.yml` runs `scripts/testflight.sh`
+on a macOS runner on every push to `main`, after both test jobs pass. Nobody is signed in to Xcode
+there, so `xcodebuild` signs with an API key instead: the archives with your Apple Development
+identity, and the exports with the team's cloud-managed distribution certificates. It is off until
+you set it up:
+
+1. **API key with the Admin role.** Only an Admin key may use cloud-managed distribution
+   certificates. In App Store Connect > Users and Access > Integrations > Keys, create one
+   (or reuse an existing Admin key) and download its `.p8`.
+2. **Export the development identity.** In Keychain Access, under My Certificates, right-click
+   "Apple Development: …", choose Export, save it as a `.p12` with a password.
+   The iOS archive needs a development profile, which Apple only issues once the team has at
+   least one registered iOS device (an iPhone that has run the app from Xcode counts).
+3. In GitHub, go to Settings > Environments, create `testflight`, and limit its deployment
+   branches to `main`.
+4. Add the secrets to that environment and turn the job on:
+
+   ```sh
+   gh secret set ASC_KEY_ID --env testflight --body <KEY_ID>
+   gh secret set ASC_ISSUER_ID --env testflight --body <ISSUER_ID>
+   gh secret set ASC_KEY_P8 --env testflight < ~/path/to/AuthKey_<KEY_ID>.p8
+   base64 -i ~/path/to/development.p12 | gh secret set APPLE_DEVELOPMENT_P12 --env testflight
+   gh secret set APPLE_DEVELOPMENT_P12_PASSWORD --env testflight   # prompts for the .p12 password
+   gh variable set TESTFLIGHT_UPLOADS --body true
+   ```
+
+The development certificate expires after a year. Export the renewed one and update
+`APPLE_DEVELOPMENT_P12` when it does, or when you revoke or replace it on your Mac. If the macOS
+export ever fails for lack of a Mac Installer Distribution certificate, export that identity too
+and import it alongside the development one in the job.
 
 ## Web: Cloudflare Pages
 
