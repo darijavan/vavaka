@@ -36,7 +36,11 @@ enum PrayerLibrary {
   static func load(from bundle: Bundle = .main) throws -> [PrayerCategory] {
     let index = try decode(IndexFile.self, "data/index.json", in: bundle)
     return try index.categories.enumerated().map { offset, entry in
-      let path = String(format: "data/%02d-%@/prayers.json", offset + 1, entry.category)
+      guard !entry.category.isEmpty, !entry.name.isEmpty else {
+        throw PrayerLibraryError.invalid("index category \(offset + 1) has an empty slug or name")
+      }
+      let number = offset + 1 < 10 ? "0\(offset + 1)" : "\(offset + 1)"
+      let path = "data/\(number)-\(entry.category)/prayers.json"
       let prayers = try decode([PrayerFile].self, path, in: bundle).map { try $0.prayer() }
       guard prayers.map(\.id) == entry.prayers.map(\.id) else {
         throw PrayerLibraryError.invalid("\(path) does not match its index entry")
@@ -87,15 +91,18 @@ private struct PrayerFile: Decodable {
   let content: Content
 
   func prayer() throws -> Prayer {
+    guard ![id, title, category, author].contains(where: \.isEmpty) else {
+      throw PrayerLibraryError.invalid("prayer \(id) has an empty id, title, category or author")
+    }
     guard content.schema == "dast", content.document.type == "root" else {
       throw PrayerLibraryError.invalid("\(id) has unsupported content")
     }
     var paragraphs: [String] = []
     var instructions = Set<Int>()
     for paragraph in content.document.children ?? [] {
-      let spans = paragraph.children ?? []
-      guard paragraph.type == "paragraph", spans.allSatisfy({ $0.type == "span" }) else {
-        throw PrayerLibraryError.invalid("\(id) has a node that is not a paragraph of spans")
+      guard paragraph.type == "paragraph", let spans = paragraph.children,
+            spans.allSatisfy({ $0.type == "span" && $0.value?.isEmpty == false }) else {
+        throw PrayerLibraryError.invalid("\(id) has a node that is not a paragraph of non-empty spans")
       }
       let text = spans.compactMap(\.value).joined()
       guard !text.isEmpty else { throw PrayerLibraryError.invalid("\(id) has an empty paragraph") }

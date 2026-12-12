@@ -126,7 +126,8 @@ Then release with `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`.
 The iOS IPA includes the Apple Watch app (`ios/VavakaWatch`, bundle ID
 `com.darijavan.vavaka.watchkitapp`), which ships with the iPhone app under the same record and takes
 its version and build number. Automatic signing registers its App ID and profile on the first
-signed build.
+signed build. App Store review (not TestFlight) also needs Apple Watch screenshots for
+the version.
 
 ## Web: Cloudflare Pages
 
