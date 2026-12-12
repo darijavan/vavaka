@@ -73,6 +73,7 @@ private struct MenuRow: View {
     HStack(spacing: 8) {
       Image(systemName: icon)
         .foregroundStyle(VavakaColor.accent)
+        .frame(width: 22)
         .accessibilityHidden(true)
       Text(title)
         .font(.headline)
