@@ -26,6 +26,7 @@ git tag v1.1.0
 commit 'fix: other'; expect 1.1.1
 commit 'refactor!: drop thing'; expect 2.0.0
 git tag v2.0.0
+git tag v9.0.0-rc1;   expect 2.0.0  # pre-release tags are ignored
 commit 'chore: deps' 'BREAKING CHANGE: needs iOS 18'; expect 3.0.0
 commit 'feature: not a type'; expect 3.0.0
 echo "version.sh: all checks passed"

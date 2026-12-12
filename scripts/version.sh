@@ -7,10 +7,14 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null) || {
+# A shallow clone hides the tags and history, so it would silently get the wrong version.
+[ "$(git rev-parse --is-shallow-repository)" = false ] ||
+  { echo "version.sh needs the full history (fetch-depth: 0 in CI)" >&2; exit 1; }
+TAG=$(git tag --merged HEAD --sort=-v:refname --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1) || true
+if [ -z "$TAG" ]; then
   sed -n 's/^version: *\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml
   exit 0
-}
+fi
 IFS=. read -r MAJOR MINOR PATCH <<VERSION
 ${TAG#v}
 VERSION

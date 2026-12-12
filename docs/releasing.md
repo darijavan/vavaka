@@ -10,7 +10,10 @@ breaking change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major versi
 minor, and `fix` or `perf` the patch. Other types leave it as is. On every push to `main`, CI's
 `release` job tags the result and publishes a GitHub release with notes from the merged PRs, and
 every build (web, Android, iOS, macOS) uses it as the version name and in Settings. So the PR
-title decides the bump. Before the first tag, the version is the one in `pubspec.yaml`, which
+title decides the bump (GitHub uses the commit's own title for a one-commit PR, so keep that
+conventional too). A `BREAKING CHANGE:` line anywhere in the squashed message, including in a
+branch commit's body, makes a major bump. PR previews show the version their branch's own commits
+would give. Before the first tag, the version is the one in `pubspec.yaml`, which
 otherwise only serves local runs. Run `git fetch --tags` before releasing from this machine.
 Build numbers are the current Unix time, so they always increase.
 
