@@ -100,6 +100,7 @@ struct ReaderView: View {
           .frame(maxWidth: .infinity, alignment: .trailing)
       }
       .foregroundStyle(VavakaColor.text)
+      .scenePadding(.horizontal)
     }
     .navigationTitle(entry.category)
   }
