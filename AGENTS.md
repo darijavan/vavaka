@@ -100,14 +100,16 @@ This context is useful when deciding how to structure the JSON schema.
 Web: `flutter build web --release --wasm --no-web-resources-cdn` writes a static site to `build/web`. Flutter serves
 the WebAssembly build only to Chromium by default; `web/flutter_bootstrap.js` opts Safari in too
 (26.2+, not tested in Flutter's CI), and other browsers get the JavaScript build. The site serves the engine
-itself and is cross-origin isolated (`web/_headers`), so the Wasm renderer can draw on a worker
-thread; any outside resource must then allow it with CORS or `Cross-Origin-Resource-Policy`. CI deploys `main` to the
+itself. It is deliberately not cross-origin isolated: Flutter's multi-threaded Wasm renderer, used
+when it is, shows the previous screen for a frame after Safari's swipe back. Nor does the app force
+on its accessibility tree (screen readers turn it on with Flutter's hidden "Enable accessibility"
+button): keeping it built made scrolling stutter in Safari. CI deploys `main` to the
 Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass, and each pull request from this
 repo to a preview at `pr-<number>.vavaka.pages.dev` (linked from the PR); all of it sits behind a
 Cloudflare Access login (the "Vavaka" Access application, which also covers every
 `*.vavaka.pages.dev` hostname) while it is in review.
 
-On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
+On web the app marks its content as Malagasy
 (`lang="mg"`), and paints the page background and `theme-color` to match the theme so browser bars
 blend in (`lib/platform/page_background.dart`, plus an inline script in `web/index.html` that
 paints the saved dark theme before Flutter starts; `test/web_page_colors_test.dart` keeps both and

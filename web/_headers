@@ -1,6 +1,0 @@
-# Cloudflare Pages response headers. Cross-origin isolation lets Flutter's
-# WebAssembly renderer draw on a worker thread instead of the page's main
-# thread (it falls back to single-threaded without it).
-/*
-  Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: require-corp
