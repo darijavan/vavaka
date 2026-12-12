@@ -18,8 +18,11 @@ The store uploads (Google Play and TestFlight) run only for pushes whose PRs cha
 `feat`, `fix`, `perf` or a breaking change. A push whose PRs are all `docs`, `ci`, `chore`,
 `refactor`, `test` or `style` ships nothing to the stores, though the web still deploys. To ship
 such a change to the stores anyway, title its PR `fix:` or `perf:`. CI judges the commits since the
-last one it shipped, which the `shipped` branch marks (keep that branch), so a change whose run was
-cancelled or failed still ships with the next push. If an upload job itself fails, re-run it.
+last one it shipped, which the `shipped` branch marks. So a change whose tests or `release` job
+were cancelled or failed still ships with the next push. An upload job that fails doesn't get that
+second chance: use "Re-run failed jobs" on it ("Re-run all jobs" would find nothing left to ship).
+Keep the `shipped` branch, and don't move it by hand: anyone with write access can, which would
+skip or repeat uploads. Uploads switched on later start with the next change after that.
 
 ### Before v1 is published
 

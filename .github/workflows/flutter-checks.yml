@@ -66,24 +66,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAGGING: ${{ vars.RELEASE_TAGGING }}
         run: |
-          # The branch "shipped" marks the last commit sent to the stores. Judging
-          # the commits since it, not since the previous push, means a cancelled
-          # or failed run's changes still ship with the next push.
+          # The branch "shipped" marks the last commit this job sent on to the
+          # uploads. Judging the commits since it, not since the previous push,
+          # means changes whose test or release run was cancelled or failed still
+          # ship with the next push. Without the branch, judge this push alone.
           git fetch -q origin main
+          MAIN=$(git rev-parse FETCH_HEAD)
+          SINCE=$GITHUB_SHA~1
+          if git fetch -q origin refs/heads/shipped:refs/remotes/origin/shipped 2>/dev/null; then
+            SINCE=origin/shipped
+          fi
           SHIP=false
-          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+          if [ "$MAIN" != "$GITHUB_SHA" ]; then
             # A newer push to main covers this commit's changes in its own run.
             echo "main has moved past this commit; its own release run handles it."
-          elif ! git fetch -q origin refs/heads/shipped:refs/remotes/origin/shipped 2>/dev/null ||
-            [ "$(scripts/version.sh --bump "origin/shipped..$GITHUB_SHA")" != none ]; then
+          elif [ "$(scripts/version.sh --bump "$SINCE..$GITHUB_SHA")" != none ]; then
             SHIP=true
-            git push -q origin "$GITHUB_SHA:refs/heads/shipped"
+            # Forced, so a rewritten main can't leave it stuck; the concurrency
+            # group and the check above keep it from moving backwards.
+            git push -q origin "+$GITHUB_SHA:refs/heads/shipped"
           fi
           echo "ship=$SHIP" >> "$GITHUB_OUTPUT"
           VERSION=$(scripts/version.sh)
           if [ "$TAGGING" != true ]; then
             echo "RELEASE_TAGGING is off; building v$VERSION untagged."
-          elif [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+          elif [ "$MAIN" != "$GITHUB_SHA" ]; then
             echo "main has moved past this commit; its own release run tags it."
           elif git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
             echo "v$VERSION is already released; nothing to tag."
