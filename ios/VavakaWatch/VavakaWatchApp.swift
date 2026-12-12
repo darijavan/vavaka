@@ -3,12 +3,13 @@ import SwiftUI
 @main
 struct VavakaWatchApp: App {
   @StateObject private var counter = CounterStore()
+  @StateObject private var phone = PhoneSync()
+  private let prayers = PrayerIndex((try? PrayerLibrary.load()) ?? [])
   @Environment(\.scenePhase) private var scenePhase
 
   var body: some Scene {
     WindowGroup {
-      // Saved and recent prayers join this list in a later change (Figma
-      // page "Vavaka · Apple Watch", W01 · Home).
+      // Figma page "Vavaka · Apple Watch", W01 · Home.
       NavigationStack {
         List {
           NavigationLink {
@@ -27,10 +28,31 @@ struct VavakaWatchApp: App {
             }
             .padding(.vertical, 6)
           }
+          let saved = prayers.saved(phone.state.bookmarks)
+          NavigationLink {
+            PrayerListView(title: "Tiana", entries: saved, emptyIcon: "star",
+                           emptyText: "Tahirizo vavaka amin'ny iPhone dia hiseho eto izy.")
+          } label: {
+            MenuRow(icon: "star", title: "Tiana", value: "\(saved.count)")
+          }
+          let recent = prayers.entries(phone.state.recents)
+          NavigationLink {
+            PrayerListView(title: "Vao haingana", entries: recent, emptyIcon: "clock",
+                           emptyText: "Vakio vavaka amin'ny iPhone dia hiseho eto izy.")
+          } label: {
+            MenuRow(icon: "clock", title: "Vao haingana", value: "\(recent.count)")
+          }
+          TimelineView(.everyMinute) { context in
+            MenuRow(icon: "bell", title: "Tsiahy",
+                    value: phone.state.nextReminder(after: context.date)
+                      .map { String(format: "%d:%02d", $0.reminder.hour, $0.reminder.minute) }
+                      ?? "Tsy misy")
+          }
         }
         .navigationTitle("Vavaka")
       }
       .tint(VavakaColor.accent)
+      .task { phone.start() }
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
         counter.refreshDay()
       }
@@ -38,5 +60,27 @@ struct VavakaWatchApp: App {
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { counter.refreshDay() }
     }
+  }
+}
+
+/// Watch/MenuRow: an icon, a title and a value on the right.
+private struct MenuRow: View {
+  let icon: String
+  let title: String
+  let value: String
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(systemName: icon)
+        .foregroundStyle(VavakaColor.accent)
+        .accessibilityHidden(true)
+      Text(title)
+        .font(.headline)
+      Spacer()
+      Text(value)
+        .font(.footnote)
+        .foregroundStyle(VavakaColor.textSecondary)
+    }
+    .accessibilityElement(children: .combine)
   }
 }

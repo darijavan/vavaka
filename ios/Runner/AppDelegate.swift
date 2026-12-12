@@ -10,6 +10,7 @@ import UserNotifications
   ) -> Bool {
     // Lets flutter_local_notifications show reminders while the app is open.
     UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
+    WatchSync.shared.start()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
