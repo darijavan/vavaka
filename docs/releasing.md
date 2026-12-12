@@ -1,0 +1,136 @@
+# Releasing
+
+How each platform's build reaches its store or host, and the one-time setup each needs.
+Every release goes out from a clean commit, built with the Flutter version pinned in `.fvmrc`, after
+`flutter analyze` and `flutter test` pass. Bump `version:` in `pubspec.yaml` for each new release.
+Build numbers are the current Unix time, so they always increase.
+
+| Platform | Destination | How | Automatic? |
+|---|---|---|---|
+| Web | Cloudflare Pages (vavaka.app) | CI `deploy-web` job | Every push to `main`, plus a preview for each PR |
+| Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads `main` to internal testing, once enabled |
+| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | No, run it from a Mac |
+| Windows, Linux | None yet | n/a | n/a |
+
+## Android: Google Play
+
+App ID: `com.darijavan.vavaka`. Release builds are signed with the upload key named in
+`android/key.properties`. Without that file they fall back to the debug key, which Play rejects.
+
+### One-time setup
+
+1. **Developer account.** Sign up at [play.google.com/console](https://play.google.com/console)
+   (one-time fee). New personal accounts must run a closed test with a minimum number of testers
+   for a minimum number of days before they can publish to production. Play Console shows the
+   current requirement.
+2. **Create the app.** In Play Console, click Create app. Fill in the name, the default language,
+   app (not game), free, and the declarations. The package name is fixed by the first upload.
+3. **Create the upload key.** Keep the file and its password outside the repo and back them up:
+
+   ```sh
+   keytool -genkey -v -keystore ~/vavaka-upload.jks -keyalg RSA -keysize 2048 \
+     -validity 10000 -alias upload
+   ```
+
+   keytool makes a PKCS12 keystore, where the key password is the store password. CI relies on
+   that. Play App Signing is on by default: Google holds the key that signs what users install,
+   and this key only proves uploads come from you. If you lose it, Play Console can reset it
+   (Setup > App signing).
+4. **Point the build at it.** Create `android/key.properties`, which git ignores:
+
+   ```properties
+   storeFile=/Users/<you>/vavaka-upload.jks
+   storePassword=<password>
+   keyAlias=upload
+   keyPassword=<password>
+   ```
+
+5. **Upload the first release by hand.** Google rejects API uploads until the app has one.
+   Build the bundle:
+
+   ```sh
+   flutter build appbundle --release --build-number=$(date +%s)
+   ```
+
+   Then go to Play Console > Test and release > Testing > Internal testing, create a release,
+   upload `build/app/outputs/bundle/release/app-release.aab`, add a tester list, and roll it out.
+6. **App content and store listing.** The Play Console dashboard lists what each track still
+   needs: privacy policy URL, data safety form, content rating, target audience, ads declaration,
+   and the store listing (description, 512×512 icon, 1024×500 feature graphic, phone screenshots).
+   Wider tracks require all of them.
+7. **Service account for uploads.**
+   1. In the [Google Cloud console](https://console.cloud.google.com), pick or create a project.
+      Enable the **Google Play Android Developer API** for it.
+   2. Go to IAM & Admin > Service accounts and create one. It needs no Cloud roles. Under Keys,
+      add a JSON key and download it. Keep the file outside the repo.
+   3. In Play Console > Users and permissions, invite the service account's email. Under app
+      permissions for Vavaka, grant release rights: testing tracks, and production too if CI or the
+      script should release there. The access can take a while to start working.
+
+### Releasing from this machine
+
+```sh
+PLAY_SERVICE_ACCOUNT=~/path/to/key.json scripts/play.sh
+```
+
+- `PLAY_TRACK`: `internal` (the default), `alpha` (closed testing), `beta` (open testing) or
+  `production`.
+- `PLAY_STATUS`: `completed` (the default) rolls the release out. Use `draft` while the app
+  itself is still a draft in Play Console.
+
+The script refuses to run with uncommitted changes or the wrong Flutter version. It runs the
+checks, builds the bundle and uploads it, then sets the track to that release in a single edit.
+
+### Automatic uploads from CI
+
+The `upload-play` job in `.github/workflows/flutter-checks.yml` runs `scripts/play.sh` on every
+push to `main`, after both test jobs pass. It uploads to the internal track. It is off until
+you set it up:
+
+1. In GitHub, go to Settings > Environments, create `play`, and limit its deployment branches to
+   `main`. Because the secrets live in this environment rather than the repository, a workflow
+   pushed on another branch can't read them.
+2. Add the secrets to that environment, and set the variable that turns the job on. The password
+   must not contain a backslash, because Java properties files read it as an escape.
+
+   ```sh
+   base64 -i ~/vavaka-upload.jks | gh secret set PLAY_UPLOAD_KEYSTORE --env play
+   gh secret set PLAY_UPLOAD_KEY_PASSWORD --env play   # prompts for the keystore password
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env play < ~/path/to/key.json
+   gh variable set PLAY_UPLOADS --body true            # only after step 5 above
+   ```
+
+To move a build from internal testing to closed or open testing or production, promote the
+release in Play Console. You can also run the script locally with `PLAY_TRACK` set.
+
+## iOS and macOS: TestFlight
+
+Releases are built and uploaded from a Mac with `scripts/testflight.sh`. It builds a signed iOS
+IPA and a signed macOS `.pkg`, and uploads both with `xcrun altool` once both have built.
+
+The iOS build uploads first. If the macOS upload then fails, the iOS build is already in App Store
+Connect. Fix the cause and run the script again, which uploads both under a new build number.
+
+One-time setup:
+
+1. In App Store Connect, create the app record for bundle ID `com.darijavan.vavaka`, then add the
+   macOS platform to it so both apps share one record.
+2. Under Users and Access > Integrations > Keys, create an API key with the App Manager role and move
+   the downloaded `AuthKey_<KEY_ID>.p8` to `~/.appstoreconnect/private_keys/`.
+3. Sign in to Xcode (Settings > Accounts) with the team's Apple ID so automatic signing can create the
+   distribution certificates (including the Mac Installer one) and profiles. This needs the Account
+   Holder or Admin role.
+
+Then release with `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`.
+
+## Web: Cloudflare Pages
+
+CI's `deploy-web` job builds `flutter build web --release --wasm --no-web-resources-cdn` and deploys
+it to the Cloudflare Pages project `vavaka`. Pushes to `main` go to vavaka.app, and each pull request
+from this repo goes to `pr-<number>.vavaka.pages.dev`. All of it sits behind the "Vavaka"
+Cloudflare Access application while the app is in review. The job uses the
+`CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID` variable.
+
+## Windows and Linux
+
+These platforms aren't published to any store yet.
