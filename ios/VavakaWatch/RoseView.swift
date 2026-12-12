@@ -47,7 +47,7 @@ struct RoseView: View {
         if count >= CounterStore.goal {
           Star()
             .fill(VavakaColor.accentBright)
-            .transition(animated ? .scale(scale: 0).combined(with: .opacity) : .identity)
+            .transition(animated ? .modifier(active: StarIn(progress: 0), identity: StarIn(progress: 1)) : .identity)
         }
       }
       .frame(width: size, height: size)
@@ -79,6 +79,14 @@ struct RoseView: View {
       path.addCurve(to: p(r0, th), control1: p(r1 - 0.02 * d, th + a * 0.55), control2: p(r0 + 0.45 * d, th + a))
       path.closeSubpath()
       return path
+    }
+  }
+
+  /// The star turns in as it grows.
+  struct StarIn: ViewModifier {
+    let progress: Double
+    func body(content: Content) -> some View {
+      content.scaleEffect(progress).rotationEffect(.degrees(-80 * (1 - progress))).opacity(progress)
     }
   }
 

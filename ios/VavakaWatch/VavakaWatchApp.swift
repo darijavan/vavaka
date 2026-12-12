@@ -31,6 +31,9 @@ struct VavakaWatchApp: App {
         .navigationTitle("Vavaka")
       }
       .tint(VavakaColor.accent)
+      .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+        counter.refreshDay()
+      }
     }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { counter.refreshDay() }

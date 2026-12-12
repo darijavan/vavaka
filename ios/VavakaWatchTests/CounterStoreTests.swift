@@ -3,11 +3,17 @@ import XCTest
 
 @MainActor
 final class CounterStoreTests: XCTestCase {
+  private var suite = ""
   private var defaults: UserDefaults!
   private var date = Date(timeIntervalSince1970: 1_800_000_000)
 
   override func setUp() {
-    defaults = UserDefaults(suiteName: UUID().uuidString)
+    suite = UUID().uuidString
+    defaults = UserDefaults(suiteName: suite)
+  }
+
+  override func tearDown() {
+    defaults.removePersistentDomain(forName: suite)
   }
 
   private func makeStore() -> CounterStore {
@@ -27,6 +33,15 @@ final class CounterStoreTests: XCTestCase {
     XCTAssertEqual(events[94], .finish)
     XCTAssertNil(events[95], "nothing counts past 95")
     XCTAssertEqual(events.filter { $0 == .round }.count, 4)
+  }
+
+  func testUndoAcrossARoundThenCountsTheRoundAgain() {
+    let store = makeStore()
+    for _ in 0..<19 { store.increment() }
+    XCTAssertEqual(store.rounds, 1)
+    store.undo()
+    XCTAssertEqual(store.rounds, 0)
+    XCTAssertEqual(store.increment(), .round)
   }
 
   func testUndoStopsAtZero() {

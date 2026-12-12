@@ -10,23 +10,23 @@ struct CounterView: View {
   @Environment(\.isLuminanceReduced) private var isLuminanceReduced
   @State private var crown = 0.0
   @State private var taps = 0
+  @State private var roundsDone = 0
   @State private var glow = false
 
   var body: some View {
-    let animated = !reduceMotion && !isLuminanceReduced
     VStack(spacing: 2) {
       ZStack {
         if store.isComplete {
           Circle()
             .fill(VavakaColor.accent)
             .padding(14)
-            .opacity(glow ? 0.42 : 0.18)
-            .animation(animated ? .easeInOut(duration: 2).repeatForever() : nil, value: glow)
+            .opacity(animated ? (glow ? 0.42 : 0.18) : 0.3)
+            .animation(animated ? .easeInOut(duration: 2).repeatForever() : .default, value: glow)
             .onAppear { glow = true }
             .onDisappear { glow = false }
         }
         RoseView(count: store.count, animated: animated)
-          .keyframeAnimator(initialValue: 1.0, trigger: store.rounds) { content, scale in
+          .keyframeAnimator(initialValue: 1.0, trigger: roundsDone) { content, scale in
             content.scaleEffect(scale)
           } keyframes: { _ in
             KeyframeTrack {
@@ -53,13 +53,16 @@ struct CounterView: View {
         if store.count == 0 {
           Text("Kitiho hanisa")
             .font(.footnote)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: 76)
             .foregroundStyle(VavakaColor.textSecondary)
         }
       }
       .opacity(isLuminanceReduced ? 0.45 : 1)
       HStack(alignment: .firstTextBaseline, spacing: 4) {
         Text("\(store.count)")
-          .font(.system(size: 30, weight: .semibold, design: .serif))
+          .font(.system(.title, design: .serif, weight: .semibold))
           .foregroundStyle(store.isComplete ? VavakaColor.accentBright : VavakaColor.text)
           .contentTransition(.numericText(value: Double(store.count)))
         Text("/ \(CounterStore.goal)")
@@ -73,16 +76,19 @@ struct CounterView: View {
     .onTapGesture(perform: count)
     .navigationTitle("Alláh-u-Abhá")
     .focusable()
+    .focusEffectDisabled()
     .digitalCrownRotation($crown, from: -1_000_000, through: 1_000_000, by: 1, sensitivity: .low,
                           isContinuous: true, isHapticFeedbackEnabled: false)
     .onChange(of: crown) { old, new in
       // Each detent turned back undoes one count; turning forward does nothing.
-      if new.rounded(.down) < old.rounded(.down) { undo() }
+      let back = Int(old.rounded(.down) - new.rounded(.down))
+      if back > 0 { for _ in 0..<min(back, store.count) { undo() } }
     }
     .onAppear { store.refreshDay() }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("Alláh-u-Abhá")
     .accessibilityValue("\(store.count) / \(CounterStore.goal)")
+    .accessibilityHint("Kitiho hanisa")
     .accessibilityAddTraits(.allowsDirectInteraction)
     .accessibilityAdjustableAction { direction in
       switch direction {
@@ -93,9 +99,13 @@ struct CounterView: View {
     }
   }
 
+  private var animated: Bool { !reduceMotion && !isLuminanceReduced }
+
   private func count() {
-    guard let event = withAnimation(.snappy, { store.increment() }) else { return }
+    guard let event = withAnimation(animated ? .snappy : nil, { store.increment() }) else { return }
     taps += 1
+    if event != .count { roundsDone += 1 }
+    AccessibilityNotification.Announcement("\(store.count) / \(CounterStore.goal)").post()
     switch event {
     case .count: WKInterfaceDevice.current().play(.click)
     case .round: WKInterfaceDevice.current().play(.directionUp)
@@ -104,7 +114,7 @@ struct CounterView: View {
   }
 
   private func undo() {
-    if withAnimation(.snappy, { store.undo() }) {
+    if withAnimation(animated ? .snappy : nil, { store.undo() }) {
       WKInterfaceDevice.current().play(.directionDown)
     }
   }
