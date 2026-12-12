@@ -11,7 +11,7 @@ import 'data/reminders_test.dart' show FakeScheduler;
 import 'fake_prayers.dart';
 
 /// Flutter's own accessibility guidelines on every page, in both themes, so
-/// screen readers (the web app runs with semantics always on) get labelled,
+/// screen readers get labelled,
 /// large enough and readable controls.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
