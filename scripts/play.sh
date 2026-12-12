@@ -18,7 +18,7 @@
 #      `flutter build appbundle --release` and upload
 #      build/app/outputs/bundle/release/app-release.aab by hand in Play Console.
 #
-# CI runs this on every push to main once set up; see the upload-play job in
+# CI runs this for each push to main that changes the app, once set up; see the upload-play job in
 # .github/workflows/flutter-checks.yml.
 #
 # Usage: PLAY_SERVICE_ACCOUNT=path/to/key.json [PLAY_TRACK=internal] [PLAY_STATUS=completed] scripts/play.sh
@@ -45,7 +45,9 @@ flutter test
 # Version codes must keep increasing; Unix time only goes up.
 # ponytail: Play caps version codes at 2100000000, which Unix time passes in 2036.
 BUILD=$(date +%s)
-flutter build appbundle --release --build-number="$BUILD"
+VERSION=$(scripts/version.sh)
+flutter build appbundle --release --build-name="$VERSION" --build-number="$BUILD" \
+  --dart-define=APP_VERSION="$VERSION"
 AAB=build/app/outputs/bundle/release/app-release.aab
 
 # Sign a JWT with the service account key and trade it for an access token.
@@ -70,11 +72,11 @@ TOKEN=$(call https://oauth2.googleapis.com/token \
 API=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE/edits
 api() { call -H "Authorization: Bearer $TOKEN" "$@"; }
 EDIT=$(api -X POST "$API" | jq -er .id)
-VERSION=$(api -X POST -H 'Content-Type: application/octet-stream' --data-binary @"$AAB" \
+CODE=$(api -X POST -H 'Content-Type: application/octet-stream' --data-binary @"$AAB" \
   "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PACKAGE/edits/$EDIT/bundles?uploadType=media" |
   jq -er .versionCode)
-jq -n --arg track "$TRACK" --arg version "$VERSION" --arg status "$STATUS" \
+jq -n --arg track "$TRACK" --arg version "$CODE" --arg status "$STATUS" \
   '{track: $track, releases: [{versionCodes: [$version], status: $status}]}' |
   api -X PUT -H 'Content-Type: application/json' --data-binary @- "$API/$EDIT/tracks/$TRACK" > /dev/null
 api -X POST "$API/$EDIT:commit" > /dev/null
-echo "Uploaded version code $VERSION to the $TRACK track ($STATUS)."
+echo "Uploaded $VERSION, version code $CODE, to the $TRACK track ($STATUS)."

@@ -2,14 +2,51 @@
 
 How each platform's build reaches its store or host, and the one-time setup each needs.
 Every release goes out from a clean commit, built with the Flutter version pinned in `.fvmrc`, after
-`flutter analyze` and `flutter test` pass. Bump `version:` in `pubspec.yaml` for each new release.
+`flutter analyze` and `flutter test` pass.
+
+Versions come from the commits, not by hand. `scripts/version.sh` takes the latest `vX.Y.Z` tag and
+bumps it by the Conventional Commit subjects (the squash-merged PR titles) since then: a breaking
+change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major version, `feat` the minor, and
+`fix` or `perf` the patch. Other types leave it as is. Once tagging is on (below), CI's `release`
+job tags the result on every push to `main` and publishes a GitHub release with notes from the
+merged PRs. Every build (web, Android, iOS, macOS) uses the version as its version name and in
+Settings. So the PR title decides the bump: the repository squash-merges with the PR title as the
+commit title and the PR description as its body. A line starting with `BREAKING CHANGE:` in the
+description makes a major bump. PR previews show the version their branch's own commits would give.
+
+The store uploads (Google Play and TestFlight) run only for pushes whose PRs change the app:
+`feat`, `fix`, `perf` or a breaking change. A push whose PRs are all `docs`, `ci`, `chore`,
+`refactor`, `test` or `style` ships nothing to the stores, though the web still deploys. To ship
+such a change to the stores anyway, title its PR `fix:` or `perf:`. CI judges the commits since the
+last one it shipped, which the `shipped` branch marks. So a change whose tests or `release` job
+were cancelled or failed still ships with the next push. An upload job that fails doesn't get that
+second chance: use "Re-run failed jobs" on it ("Re-run all jobs" would find nothing left to ship).
+Keep the `shipped` branch, and don't move it by hand: anyone with write access can, which would
+skip or repeat uploads. Uploads switched on later start with the next change after that.
+
+### Before v1 is published
+
+Until v1 is out, the version stays at 1.0.0. The repository variable `RELEASE_TAGGING` is unset,
+so the `release` job tags nothing, and with no tag `scripts/version.sh` gives the version in
+`pubspec.yaml`. Builds still reach the stores, as 1.0.0 with increasing build numbers.
+
+Once v1 is published, tag the commit that went out and turn tagging on, before merging anything
+else: App Store Connect rejects further 1.0.0 uploads once 1.0.0 is approved. Bumps then count from
+that commit, so the next release covers everything merged since it:
+
+```sh
+gh release create v1.0.0 --target <published commit> --title v1.0.0 --generate-notes
+gh variable set RELEASE_TAGGING --body true
+```
+
+Run `git fetch --tags` before releasing from this machine, so it computes the same version as CI.
 Build numbers are the current Unix time, so they always increase.
 
 | Platform | Destination | How | Automatic? |
 |---|---|---|---|
 | Web | Cloudflare Pages (vavaka.app) | CI `deploy-web` job | Every push to `main`, plus a preview for each PR |
-| Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads `main` to internal testing, once enabled |
-| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | No, run it from a Mac |
+| Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads each push to `main` that changes the app to internal testing, once enabled |
+| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | CI `upload-testflight` job uploads each push to `main` that changes the app, once enabled |
 | Windows, Linux | None yet | n/a | n/a |
 
 ## Android: Google Play
@@ -83,8 +120,8 @@ checks, builds the bundle and uploads it, then sets the track to that release in
 
 ### Automatic uploads from CI
 
-The `upload-play` job in `.github/workflows/flutter-checks.yml` runs `scripts/play.sh` on every
-push to `main`, after both test jobs pass. It uploads to the internal track. It is off until
+The `upload-play` job in `.github/workflows/flutter-checks.yml` runs `scripts/play.sh` each time
+a push to `main` changes the app (see above). It uploads to the internal track. It is off until
 you set it up:
 
 1. In GitHub, go to Settings > Environments, create `play`, and limit its deployment branches to
@@ -105,8 +142,9 @@ release in Play Console. You can also run the script locally with `PLAY_TRACK` s
 
 ## iOS and macOS: TestFlight
 
-Releases are built and uploaded from a Mac with `scripts/testflight.sh`. It builds a signed iOS
-IPA and a signed macOS `.pkg`, and uploads both with `xcrun altool` once both have built.
+`scripts/testflight.sh` archives and exports a signed iOS IPA and a signed macOS `.pkg` with
+`xcodebuild`, and uploads both with `xcrun altool` once both have built. CI runs it for each push to
+`main` that changes the app, once set up (below), and you can run it from a Mac.
 
 The iOS build uploads first. If the macOS upload then fails, the iOS build is already in App Store
 Connect. Fix the cause and run the script again, which uploads both under a new build number.
@@ -128,6 +166,39 @@ The iOS IPA includes the Apple Watch app (`ios/VavakaWatch`, bundle ID
 its version and build number. Automatic signing registers its App ID and profile on the first
 signed build. App Store review (not TestFlight) also needs Apple Watch screenshots for
 the version.
+
+### Automatic uploads from CI
+
+The `upload-testflight` job in `.github/workflows/flutter-checks.yml` runs `scripts/testflight.sh`
+on a macOS runner each time a push to `main` changes the app. Nobody is signed in to Xcode
+there, so `xcodebuild` signs with an API key instead: the archives with your Apple Development
+identity, and the exports with the team's cloud-managed distribution certificates. It is off until
+you set it up:
+
+1. **API key with the Admin role.** Only an Admin key may use cloud-managed distribution
+   certificates. In App Store Connect > Users and Access > Integrations > Keys, create one
+   (or reuse an existing Admin key) and download its `.p8`.
+2. **Export the development identity.** In Keychain Access, under My Certificates, right-click
+   "Apple Development: …", choose Export, save it as a `.p12` with a password.
+   The iOS archive needs a development profile, which Apple only issues once the team has at
+   least one registered iOS device (an iPhone that has run the app from Xcode counts).
+3. In GitHub, go to Settings > Environments, create `testflight`, and limit its deployment
+   branches to `main`.
+4. Add the secrets to that environment and turn the job on:
+
+   ```sh
+   gh secret set ASC_KEY_ID --env testflight --body <KEY_ID>
+   gh secret set ASC_ISSUER_ID --env testflight --body <ISSUER_ID>
+   gh secret set ASC_KEY_P8 --env testflight < ~/path/to/AuthKey_<KEY_ID>.p8
+   base64 -i ~/path/to/development.p12 | gh secret set APPLE_DEVELOPMENT_P12 --env testflight
+   gh secret set APPLE_DEVELOPMENT_P12_PASSWORD --env testflight   # prompts for the .p12 password
+   gh variable set TESTFLIGHT_UPLOADS --body true
+   ```
+
+The development certificate expires after a year. Export the renewed one and update
+`APPLE_DEVELOPMENT_P12` when it does, or when you revoke or replace it on your Mac. If the macOS
+export ever fails for lack of a Mac Installer Distribution certificate, export that identity too
+and import it alongside the development one in the job.
 
 ## Web: Cloudflare Pages
 

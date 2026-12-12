@@ -28,7 +28,8 @@ ios/VavakaWatch/          # native SwiftUI Apple Watch app, embedded in the iOS 
 ios/VavakaWatchTests/     # its unit tests (scheme VavakaWatch, run on a watch simulator)
 test/                     # widget and unit tests
 scripts/normalize.py      # regenerates prayers.json / index.json from the Markdown
-scripts/testflight.sh     # checks, builds and uploads the iOS and macOS apps to TestFlight
+scripts/testflight.sh     # checks, builds and uploads the iOS and macOS apps to TestFlight (CI: main)
+scripts/version.sh        # the release version: latest vX.Y.Z tag bumped by Conventional Commits since (CI tags main once RELEASE_TAGGING is on; 1.0.0 until v1 ships)
 scripts/play.sh           # checks, builds and uploads the Android app bundle to a Google Play track (CI: main → internal)
 docs/releasing.md         # store and hosting setup and release steps for every platform
 docs/agents/              # config for the engineering agent skills (issue tracker, labels, domain docs)
