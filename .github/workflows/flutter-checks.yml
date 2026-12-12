@@ -81,13 +81,17 @@ jobs:
   # Uploads main to the internal testing track on Google Play once both test
   # jobs pass, with scripts/play.sh. Off until the repository variable
   # PLAY_UPLOADS is "true", since Play rejects API uploads until the app's
-  # first release has been uploaded by hand. Secrets: PLAY_UPLOAD_KEYSTORE
-  # (base64 of the upload .jks, alias "upload"), PLAY_UPLOAD_KEY_PASSWORD
-  # (its store and key password) and PLAY_SERVICE_ACCOUNT_JSON (the key file).
+  # first release has been uploaded by hand. Secrets, in the "play"
+  # environment: PLAY_UPLOAD_KEYSTORE (base64 of the upload .jks, alias
+  # "upload"), PLAY_UPLOAD_KEY_PASSWORD (its store and key password, without
+  # backslashes, which Java properties files treat as escapes) and
+  # PLAY_SERVICE_ACCOUNT_JSON (the key file). See docs/releasing.md.
   upload-play:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLAY_UPLOADS == 'true'
     needs: [test, test-chrome]
     runs-on: ubuntu-latest
+    environment: play
+    timeout-minutes: 60
     concurrency:
       group: upload-play
       cancel-in-progress: false
@@ -102,6 +106,7 @@ jobs:
           UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
           SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
+          : "${UPLOAD_KEYSTORE:?}" "${UPLOAD_KEY_PASSWORD:?}" "${SERVICE_ACCOUNT_JSON:?}"
           printf '%s' "$UPLOAD_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/upload.jks" "$UPLOAD_KEY_PASSWORD" "$UPLOAD_KEY_PASSWORD" > android/key.properties

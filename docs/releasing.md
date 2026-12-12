@@ -85,14 +85,20 @@ checks, builds the bundle and uploads it, then sets the track to that release in
 
 The `upload-play` job in `.github/workflows/flutter-checks.yml` runs `scripts/play.sh` on every
 push to `main`, after both test jobs pass. It uploads to the internal track. It is off until
-you add these secrets and the variable:
+you set it up:
 
-```sh
-base64 -i ~/vavaka-upload.jks | gh secret set PLAY_UPLOAD_KEYSTORE
-gh secret set PLAY_UPLOAD_KEY_PASSWORD          # prompts for the keystore password
-gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/path/to/key.json
-gh variable set PLAY_UPLOADS --body true        # do this after step 5 above
-```
+1. In GitHub, go to Settings > Environments, create `play`, and limit its deployment branches to
+   `main`. Because the secrets live in this environment rather than the repository, a workflow
+   pushed on another branch can't read them.
+2. Add the secrets to that environment, and set the variable that turns the job on. The password
+   must not contain a backslash, because Java properties files read it as an escape.
+
+   ```sh
+   base64 -i ~/vavaka-upload.jks | gh secret set PLAY_UPLOAD_KEYSTORE --env play
+   gh secret set PLAY_UPLOAD_KEY_PASSWORD --env play   # prompts for the keystore password
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env play < ~/path/to/key.json
+   gh variable set PLAY_UPLOADS --body true            # only after step 5 above
+   ```
 
 To move a build from internal testing to closed or open testing or production, promote the
 release in Play Console. You can also run the script locally with `PLAY_TRACK` set.
