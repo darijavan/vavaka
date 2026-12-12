@@ -36,6 +36,7 @@ rm -rf "$IOS" "$MAC"  # altool gets exactly one file per platform
 mkdir -p "$IOS" "$MAC"
 # Build numbers must keep increasing (on macOS, across versions too); Unix time only goes up.
 BUILD=$(date +%s)
+VERSION=$(scripts/version.sh)
 
 # Without ASC_KEY_PATH, xcodebuild signs with the account signed in to Xcode.
 set -- -quiet -allowProvisioningUpdates
@@ -47,8 +48,10 @@ fi
 # Both platforms are archived and exported with xcodebuild (not `flutter build ipa`, which
 # can't sign with an API key). Signing is passed here for both, so the macOS project can stay
 # ad-hoc signed for local runs.
-flutter build ios --config-only --release --build-number="$BUILD"
-flutter build macos --config-only --release --build-number="$BUILD"
+flutter build ios --config-only --release --build-name="$VERSION" --build-number="$BUILD" \
+  --dart-define=APP_VERSION="$VERSION"
+flutter build macos --config-only --release --build-name="$VERSION" --build-number="$BUILD" \
+  --dart-define=APP_VERSION="$VERSION"
 for platform in ios macos; do
   out=$IOS; [ $platform = macos ] && out=$MAC
   xcodebuild "$@" -workspace $platform/Runner.xcworkspace -scheme Runner -configuration Release \

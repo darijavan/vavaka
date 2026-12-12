@@ -2,7 +2,16 @@
 
 How each platform's build reaches its store or host, and the one-time setup each needs.
 Every release goes out from a clean commit, built with the Flutter version pinned in `.fvmrc`, after
-`flutter analyze` and `flutter test` pass. Bump `version:` in `pubspec.yaml` for each new release.
+`flutter analyze` and `flutter test` pass.
+
+Versions come from the commits, not by hand. `scripts/version.sh` takes the latest `vX.Y.Z` tag
+and bumps it by the Conventional Commit subjects (the squash-merged PR titles) since then: a
+breaking change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major version, `feat` the
+minor, and `fix` or `perf` the patch. Other types leave it as is. On every push to `main`, CI's
+`release` job tags the result and publishes a GitHub release with notes from the merged PRs, and
+every build (web, Android, iOS, macOS) uses it as the version name and in Settings. So the PR
+title decides the bump. Before the first tag, the version is the one in `pubspec.yaml`, which
+otherwise only serves local runs. Run `git fetch --tags` before releasing from this machine.
 Build numbers are the current Unix time, so they always increase.
 
 | Platform | Destination | How | Automatic? |

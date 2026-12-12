@@ -7,8 +7,9 @@ import '../theme.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
-/// Keep in sync with `version` in pubspec.yaml (guarded by a test).
-const appVersion = '1.0.0';
+/// Release builds pass the version from scripts/version.sh. The default, for local runs,
+/// stays in sync with `version` in pubspec.yaml (guarded by a test).
+const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 
 class SettingsScreen extends HookWidget {
   const SettingsScreen({
