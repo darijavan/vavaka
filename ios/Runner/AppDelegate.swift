@@ -10,11 +10,13 @@ import UserNotifications
   ) -> Bool {
     // Lets flutter_local_notifications show reminders while the app is open.
     UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
-    WatchSync.shared.start()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchSync") {
+      WatchSync.shared.start(messenger: registrar.messenger())
+    }
   }
 }

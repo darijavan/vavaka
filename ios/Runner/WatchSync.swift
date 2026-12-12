@@ -1,50 +1,46 @@
+import Flutter
 import Foundation
 import WatchConnectivity
 
 /// Sends the saved prayers, recent prayers and reminders to the watch app.
 ///
-/// They are read from the keys the Flutter app writes with shared_preferences
-/// (its legacy API stores them in `UserDefaults.standard` with a "flutter."
-/// prefix), so Dart needs no channel. The latest state goes out as the
-/// application context whenever those defaults change; the watch reads the
-/// fields in `ios/VavakaWatch/PhoneSync.swift`.
+/// `lib/data/watch_sync.dart` calls "update" on the `vavaka/watch` channel
+/// whenever one changes; the latest copy goes out as the application context,
+/// which the watch reads in `ios/VavakaWatch/PhoneSync.swift`.
 final class WatchSync: NSObject, WCSessionDelegate {
   static let shared = WatchSync()
 
-  private static let keys = [
-    "bookmarks": "flutter.bookmarked_prayer_ids",
-    "recents": "flutter.recent_prayer_ids",
-    "reminders": "flutter.daily_reminders",
-  ]
-
-  /// The last context sent, to skip the many unrelated defaults changes.
+  /// The last state from the app, and the last one sent to the watch.
+  private var latest: [String: Any]?
   private var sent: NSDictionary?
 
-  func start() {
+  func start(messenger: FlutterBinaryMessenger) {
     guard WCSession.isSupported() else { return }
     WCSession.default.delegate = self
     WCSession.default.activate()
-    NotificationCenter.default.addObserver(
-      self, selector: #selector(push), name: UserDefaults.didChangeNotification, object: nil)
+    FlutterMethodChannel(name: "vavaka/watch", binaryMessenger: messenger)
+      .setMethodCallHandler { [weak self] call, result in
+        guard call.method == "update", let context = call.arguments as? [String: Any] else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        self?.latest = context
+        self?.push()
+        result(nil)
+      }
   }
 
-  @objc private func push() {
+  private func push() {
     guard Thread.isMainThread else {
       DispatchQueue.main.async(execute: push)
       return
     }
     let session = WCSession.default
-    guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else {
-      return
-    }
-    var context: [String: Any] = [:]
-    for (field, key) in Self.keys {
-      if let value = UserDefaults.standard.stringArray(forKey: key) { context[field] = value }
-    }
-    guard sent?.isEqual(to: context) != true else { return }
+    guard let latest, session.activationState == .activated, session.isPaired,
+          session.isWatchAppInstalled, sent?.isEqual(to: latest) != true else { return }
     do {
-      try session.updateApplicationContext(context)
-      sent = context as NSDictionary
+      try session.updateApplicationContext(latest)
+      sent = latest as NSDictionary
     } catch {
       // Sent again on the next change, or when the watch app is installed.
     }
