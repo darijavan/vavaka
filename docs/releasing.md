@@ -7,27 +7,42 @@ Every release goes out from a clean commit, built with the Flutter version pinne
 Versions come from the commits, not by hand. `scripts/version.sh` takes the latest `vX.Y.Z` tag
 and bumps it by the Conventional Commit subjects (the squash-merged PR titles) since then: a
 breaking change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major version, `feat` the
-minor, and `fix` or `perf` the patch. Other types leave it as is. On every push to `main`, CI's
-`release` job tags the result and publishes a GitHub release with notes from the merged PRs, and
-every build (web, Android, iOS, macOS) uses it as the version name and in Settings. So the PR
+minor, and `fix` or `perf` the patch. Other types leave it as is. Once tagging is on (below),
+CI's `release` job tags the result on every push to `main` and publishes a GitHub release with
+notes from the merged PRs. Every build (web, Android, iOS, macOS) uses the version as its
+version name and in Settings. So the PR
 title decides the bump: the repository squash-merges with the PR title as the commit title and
 the PR description as its body. A line starting with `BREAKING CHANGE:` in the description makes a
 major bump. PR previews show the version their branch's own commits
 would give.
 
-The store uploads (Google Play and TestFlight) run only when the `release` job tags a new
-version. A push whose PRs are all `docs`, `ci`, `chore`, `refactor`, `test` or `style` ships
-nothing to the stores, though the web still deploys. To ship such a change to the stores anyway,
-title its PR `fix:` or `perf:`. When a newer push lands before an older one's `release` job runs,
-the older one skips tagging and uploading, and the newer one releases both. Before the first tag, the version is the one in `pubspec.yaml`, which
-otherwise only serves local runs. Run `git fetch --tags` before releasing from this machine.
+The store uploads (Google Play and TestFlight) run only for pushes whose PRs change the app:
+`feat`, `fix`, `perf` or a breaking change. A push whose PRs are all `docs`, `ci`, `chore`,
+`refactor`, `test` or `style` ships nothing to the stores, though the web still deploys. To ship
+such a change to the stores anyway, title its PR `fix:` or `perf:`.
+
+### Before v1 is published
+
+Until v1 is out, the version stays at 1.0.0. The repository variable `RELEASE_TAGGING` is unset,
+so the `release` job tags nothing, and with no tag `scripts/version.sh` gives the version in
+`pubspec.yaml`. Builds still reach the stores, as 1.0.0 with increasing build numbers.
+
+Once v1 is published, tag the commit that went out and turn tagging on. Bumps then count from
+that commit:
+
+```sh
+gh release create v1.0.0 --target <published commit> --title v1.0.0 --generate-notes
+gh variable set RELEASE_TAGGING --body true
+```
+
+Run `git fetch --tags` before releasing from this machine, so it computes the same version as CI.
 Build numbers are the current Unix time, so they always increase.
 
 | Platform | Destination | How | Automatic? |
 |---|---|---|---|
 | Web | Cloudflare Pages (vavaka.app) | CI `deploy-web` job | Every push to `main`, plus a preview for each PR |
-| Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads each new release of `main` to internal testing, once enabled |
-| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | CI `upload-testflight` job uploads each new release of `main`, once enabled |
+| Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads each push to `main` that changes the app to internal testing, once enabled |
+| iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | CI `upload-testflight` job uploads each push to `main` that changes the app, once enabled |
 | Windows, Linux | None yet | n/a | n/a |
 
 ## Android: Google Play
@@ -102,7 +117,7 @@ checks, builds the bundle and uploads it, then sets the track to that release in
 ### Automatic uploads from CI
 
 The `upload-play` job in `.github/workflows/flutter-checks.yml` runs `scripts/play.sh` each time
-the `release` job tags a new version of `main`. It uploads to the internal track. It is off until
+a push to `main` changes the app (see above). It uploads to the internal track. It is off until
 you set it up:
 
 1. In GitHub, go to Settings > Environments, create `play`, and limit its deployment branches to
@@ -124,8 +139,8 @@ release in Play Console. You can also run the script locally with `PLAY_TRACK` s
 ## iOS and macOS: TestFlight
 
 `scripts/testflight.sh` archives and exports a signed iOS IPA and a signed macOS `.pkg` with
-`xcodebuild`, and uploads both with `xcrun altool` once both have built. CI runs it for each new release
-of `main` once set up (below), and you can run it from a Mac.
+`xcodebuild`, and uploads both with `xcrun altool` once both have built. CI runs it for each push to
+`main` that changes the app, once set up (below), and you can run it from a Mac.
 
 The iOS build uploads first. If the macOS upload then fails, the iOS build is already in App Store
 Connect. Fix the cause and run the script again, which uploads both under a new build number.
@@ -145,7 +160,7 @@ Then release with `ASC_KEY_ID=… ASC_ISSUER_ID=… scripts/testflight.sh`.
 ### Automatic uploads from CI
 
 The `upload-testflight` job in `.github/workflows/flutter-checks.yml` runs `scripts/testflight.sh`
-on a macOS runner each time the `release` job tags a new version of `main`. Nobody is signed in to Xcode
+on a macOS runner each time a push to `main` changes the app. Nobody is signed in to Xcode
 there, so `xcodebuild` signs with an API key instead: the archives with your Apple Development
 identity, and the exports with the team's cloud-managed distribution certificates. It is off until
 you set it up:
