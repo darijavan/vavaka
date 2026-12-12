@@ -192,7 +192,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TESTFLIGHT_UPLOADS == 'true' &&
       needs.release.outputs.ship == 'true'
     needs: release
-    runs-on: macos-latest
+    runs-on: xcode-27  # App Store Connect requires the iOS 27 SDK (ITMS-90725)
     environment: testflight
     timeout-minutes: 90
     concurrency:
