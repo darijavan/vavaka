@@ -26,6 +26,7 @@
 		D90A68BBCBC90D5F07DA8FAE /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = F74C8124D2D345A19E7645F1 /* AppIcon.icon */; };
 		F004DFEFA97C39C438056F3D /* RoseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D0AFF346B4CA1F07429FF9 /* RoseView.swift */; };
 		F74C8123D2D345A19E7645F1 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = F74C8124D2D345A19E7645F1 /* AppIcon.icon */; };
+		FC9B7A5EB90FCA8C1046C760 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6B646F9057BAF6C1CD3A9C2C /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +88,7 @@
 		4423C6F8A7D1A2B28DE9B9D6 /* VavakaWatchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VavakaWatchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57A5FAD73D5CED674A7D2615 /* PrayerLibraryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrayerLibraryTests.swift; sourceTree = "<group>"; };
 		679B225380DFFAAC2869F44A /* CounterView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CounterView.swift; sourceTree = "<group>"; };
+		6B646F9057BAF6C1CD3A9C2C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -140,6 +142,7 @@
 				B562ED7A285BA2DFDE00FDF2 /* CounterStore.swift */,
 				A2D0AFF346B4CA1F07429FF9 /* RoseView.swift */,
 				679B225380DFFAAC2869F44A /* CounterView.swift */,
+				6B646F9057BAF6C1CD3A9C2C /* PrivacyInfo.xcprivacy */,
 			);
 			name = VavakaWatch;
 			path = VavakaWatch;
@@ -380,6 +383,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D90A68BBCBC90D5F07DA8FAE /* AppIcon.icon in Resources */,
+				FC9B7A5EB90FCA8C1046C760 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
