@@ -82,6 +82,12 @@ Authors are either **Bahá'u'lláh**, **'Abdu'l-Bahá**, or **The Báb**.
 The Flutter SDK version is pinned in `.fvmrc`. Run `flutter analyze` and `flutter test` before pushing
 (CI runs both). UI follows the Figma file linked in `AGENTS.md`; design tokens live in `lib/theme.dart`.
 
+The Apple Watch app is native SwiftUI in `ios/VavakaWatch` (Flutter does not run on watchOS); it reads
+the same `data/` JSON, copied into its bundle at build time. CI does not build it: on a Mac, run its
+tests with `xcodebuild test -project ios/Runner.xcodeproj -scheme VavakaWatch -destination
+'platform=watchOS Simulator,name=Apple Watch Series 12 (46mm)'`. Because the iOS app embeds it,
+`flutter build ios --simulator` needs a simulator: pass `-d <device id>`.
+
 Agent skills are managed with [skills.sh](https://skills.sh) and recorded in `skills-lock.json`
 (`npx skills experimental_install` restores them).
 
