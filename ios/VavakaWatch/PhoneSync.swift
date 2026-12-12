@@ -23,9 +23,13 @@ struct SyncedReminder: Codable, Equatable {
             let hour = json["hour"] as? Int, let minute = json["minute"] as? Int,
             let enabled = json["enabled"] as? Bool,
             (0...23).contains(hour), (0...59).contains(minute) else { return nil }
+      // Like the Dart parser, a field of the wrong type rejects the reminder.
+      guard json["label"].map({ $0 is String }) ?? true,
+            json["prayerId"].map({ $0 is String }) ?? true else { return nil }
       var days = everyDay
-      if let weekdays = json["days"] as? [Int] {
-        guard weekdays.allSatisfy((1...7).contains), !weekdays.isEmpty else { return nil }
+      if let value = json["days"] {
+        guard let weekdays = value as? [Int], !weekdays.isEmpty,
+              weekdays.allSatisfy((1...7).contains) else { return nil }
         days = weekdays.reduce(0) { $0 | 1 << ($1 - 1) }
       }
       return SyncedReminder(hour: hour, minute: minute, enabled: enabled,

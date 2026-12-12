@@ -26,6 +26,8 @@ final class PhoneSyncTests: XCTestCase {
     XCTAssertNil(SyncedReminder.decode(#"{"hour":24,"minute":0,"enabled":true}"#))
     XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":[]}"#))
     XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":[8]}"#))
+    XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":["1"]}"#))
+    XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"label":3}"#))
     XCTAssertNil(SyncedReminder.decode("{broken"))
     XCTAssertNil(SyncedReminder.decode("6:30"))
   }

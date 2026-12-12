@@ -95,6 +95,7 @@ struct ReaderView: View {
           }
         }
         Text("—\(entry.prayer.author)")
+          .accessibilityLabel(entry.prayer.author)
           .font(.system(.footnote, design: .serif).italic())
           .foregroundStyle(VavakaColor.textSecondary)
           .frame(maxWidth: .infinity, alignment: .trailing)
