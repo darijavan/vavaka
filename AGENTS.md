@@ -109,7 +109,7 @@ repo to a preview at `pr-<number>.vavaka.pages.dev` (linked from the PR); all of
 Cloudflare Access login (the "Vavaka" Access application, which also covers every
 `*.vavaka.pages.dev` hostname) while it is in review.
 
-On web the app turns Flutter's accessibility tree on at startup and marks its content as Malagasy
+On web the app marks its content as Malagasy
 (`lang="mg"`), and paints the page background and `theme-color` to match the theme so browser bars
 blend in (`lib/platform/page_background.dart`, plus an inline script in `web/index.html` that
 paints the saved dark theme before Flutter starts; `test/web_page_colors_test.dart` keeps both and
