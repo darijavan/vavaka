@@ -137,6 +137,8 @@ you set it up:
    (or reuse an existing Admin key) and download its `.p8`.
 2. **Export the development identity.** In Keychain Access, under My Certificates, right-click
    "Apple Development: …", choose Export, save it as a `.p12` with a password.
+   The iOS archive needs a development profile, which Apple only issues once the team has at
+   least one registered iOS device (an iPhone that has run the app from Xcode counts).
 3. In GitHub, go to Settings > Environments, create `testflight`, and limit its deployment
    branches to `main`.
 4. Add the secrets to that environment and turn the job on:
@@ -151,7 +153,9 @@ you set it up:
    ```
 
 The development certificate expires after a year. Export the renewed one and update
-`APPLE_DEVELOPMENT_P12` when it does.
+`APPLE_DEVELOPMENT_P12` when it does, or when you revoke or replace it on your Mac. If the macOS
+export ever fails for lack of a Mac Installer Distribution certificate, export that identity too
+and import it alongside the development one in the job.
 
 ## Web: Cloudflare Pages
 

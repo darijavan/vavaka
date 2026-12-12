@@ -45,8 +45,8 @@ if [ -n "${ASC_KEY_PATH:-}" ]; then
 fi
 
 # Both platforms are archived and exported with xcodebuild (not `flutter build ipa`, which
-# can't sign with an API key). Signing is passed here so the macOS project stays ad-hoc
-# signed for local runs.
+# can't sign with an API key). Signing is passed here for both, so the macOS project can stay
+# ad-hoc signed for local runs.
 flutter build ios --config-only --release --build-number="$BUILD"
 flutter build macos --config-only --release --build-number="$BUILD"
 for platform in ios macos; do
@@ -66,7 +66,8 @@ for bundle in "$MAC"/Vavaka.xcarchive/Products/Applications/*.app/Contents/Resou
     rm -rf "$bundle/Contents/_CodeSignature"
   fi
 done
-cat > "$MAC/ExportOptions.plist" <<PLIST
+# One export options file serves both platforms.
+cat > build/ExportOptions.plist <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -77,7 +78,7 @@ cat > "$MAC/ExportOptions.plist" <<PLIST
 PLIST
 for out in "$IOS" "$MAC"; do
   xcodebuild "$@" -exportArchive -archivePath "$out/Vavaka.xcarchive" \
-    -exportOptionsPlist "$MAC/ExportOptions.plist" -exportPath "$out"
+    -exportOptionsPlist build/ExportOptions.plist -exportPath "$out"
 done
 
 # Upload only once both platforms have built.
