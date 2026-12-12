@@ -38,7 +38,8 @@ jobs:
       - run: flutter test --platform chrome
       - run: flutter test --platform chrome --wasm
 
-  # Decides whether a push to main ships to the stores: only when its PRs
+  # Decides whether a push to main ships to the stores: only when the commits
+  # since the last shipped one (the "shipped" branch, which it then moves)
   # change the app (feat, fix, perf or breaking), so docs, ci, chore, refactor,
   # test and style pushes skip the uploads. Once the repository variable
   # RELEASE_TAGGING is "true", it also tags the version (scripts/version.sh)
@@ -63,20 +64,23 @@ jobs:
       - id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
           TAGGING: ${{ vars.RELEASE_TAGGING }}
         run: |
-          # Ship unless the push's commits are known to leave the app alone (a
-          # force-push can leave the previous head unknown).
-          SHIP=true
-          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
-            [ "$(scripts/version.sh --bump "$BEFORE..$GITHUB_SHA")" = none ]; then
-            SHIP=false
+          # The branch "shipped" marks the last commit sent to the stores. Judging
+          # the commits since it, not since the previous push, means a cancelled
+          # or failed run's changes still ship with the next push.
+          git fetch -q origin main
+          SHIP=false
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            # A newer push to main covers this commit's changes in its own run.
+            echo "main has moved past this commit; its own release run handles it."
+          elif ! git fetch -q origin refs/heads/shipped:refs/remotes/origin/shipped 2>/dev/null ||
+            [ "$(scripts/version.sh --bump "origin/shipped..$GITHUB_SHA")" != none ]; then
+            SHIP=true
+            git push -q origin "$GITHUB_SHA:refs/heads/shipped"
           fi
           echo "ship=$SHIP" >> "$GITHUB_OUTPUT"
           VERSION=$(scripts/version.sh)
-          # A newer push to main tags the cumulative bump itself; don't tag older code after it.
-          git fetch -q origin main
           if [ "$TAGGING" != true ]; then
             echo "RELEASE_TAGGING is off; building v$VERSION untagged."
           elif [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then

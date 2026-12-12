@@ -4,22 +4,22 @@ How each platform's build reaches its store or host, and the one-time setup each
 Every release goes out from a clean commit, built with the Flutter version pinned in `.fvmrc`, after
 `flutter analyze` and `flutter test` pass.
 
-Versions come from the commits, not by hand. `scripts/version.sh` takes the latest `vX.Y.Z` tag
-and bumps it by the Conventional Commit subjects (the squash-merged PR titles) since then: a
-breaking change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major version, `feat` the
-minor, and `fix` or `perf` the patch. Other types leave it as is. Once tagging is on (below),
-CI's `release` job tags the result on every push to `main` and publishes a GitHub release with
-notes from the merged PRs. Every build (web, Android, iOS, macOS) uses the version as its
-version name and in Settings. So the PR
-title decides the bump: the repository squash-merges with the PR title as the commit title and
-the PR description as its body. A line starting with `BREAKING CHANGE:` in the description makes a
-major bump. PR previews show the version their branch's own commits
-would give.
+Versions come from the commits, not by hand. `scripts/version.sh` takes the latest `vX.Y.Z` tag and
+bumps it by the Conventional Commit subjects (the squash-merged PR titles) since then: a breaking
+change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major version, `feat` the minor, and
+`fix` or `perf` the patch. Other types leave it as is. Once tagging is on (below), CI's `release`
+job tags the result on every push to `main` and publishes a GitHub release with notes from the
+merged PRs. Every build (web, Android, iOS, macOS) uses the version as its version name and in
+Settings. So the PR title decides the bump: the repository squash-merges with the PR title as the
+commit title and the PR description as its body. A line starting with `BREAKING CHANGE:` in the
+description makes a major bump. PR previews show the version their branch's own commits would give.
 
 The store uploads (Google Play and TestFlight) run only for pushes whose PRs change the app:
 `feat`, `fix`, `perf` or a breaking change. A push whose PRs are all `docs`, `ci`, `chore`,
 `refactor`, `test` or `style` ships nothing to the stores, though the web still deploys. To ship
-such a change to the stores anyway, title its PR `fix:` or `perf:`.
+such a change to the stores anyway, title its PR `fix:` or `perf:`. CI judges the commits since the
+last one it shipped, which the `shipped` branch marks (keep that branch), so a change whose run was
+cancelled or failed still ships with the next push. If an upload job itself fails, re-run it.
 
 ### Before v1 is published
 
@@ -27,8 +27,9 @@ Until v1 is out, the version stays at 1.0.0. The repository variable `RELEASE_TA
 so the `release` job tags nothing, and with no tag `scripts/version.sh` gives the version in
 `pubspec.yaml`. Builds still reach the stores, as 1.0.0 with increasing build numbers.
 
-Once v1 is published, tag the commit that went out and turn tagging on. Bumps then count from
-that commit:
+Once v1 is published, tag the commit that went out and turn tagging on, before merging anything
+else: App Store Connect rejects further 1.0.0 uploads once 1.0.0 is approved. Bumps then count from
+that commit, so the next release covers everything merged since it:
 
 ```sh
 gh release create v1.0.0 --target <published commit> --title v1.0.0 --generate-notes
