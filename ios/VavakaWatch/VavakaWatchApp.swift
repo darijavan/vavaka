@@ -1,14 +1,17 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct VavakaWatchApp: App {
   @StateObject private var counter = CounterStore()
   @ObservedObject private var phone = PhoneSync.shared
+  @ObservedObject private var opener = ReminderOpener.shared
   private let prayers = PrayerIndex((try? PrayerLibrary.load()) ?? [])
   @Environment(\.scenePhase) private var scenePhase
 
   init() {
     PhoneSync.shared.start()
+    UNUserNotificationCenter.current().delegate = ReminderOpener.shared
   }
 
   var body: some Scene {
@@ -32,7 +35,7 @@ struct VavakaWatchApp: App {
             }
             .padding(.vertical, 6)
           }
-          let saved = prayers.saved(phone.state.bookmarks)
+          let saved = prayers.saved(phone.bookmarks)
           NavigationLink {
             PrayerListView(title: "Tiana", entries: saved, emptyIcon: "star",
                            emptyText: "Tahirizo vavaka amin'ny iPhone dia hiseho eto izy.")
@@ -54,6 +57,10 @@ struct VavakaWatchApp: App {
           }
         }
         .navigationTitle("Vavaka")
+        // W07: a reminder from the phone, tapped on the watch, opens its prayer.
+        .navigationDestination(item: $opener.prayerId) { id in
+          prayers.entries([id]).first.map { ReaderView(entry: $0) }
+        }
       }
       .tint(VavakaColor.accent)
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
@@ -97,5 +104,29 @@ private struct MenuRow: View {
       }
     }
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// Opens the prayer of a reminder notification tapped on the watch. The
+/// iPhone's reminders reach the watch when the phone is locked; the prayer id
+/// is the `payload` that `lib/data/notification_scheduler.dart` sets.
+@MainActor
+final class ReminderOpener: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
+  static let shared = ReminderOpener()
+  @Published var prayerId: String?
+
+  nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
+  ) async {
+    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+          let id = response.notification.request.content.userInfo["payload"] as? String
+    else { return }
+    await MainActor.run { prayerId = id }
+  }
+
+  nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+  ) async -> UNNotificationPresentationOptions {
+    [.banner, .sound]
   }
 }

@@ -7,7 +7,9 @@ import os
 ///
 /// `lib/data/watch_sync.dart` calls "update" on the `vavaka/watch` channel
 /// whenever one changes; the latest copy goes out as the application context,
-/// which the watch reads in `ios/VavakaWatch/PhoneSync.swift`.
+/// which the watch reads in `ios/VavakaWatch/PhoneSync.swift`. Prayers saved
+/// or removed on the watch come back as user info and go to Dart as
+/// "setBookmark".
 final class WatchSync: NSObject, WCSessionDelegate {
   static let shared = WatchSync()
 
@@ -15,22 +17,55 @@ final class WatchSync: NSObject, WCSessionDelegate {
   private var latest: [String: Any]?
   private var sent: NSDictionary?
   private var retryScheduled = false
+  private var channel: FlutterMethodChannel?
+  /// Edits from the watch, held until Dart has sent its lists (so they have
+  /// loaded). ponytail: in memory only; the watch sends them again at its
+  /// next launch until the phone's lists agree.
+  private var edits: [[String: Any]] = []
+  private var dartReady = false
   private let log = Logger(subsystem: "com.darijavan.vavaka", category: "watch-sync")
 
   func start(messenger: FlutterBinaryMessenger) {
     guard WCSession.isSupported() else { return }
     WCSession.default.delegate = self
     WCSession.default.activate()
-    FlutterMethodChannel(name: "vavaka/watch", binaryMessenger: messenger)
-      .setMethodCallHandler { [weak self] call, result in
-        guard call.method == "update", let context = call.arguments as? [String: Any] else {
-          result(FlutterMethodNotImplemented)
-          return
-        }
-        self?.latest = context
-        self?.push()
-        result(nil)
+    let channel = FlutterMethodChannel(name: "vavaka/watch", binaryMessenger: messenger)
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "update", let context = call.arguments as? [String: Any] else {
+        result(FlutterMethodNotImplemented)
+        return
       }
+      self?.latest = context
+      self?.dartReady = true
+      self?.push()
+      self?.deliverEdits()
+      result(nil)
+    }
+    self.channel = channel
+  }
+
+  private func deliverEdits() {
+    guard dartReady, let channel else { return }
+    for edit in edits {
+      channel.invokeMethod("setBookmark", arguments: edit) { [log] result in
+        if let error = result as? FlutterError {
+          log.error("Could not save a change from the watch: \(error.code, privacy: .public)")
+        }
+      }
+    }
+    edits.removeAll()
+  }
+
+  func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+    guard let id = userInfo["id"] as? String, let saved = userInfo["saved"] as? Bool else {
+      log.error("Ignored a change from the watch: \(userInfo.keys.sorted(), privacy: .public)")
+      return
+    }
+    log.notice("From the watch: \(id, privacy: .public) saved \(saved)")
+    DispatchQueue.main.async {
+      self.edits.append(["id": id, "saved": saved])
+      self.deliverEdits()
+    }
   }
 
   private func push() {

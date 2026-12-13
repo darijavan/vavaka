@@ -25,6 +25,17 @@ void main() {
     });
   });
 
+  /// Calls [method] on the Dart side, as ios/Runner/WatchSync.swift does.
+  Future<void> fromWatch(String method, Object? arguments) async {
+    final reply = await messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(MethodCall(method, arguments)),
+      (_) {},
+    );
+    expect(reply, isNotNull, reason: 'null means no handler took it');
+    channel.codec.decodeEnvelope(reply!); // Throws if Dart reported an error.
+  }
+
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   test('sends all three lists once loaded, then on each change', () async {
@@ -88,6 +99,35 @@ void main() {
     await recents.add('r3');
     await pumpEventQueue();
     expect(sent, hasLength(3), reason: 'nothing after dispose');
+  });
+
+  test('saves and removes prayers from the watch', () async {
+    SharedPreferences.setMockInitialValues({
+      'bookmarked_prayer_ids': ['a'],
+    });
+    final bookmarks = Bookmarks(SharedPreferencesBookmarkStore());
+    final sync = WatchSync(
+      bookmarks,
+      RecentPrayers(SharedPreferencesRecentStore()),
+      Reminders(SharedPreferencesReminderStore(), FakeScheduler()),
+    );
+    addTearDown(sync.dispose);
+    await pumpEventQueue();
+
+    await fromWatch('setBookmark', {'id': 'b', 'saved': true});
+    await fromWatch('setBookmark', {'id': 'a', 'saved': false});
+    // Sent twice by the watch: no change, nothing new to send.
+    await fromWatch('setBookmark', {'id': 'a', 'saved': false});
+    await fromWatch('setBookmark', {'id': 3, 'saved': 'yes'});
+    await pumpEventQueue();
+
+    expect(bookmarks.value, {'b'});
+    expect(await SharedPreferencesBookmarkStore().loadBookmarkedIds(), {'b'});
+    expect(sent.map((s) => (s! as Map)['bookmarks']), [
+      ['a'],
+      ['a', 'b'],
+      ['b'],
+    ]);
   });
 
   test('sends nothing when a list failed to load', () async {

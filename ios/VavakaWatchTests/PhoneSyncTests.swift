@@ -86,6 +86,33 @@ final class PhoneSyncTests: XCTestCase {
     XCTAssertEqual(PhoneSync(defaults: defaults).state, state)
   }
 
+  @MainActor
+  func testWatchEditsHoldUntilThePhoneAgrees() {
+    let suite = UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+
+    let sync = PhoneSync(defaults: defaults)
+    sync.apply(PhoneState(context: ["bookmarks": ["a", "b"]]))
+    sync.setSaved("c", true)
+    sync.setSaved("a", false)
+    XCTAssertEqual(sync.bookmarks, ["b", "c"])
+    XCTAssertTrue(sync.isSaved("c"))
+    XCTAssertFalse(sync.isSaved("a"))
+
+    // An older copy from the phone doesn't undo them, and they survive a relaunch.
+    sync.apply(PhoneState(context: ["bookmarks": ["a", "b"], "recents": ["x"]]))
+    let relaunched = PhoneSync(defaults: defaults)
+    XCTAssertEqual(relaunched.bookmarks, ["b", "c"])
+
+    // The phone took "c" but not yet the removal of "a".
+    relaunched.apply(PhoneState(context: ["bookmarks": ["a", "b", "c"]]))
+    XCTAssertEqual(relaunched.pending, ["a": false])
+    relaunched.apply(PhoneState(context: ["bookmarks": ["b", "c"]]))
+    XCTAssertEqual(relaunched.pending, [:])
+    XCTAssertEqual(PhoneSync(defaults: defaults).pending, [:])
+  }
+
   func testSavedFollowsDatasetOrderAndSkipsUnknownIds() throws {
     let categories = try PrayerLibrary.load()
     let prayers = PrayerIndex(categories)

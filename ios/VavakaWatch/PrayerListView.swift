@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 /// The bundled prayers by id, with their category name, in dataset order.
 struct PrayerIndex {
@@ -77,9 +78,11 @@ struct PrayerListView: View {
   }
 }
 
-/// W03 · Reader: the prayer text, its instructions in italics, and the author.
+/// W03 · Reader: the prayer text, its instructions in italics, the author,
+/// and W04's Tahirizo button, which also saves it on the phone.
 struct ReaderView: View {
   let entry: PrayerIndex.Entry
+  @ObservedObject var phone = PhoneSync.shared
 
   var body: some View {
     ScrollView {
@@ -99,6 +102,17 @@ struct ReaderView: View {
           .font(.system(.footnote, design: .serif).italic())
           .foregroundStyle(VavakaColor.textSecondary)
           .frame(maxWidth: .infinity, alignment: .trailing)
+        let saved = phone.isSaved(entry.prayer.id)
+        Button {
+          phone.setSaved(entry.prayer.id, !saved)
+          WKInterfaceDevice.current().play(.click)
+        } label: {
+          // Draft copy: "Voatahiry" (saved).
+          Label(saved ? "Voatahiry" : "Tahirizo", systemImage: saved ? "star.fill" : "star")
+        }
+        .accessibilityLabel("Tahirizo")
+        .accessibilityAddTraits(saved ? .isSelected : [])
+        .padding(.top, 6)
       }
       .foregroundStyle(VavakaColor.text)
       .scenePadding(.horizontal)

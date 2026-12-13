@@ -77,18 +77,58 @@ struct PhoneState: Codable, Equatable {
 }
 
 /// Receives the iPhone app's saved prayers, recent prayers and reminders, and
-/// keeps the last copy so it shows at launch and without the phone.
+/// keeps the last copy so it shows at launch and without the phone. Prayers
+/// saved or removed on the watch go back to the phone.
 @MainActor
 final class PhoneSync: NSObject, ObservableObject {
   @Published private(set) var state: PhoneState
+  /// Saved (true) or removed (false) on the watch; kept until the phone's
+  /// lists agree, so an older copy from the phone doesn't undo them.
+  @Published private(set) var pending: [String: Bool]
 
   private let defaults: UserDefaults
   private static let stateKey = "phone.state"
+  private static let pendingKey = "phone.pending"
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
     state = defaults.data(forKey: Self.stateKey)
       .flatMap { try? JSONDecoder().decode(PhoneState.self, from: $0) } ?? PhoneState()
+    pending = defaults.dictionary(forKey: Self.pendingKey) as? [String: Bool] ?? [:]
+  }
+
+  /// The saved prayer ids, with the watch's own changes.
+  var bookmarks: [String] {
+    var ids = Set(state.bookmarks)
+    for (id, saved) in pending {
+      if saved { ids.insert(id) } else { ids.remove(id) }
+    }
+    return ids.sorted()
+  }
+
+  func isSaved(_ id: String) -> Bool { pending[id] ?? state.bookmarks.contains(id) }
+
+  /// Saves or removes a prayer here at once, and on the phone when it next
+  /// runs the app.
+  func setSaved(_ id: String, _ saved: Bool) {
+    pending[id] = saved
+    defaults.set(pending, forKey: Self.pendingKey)
+    sendPending()
+  }
+
+  /// Queues each pending change for the phone, unless already queued. The
+  /// phone applies a change twice harmlessly, so every launch sends them
+  /// again until the phone's lists agree.
+  private func sendPending() {
+    let session = WCSession.default
+    guard started, session.activationState == .activated else { return }
+    let queued = session.outstandingUserInfoTransfers.map(\.userInfo)
+    for (id, saved) in pending {
+      let edit: [String: Any] = ["id": id, "saved": saved]
+      if !queued.contains(where: { NSDictionary(dictionary: $0).isEqual(to: edit) }) {
+        session.transferUserInfo(edit)
+      }
+    }
   }
 
   static let shared = PhoneSync()
@@ -114,6 +154,11 @@ final class PhoneSync: NSObject, ObservableObject {
   }
 
   func apply(_ new: PhoneState) {
+    let agreed = pending.filter { id, saved in new.bookmarks.contains(id) == saved }
+    if !agreed.isEmpty {
+      pending = pending.filter { agreed[$0.key] == nil }
+      defaults.set(pending, forKey: Self.pendingKey)
+    }
     guard new != state else { return }
     state = new
     defaults.set(try? JSONEncoder().encode(new), forKey: Self.stateKey)
@@ -125,9 +170,12 @@ extension PhoneSync: WCSessionDelegate {
     _ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?
   ) {
     // Empty until the phone has sent something: keep the saved copy then.
-    guard !session.receivedApplicationContext.isEmpty else { return }
-    let new = PhoneState(context: session.receivedApplicationContext)
-    Task { @MainActor in self.apply(new) }
+    let context = session.receivedApplicationContext
+    let new = context.isEmpty ? nil : PhoneState(context: context)
+    Task { @MainActor in
+      if let new { self.apply(new) }
+      self.sendPending()
+    }
   }
 
   nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {

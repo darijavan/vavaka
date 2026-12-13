@@ -6,7 +6,8 @@ import 'reminders.dart';
 
 /// Sends the saved prayers, recent prayers and reminders to the Apple Watch
 /// app whenever one changes, through `ios/Runner/WatchSync.swift`. The watch
-/// reads them in `ios/VavakaWatch/PhoneSync.swift`.
+/// reads them in `ios/VavakaWatch/PhoneSync.swift`. Prayers saved or removed
+/// on the watch come back as "setBookmark".
 class WatchSync {
   WatchSync(
     this._bookmarks,
@@ -17,6 +18,7 @@ class WatchSync {
     for (final list in _lists) {
       list.addListener(_send);
     }
+    _channel.setMethodCallHandler(_receive);
     _send();
   }
 
@@ -64,7 +66,19 @@ class WatchSync {
         );
   }
 
+  Future<void> _receive(MethodCall call) async {
+    if (call.method != 'setBookmark') throw MissingPluginException();
+    // Native sends these only after the first update, so the lists have loaded.
+    if (call.arguments case {
+      'id': final String id,
+      'saved': final bool saved,
+    }) {
+      await _bookmarks.setBookmarked(id, bookmarked: saved);
+    }
+  }
+
   void dispose() {
+    _channel.setMethodCallHandler(null);
     for (final list in _lists) {
       list.removeListener(_send);
     }

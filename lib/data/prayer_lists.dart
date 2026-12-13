@@ -23,9 +23,15 @@ class Bookmarks extends ValueNotifier<Set<String>?> {
 
   bool contains(String prayerId) => value?.contains(prayerId) ?? false;
 
+  Future<void> toggle(String prayerId) =>
+      setBookmarked(prayerId, bookmarked: !contains(prayerId));
+
   /// Persists first so a failed save leaves the visible state untouched.
-  Future<void> toggle(String prayerId) async {
-    final bookmarked = !contains(prayerId);
+  Future<void> setBookmarked(
+    String prayerId, {
+    required bool bookmarked,
+  }) async {
+    if (contains(prayerId) == bookmarked) return;
     await _store.setBookmarked(prayerId, bookmarked: bookmarked);
     final ids = {...?value};
     bookmarked ? ids.add(prayerId) : ids.remove(prayerId);
