@@ -79,6 +79,8 @@ the Notion task board.
 
 ## Working conventions
 
+- Always start each task in a separate Git worktree unless the user explicitly instructs otherwise.
+
 - All source content is in Malagasy. Preserve the original text exactly; do not translate or paraphrase
   unless explicitly asked.
 - Accented Malagasy characters must be preserved correctly (encoding: UTF-8).
