@@ -1,8 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Whether [text] in [style] runs past [maxLines] at [maxWidth], measured as
-/// a Text there draws it: merged with the inherited style, bold when the
-/// device asks for bold text, in the current locale and text scale. Callers show a cut-off label in full in a tooltip.
+/// Whether [Text] would truncate [text] at [maxWidth] and [maxLines].
 bool textOverflows(
   BuildContext context,
   String text,
@@ -10,17 +8,17 @@ bool textOverflows(
   required double maxWidth,
   int maxLines = 1,
 }) {
+  // Apply the same accessibility overrides as Text after merging styles.
+  final effectiveStyle = DefaultTextStyle.of(context).style
+      .merge(style)
+      .copyWith(
+        fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null,
+        height: MediaQuery.maybeLineHeightScaleFactorOverrideOf(context),
+        letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
+        wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
+      );
   final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style
-          .merge(style)
-          .merge(
-            MediaQuery.boldTextOf(context)
-                ? const TextStyle(fontWeight: FontWeight.bold)
-                : null,
-          ),
-    ),
+    text: TextSpan(text: text, style: effectiveStyle),
     locale: Localizations.maybeLocaleOf(context),
     maxLines: maxLines,
     textDirection: Directionality.of(context),

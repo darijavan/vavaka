@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -238,6 +239,39 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Tiana'), findsNWidgets(2));
     await tester.pumpAndSettle(const Duration(seconds: 2));
+  });
+
+  testWidgets('tab tooltip follows letter spacing changes', (tester) async {
+    Future<void> pumpTabs(double? spacing) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(letterSpacingOverride: spacing),
+            child: Center(
+              child: SizedBox(
+                width: 390,
+                child: VavakaTabBar(currentIndex: 0, onSelected: (_) {}),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    bool isCutOff() => tester
+        .renderObject<RenderParagraph>(tabLabel('Tiana'))
+        .didExceedMaxLines;
+
+    await pumpTabs(null);
+    expect(isCutOff(), isFalse);
+    expect(find.byTooltip('Tiana'), findsNothing);
+
+    await pumpTabs(12);
+    expect(isCutOff(), isTrue);
+    expect(find.byTooltip('Tiana'), findsOneWidget);
+
+    await pumpTabs(null);
+    expect(find.byTooltip('Tiana'), findsNothing);
   });
 
   testWidgets('favorites tab lists bookmarked prayers', (tester) async {
