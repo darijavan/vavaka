@@ -67,20 +67,9 @@ class SettingsScreen extends HookWidget {
                   color: colors.surface,
                   child: Column(
                     children: [
-                      RadioGroup<ThemeMode>(
-                        groupValue: selectedThemeMode,
-                        onChanged: (value) {
-                          if (value != null) onThemeModeChanged(value);
-                        },
-                        child: Column(
-                          children: [
-                            for (final (mode, label) in _themeModeLabels)
-                              RadioListTile<ThemeMode>(
-                                value: mode,
-                                title: Text(label, style: rowStyle),
-                              ),
-                          ],
-                        ),
+                      _ThemeSwitcher(
+                        selected: selectedThemeMode,
+                        onChanged: onThemeModeChanged,
                       ),
                       const Divider(height: 1, indent: 8, endIndent: 8),
                       Padding(
@@ -150,11 +139,88 @@ class SettingsScreen extends HookWidget {
   }
 }
 
-const _themeModeLabels = [
-  (ThemeMode.system, 'Araka ny fitaovana'),
-  (ThemeMode.light, 'Mazava'),
-  (ThemeMode.dark, 'Maizina'),
-];
+class _ThemeSwitcher extends StatelessWidget {
+  const _ThemeSwitcher({required this.selected, required this.onChanged});
+
+  final ThemeMode selected;
+  final ValueChanged<ThemeMode> onChanged;
+
+  static const _options = [
+    (ThemeMode.system, 'Araka ny fitaovana', Icons.smartphone_outlined),
+    (ThemeMode.light, 'Mazava', Icons.light_mode_outlined),
+    (ThemeMode.dark, 'Maizina', Icons.dark_mode_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = VavakaColors.of(context);
+
+    Widget segment(ThemeMode mode, String label, IconData icon) {
+      final active = mode == selected;
+      final foreground = active ? colors.background : colors.text;
+      return Expanded(
+        flex: mode == ThemeMode.system ? 5 : 3,
+        child: Semantics(
+          button: true,
+          selected: active,
+          inMutuallyExclusiveGroup: true,
+          child: Ink(
+            color: active ? colors.accentText : colors.surfaceRaised,
+            child: InkWell(
+              onTap: () => onChanged(mode),
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(6),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  children: [
+                    Icon(icon, size: 18, color: foreground),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: VavakaText.footnote.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480, minHeight: 48),
+          child: Material(
+            color: colors.surfaceRaised,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (mode, label, icon) in _options) ...[
+                    if (mode != ThemeMode.system)
+                      VerticalDivider(width: 1, color: colors.dividerStrong),
+                    segment(mode, label, icon),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader(this.text, {required this.top});
