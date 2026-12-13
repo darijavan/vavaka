@@ -89,7 +89,7 @@ class SettingsScreen extends HookWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                'Haben’ny soratra',
+                                'Haben’ny soratry ny vavaka',
                                 style: rowStyle,
                               ),
                             ),
