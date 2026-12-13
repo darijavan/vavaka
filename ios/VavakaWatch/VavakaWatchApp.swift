@@ -56,6 +56,7 @@ struct VavakaWatchApp: App {
             // reminder without one has nothing to open.
             if let entry = next?.reminder.prayerId.flatMap({ prayers.entries([$0]).first }) {
               NavigationLink(value: entry) { row }
+                .accessibilityHint(entry.prayer.title)
             } else {
               row
             }
@@ -74,7 +75,7 @@ struct VavakaWatchApp: App {
                            emptyText: "Vakio vavaka amin'ny iPhone dia hiseho eto izy.")
           }
         }
-        // For the rows of PrayerListView, and reminders opened below.
+        // For the rows of PrayerListView, the Tsiahy row, and reminders opened below.
         .navigationDestination(for: PrayerIndex.Entry.self) { ReaderView(entry: $0) }
       }
       .tint(VavakaColor.accent)
