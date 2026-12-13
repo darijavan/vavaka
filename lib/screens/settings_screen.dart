@@ -38,7 +38,7 @@ class SettingsScreen extends HookWidget {
       });
       return () => active = false;
     }, [fontSizeStore, sharedFontSize]);
-    final isDark = useValueListenable(themeMode) == ThemeMode.dark;
+    final selectedThemeMode = useValueListenable(themeMode);
     final colors = VavakaColors.of(context);
     final rowStyle = VavakaText.callout.copyWith(color: colors.text);
 
@@ -67,11 +67,19 @@ class SettingsScreen extends HookWidget {
                   color: colors.surface,
                   child: Column(
                     children: [
-                      SwitchListTile(
-                        title: Text('Endrika maizina', style: rowStyle),
-                        value: isDark,
-                        onChanged: (value) => onThemeModeChanged(
-                          value ? ThemeMode.dark : ThemeMode.light,
+                      RadioGroup<ThemeMode>(
+                        groupValue: selectedThemeMode,
+                        onChanged: (value) {
+                          if (value != null) onThemeModeChanged(value);
+                        },
+                        child: Column(
+                          children: [
+                            for (final (mode, label) in _themeModeLabels)
+                              RadioListTile<ThemeMode>(
+                                value: mode,
+                                title: Text(label, style: rowStyle),
+                              ),
+                          ],
                         ),
                       ),
                       const Divider(height: 1, indent: 8, endIndent: 8),
@@ -80,7 +88,10 @@ class SettingsScreen extends HookWidget {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text('Haben’ny soratra', style: rowStyle),
+                              child: Text(
+                                'Haben’ny soratry ny vavaka',
+                                style: rowStyle,
+                              ),
                             ),
                             Text(
                               fontSize.value!.round().toString(),
@@ -138,6 +149,12 @@ class SettingsScreen extends HookWidget {
     );
   }
 }
+
+const _themeModeLabels = [
+  (ThemeMode.system, 'Araka ny fitaovana'),
+  (ThemeMode.light, 'Mazava'),
+  (ThemeMode.dark, 'Maizina'),
+];
 
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader(this.text, {required this.top});

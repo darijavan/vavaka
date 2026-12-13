@@ -59,9 +59,25 @@ void main() {
 
     await tester.tap(find.byTooltip(Copy.settings));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Endrika maizina'));
+    await tester.tap(find.text('Mazava'));
     await tester.pumpAndSettle();
     expect(_pageBackground, _rgb(VavakaColors.light.background));
     expect(_themeColor, _hex(VavakaColors.light.background));
+  });
+
+  testWidgets('in system mode the page follows the device brightness', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      MyApp(themeModeStore: _MemoryThemeModeStore(ThemeMode.system)),
+    );
+    await tester.pumpAndSettle();
+    expect(_pageBackground, _rgb(VavakaColors.dark.background));
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(_pageBackground, _rgb(VavakaColors.light.background));
   });
 }

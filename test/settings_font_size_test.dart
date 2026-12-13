@@ -31,7 +31,7 @@ void main() {
     await tester.tap(find.byTooltip(Copy.settings));
     await tester.pumpAndSettle();
 
-    expect(find.text('Haben’ny soratra'), findsOneWidget);
+    expect(find.text('Haben’ny soratry ny vavaka'), findsOneWidget);
     expect(find.text('24'), findsOneWidget);
     final preview = find.text('Ry Andriamanitro!');
     expect(tester.widget<Text>(preview).style?.fontSize, 24);

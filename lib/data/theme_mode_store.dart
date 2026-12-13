@@ -13,9 +13,9 @@ class SharedPreferencesThemeModeStore implements ThemeModeStore {
   @override
   Future<ThemeMode> loadThemeMode() async {
     final preferences = await SharedPreferences.getInstance();
-    return preferences.getString(preferenceKey) == ThemeMode.dark.name
-        ? ThemeMode.dark
-        : ThemeMode.light;
+    // Nothing saved, or an unknown value, follows the device.
+    final saved = preferences.getString(preferenceKey);
+    return ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
   }
 
   @override

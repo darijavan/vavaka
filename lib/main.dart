@@ -14,7 +14,7 @@ Future<void> main() async {
   // Read the saved theme before the first frame; the native splash stays up
   // meanwhile, so a saved dark theme doesn't flash light on launch.
   // The dragged list pane width is read the same way, so it doesn't jump.
-  var themeMode = ThemeMode.light;
+  var themeMode = ThemeMode.system;
   double? masterPaneWidth;
   try {
     (themeMode, masterPaneWidth) = await (

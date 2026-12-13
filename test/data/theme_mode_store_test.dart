@@ -8,15 +8,22 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('loads light by default and for invalid preferences', () async {
+  test('follows the device by default and for invalid preferences', () async {
     final store = SharedPreferencesThemeModeStore();
 
-    expect(await store.loadThemeMode(), ThemeMode.light);
+    expect(await store.loadThemeMode(), ThemeMode.system);
 
     SharedPreferences.setMockInitialValues({
-      SharedPreferencesThemeModeStore.preferenceKey: 'system',
+      SharedPreferencesThemeModeStore.preferenceKey: 'sepia',
     });
-    expect(await store.loadThemeMode(), ThemeMode.light);
+    expect(await store.loadThemeMode(), ThemeMode.system);
+  });
+
+  test('keeps a saved light or system choice', () async {
+    for (final mode in [ThemeMode.light, ThemeMode.system]) {
+      await SharedPreferencesThemeModeStore().saveThemeMode(mode);
+      expect(await SharedPreferencesThemeModeStore().loadThemeMode(), mode);
+    }
   });
 
   test('persists dark mode for a newly created store', () async {

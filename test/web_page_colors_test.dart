@@ -25,9 +25,10 @@ void main() {
       html,
       contains(
         "localStorage.getItem('flutter."
-        "${SharedPreferencesThemeModeStore.preferenceKey}') === '\"dark\"'",
+        "${SharedPreferencesThemeModeStore.preferenceKey}')",
       ),
     );
+    expect(html, contains("matchMedia('(prefers-color-scheme: dark)')"));
     expect(dark.allMatches(html).length, 2);
   });
 

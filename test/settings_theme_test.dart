@@ -21,7 +21,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('Settings toggle changes and persists the app theme mode', (
+  testWidgets('Settings choice changes and persists the app theme mode', (
     tester,
   ) async {
     final store = _MemoryThemeModeStore(ThemeMode.light);
@@ -31,27 +31,47 @@ void main() {
     await tester.tap(find.byTooltip(Copy.settings));
     await tester.pumpAndSettle();
 
+    ThemeMode appThemeMode() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+    expect(appThemeMode(), ThemeMode.light);
     expect(
-      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      tester
+          .widget<RadioGroup<ThemeMode>>(find.byType(RadioGroup<ThemeMode>))
+          .groupValue,
       ThemeMode.light,
     );
-    expect(
-      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-      isFalse,
-    );
 
-    await tester.tap(find.text('Endrika maizina'));
+    await tester.tap(find.text('Maizina'));
     await tester.pumpAndSettle();
-
     expect(store.themeMode, ThemeMode.dark);
+    expect(appThemeMode(), ThemeMode.dark);
     expect(
-      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
-      ThemeMode.dark,
-    );
-    expect(
-      Theme.of(tester.element(find.text('Endrika maizina'))).brightness,
+      Theme.of(tester.element(find.text('Maizina'))).brightness,
       Brightness.dark,
     );
+
+    await tester.tap(find.text('Araka ny fitaovana'));
+    await tester.pumpAndSettle();
+    expect(store.themeMode, ThemeMode.system);
+    expect(appThemeMode(), ThemeMode.system);
+  });
+
+  testWidgets('system mode follows the device brightness', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      MyApp(themeModeStore: _MemoryThemeModeStore(ThemeMode.system)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(Copy.settings));
+    await tester.pumpAndSettle();
+
+    final label = find.text('Araka ny fitaovana');
+    expect(Theme.of(tester.element(label)).brightness, Brightness.dark);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    expect(Theme.of(tester.element(label)).brightness, Brightness.light);
   });
 
   testWidgets('the first frame uses the initial theme mode', (tester) async {
