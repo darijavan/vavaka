@@ -136,7 +136,11 @@ class _TabButton extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(tab.icon, size: 22, color: color),
+                Icon(
+                  tab.icon,
+                  size: navigationIconSize(context, 22),
+                  color: color,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   tab.label,

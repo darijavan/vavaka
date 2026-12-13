@@ -52,6 +52,15 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final branded = title is BrandLockup;
+    final padding = MediaQuery.paddingOf(context);
+    final width = MediaQuery.sizeOf(context).width - padding.horizontal;
+    // Reserve matching space for the reader's two actions and back label.
+    final sideWidth = switch (leading) {
+      BackAction(label: != null) => (width / 3).clamp(104.0, 140.0),
+      _ when actions.length > 1 => 104.0,
+      _ => 60.0,
+    };
     return AppBar(
       backgroundColor: Colors.transparent,
       systemOverlayStyle:
@@ -66,12 +75,17 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: const SizedBox.expand(),
       ),
       automaticallyImplyLeading: false,
-      leadingWidth: 140,
+      leadingWidth: sideWidth,
       leading: leading == null
           ? null
           : Align(alignment: AlignmentDirectional.centerStart, child: leading),
-      titleSpacing: titleSpacing,
-      title: title,
+      titleSpacing: branded ? 0 : titleSpacing,
+      title: branded && actions.length > 1
+          ? SizedBox(
+              width: (width - 2 * sideWidth).clamp(0.0, width),
+              child: FittedBox(fit: BoxFit.scaleDown, child: title),
+            )
+          : title,
       actions: [...actions, const SizedBox(width: 8)],
     );
   }
@@ -82,12 +96,17 @@ class BrandLockup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = navigationIconSize(context, 22);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(7),
-          child: Image.asset('assets/images/logo.png', width: 22, height: 22),
+          child: Image.asset(
+            'assets/images/logo.png',
+            width: size,
+            height: size,
+          ),
         ),
         const SizedBox(width: 7),
         Flexible(
@@ -140,7 +159,11 @@ class BackAction extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.chevron_left, size: 24, color: color),
+                Icon(
+                  Icons.chevron_left,
+                  size: navigationIconSize(context, 24),
+                  color: color,
+                ),
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(

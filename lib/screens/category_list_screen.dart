@@ -28,12 +28,15 @@ class CategoryListScreen extends HookWidget {
     final settingsButton = IconButton(
       tooltip: Copy.settings,
       onPressed: () => context.go('/settings'),
-      icon: const Icon(Icons.settings_outlined, size: 20),
+      icon: Icon(
+        Icons.settings_outlined,
+        size: navigationIconSize(context, 20),
+      ),
     );
     final searchButton = IconButton(
       tooltip: Copy.searchPrayers,
       onPressed: () => context.go('/search'),
-      icon: const Icon(Icons.search, size: 22),
+      icon: Icon(Icons.search, size: navigationIconSize(context, 22)),
     );
 
     return VavakaScaffold(

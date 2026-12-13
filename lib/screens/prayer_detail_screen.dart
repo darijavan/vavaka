@@ -173,11 +173,15 @@ class PrayerDetailScreen extends HookWidget {
         actions: [
           if (prayer != null ||
               snapshot.connectionState != ConnectionState.done)
-            BookmarkStar(bookmarks: bookmarks, prayerId: prayerId),
+            BookmarkStar(
+              bookmarks: bookmarks,
+              prayerId: prayerId,
+              size: navigationIconSize(context, 24),
+            ),
           PopupMenuButton<void>(
             tooltip: Copy.moreOptions,
             enabled: prayer != null,
-            icon: const Icon(Icons.more_vert),
+            icon: Icon(Icons.more_vert, size: navigationIconSize(context, 24)),
             position: PopupMenuPosition.under,
             offset: const Offset(0, 12),
             color: colors.surface,

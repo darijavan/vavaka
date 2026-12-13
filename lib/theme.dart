@@ -221,3 +221,7 @@ bool get isDesktop =>
     defaultTargetPlatform == TargetPlatform.macOS ||
     defaultTargetPlatform == TargetPlatform.windows ||
     defaultTargetPlatform == TargetPlatform.linux;
+
+/// Keep navigation glyphs within a 48 px target with 8 px padding.
+double navigationIconSize(BuildContext context, double size) =>
+    MediaQuery.textScalerOf(context).scale(size).clamp(size, 32.0);
