@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../copy.dart';
 import '../theme.dart';
 import 'frosted_surface.dart';
+import 'text_overflows.dart';
 
 /// Lets content scroll behind the app bar and any floating bottom bar.
 /// The body builder receives padding for the bars and system UI.
@@ -152,22 +153,13 @@ class BackAction extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: style,
                         );
-                        // Measured as the Text draws it: merged with the
-                        // inherited style and in the current locale.
-                        final painter = TextPainter(
-                          text: TextSpan(
-                            text: label,
-                            style: DefaultTextStyle.of(
-                              context,
-                            ).style.merge(style),
-                          ),
-                          locale: Localizations.maybeLocaleOf(context),
+                        final overflows = textOverflows(
+                          context,
+                          label!,
+                          style,
+                          maxWidth: constraints.maxWidth,
                           maxLines: maxLines,
-                          textDirection: Directionality.of(context),
-                          textScaler: MediaQuery.textScalerOf(context),
-                        )..layout(maxWidth: constraints.maxWidth);
-                        final overflows = painter.didExceedMaxLines;
-                        painter.dispose();
+                        );
                         return overflows
                             ? Tooltip(
                                 message: label,

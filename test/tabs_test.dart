@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -200,6 +201,43 @@ void main() {
         .first;
     expect(tester.widget<BackdropFilter>(blur).enabled, isFalse);
     expect(tester.widget<Material>(surface).color!.a, 1);
+  });
+
+  testWidgets('a tab label cut off by a large text size shows in a tooltip', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
+    await tester.pumpAndSettle();
+    // The test font's wide glyphs fit "Tiana" only at the default size.
+    expect(find.byTooltip('Tiana'), findsNothing);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Tiana'), findsOneWidget);
+
+    // Desktop: hovering the tab shows it.
+    final icon = find.descendant(
+      of: tabBar,
+      matching: find.byIcon(Icons.star_border),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(icon));
+    await tester.pumpAndSettle();
+    expect(find.text('Tiana'), findsNWidgets(2));
+    await mouse.removePointer();
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('Tiana'), findsOneWidget);
+
+    // Touch: long-pressing anywhere on the tab shows it.
+    await tester.longPress(icon);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Tiana'), findsNWidgets(2));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
   });
 
   testWidgets('favorites tab lists bookmarked prayers', (tester) async {

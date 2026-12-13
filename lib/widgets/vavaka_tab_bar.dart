@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'frosted_surface.dart';
+import 'text_overflows.dart';
 
 class VavakaTab {
   const VavakaTab(this.label, this.icon);
@@ -18,6 +19,7 @@ const vavakaTabs = [
 ];
 
 const _tabBarRadius = BorderRadius.all(Radius.circular(39));
+const _tabPadding = 6.0;
 const _tabHighlightRadius = BorderRadius.all(Radius.circular(27));
 
 /// Floating pill tab bar from the Figma "TabBar" component.
@@ -112,7 +114,14 @@ class _TabButton extends StatelessWidget {
     final colors = VavakaColors.of(context);
     // textMuted is too faint for 10–11 pt labels (WCAG AA wants 4.5:1).
     final color = selected ? colors.tabSelected : colors.textSecondary;
-    return Semantics(
+    final labelStyle = TextStyle(
+      // 10 pt fits every label on phones; desktop has room for more.
+      fontSize: isDesktop ? 11 : 10,
+      letterSpacing: 0.1,
+      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      color: color,
+    );
+    final button = Semantics(
       selected: selected,
       button: true,
       child: Material(
@@ -121,7 +130,7 @@ class _TabButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: _tabHighlightRadius,
           child: Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(_tabPadding),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -131,19 +140,30 @@ class _TabButton extends StatelessWidget {
                   tab.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    // 10 pt fits every label on phones; desktop has room for more.
-                    fontSize: isDesktop ? 11 : 10,
-                    letterSpacing: 0.1,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: color,
-                  ),
+                  style: labelStyle,
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+    // A label cut off at a large text size shows in full in a tooltip, on
+    // hover or long-press anywhere on the tab.
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          textOverflows(
+            context,
+            tab.label,
+            labelStyle,
+            maxWidth: constraints.maxWidth - 2 * _tabPadding,
+          )
+          ? Tooltip(
+              message: tab.label,
+              excludeFromSemantics: true,
+              child: button,
+            )
+          : button,
     );
   }
 }
