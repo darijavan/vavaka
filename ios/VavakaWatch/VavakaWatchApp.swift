@@ -27,7 +27,7 @@ struct VavakaWatchApp: App {
           // By value, like every screen here, so they share `path`.
           NavigationLink(value: Screen.counter) {
             HStack(spacing: 10) {
-              RoseView(count: counter.count, animated: false)
+              RoseView(count: counter.count, animated: false, icon: true)
                 .frame(width: 40, height: 40)
               VStack(alignment: .leading, spacing: 2) {
                 Text("Alláh-u-Abhá")
