@@ -79,6 +79,21 @@ void main() {
     },
   );
 
+  testWidgets('wide screen brand starts at the list pane edge', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
+    await tester.pumpAndSettle();
+
+    final brand = find.byType(BrandLockup);
+    final bar = find.ancestor(of: brand, matching: find.byType(AppBar));
+    // Like before the phone centering: 16px in, as the theme sets it.
+    expect(tester.getRect(brand).left, 16);
+    expect(tester.getSize(bar).width, lessThan(1440));
+  });
+
   for (final width in [390.0, 1194.0]) {
     testWidgets('tab bar floats and leaves the last row reachable at $width', (
       tester,
