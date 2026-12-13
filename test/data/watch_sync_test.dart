@@ -128,6 +128,21 @@ void main() {
       ['a', 'b'],
       ['b'],
     ]);
+
+    // Delivered together when the phone app launches: none may be lost.
+    await Future.wait([
+      fromWatch('setBookmark', {'id': 'c', 'saved': true}),
+      fromWatch('setBookmark', {'id': 'd', 'saved': true}),
+      fromWatch('setBookmark', {'id': 'd', 'saved': false}),
+      fromWatch('setBookmark', {'id': 'c', 'saved': false}),
+      fromWatch('setBookmark', {'id': 'c', 'saved': true}),
+    ]);
+    await pumpEventQueue();
+    expect(bookmarks.value, {'b', 'c'});
+    expect(await SharedPreferencesBookmarkStore().loadBookmarkedIds(), {
+      'b',
+      'c',
+    });
   });
 
   test('sends nothing when a list failed to load', () async {

@@ -3,9 +3,12 @@ import WatchKit
 
 /// The bundled prayers by id, with their category name, in dataset order.
 struct PrayerIndex {
-  struct Entry {
+  struct Entry: Hashable {
     let prayer: Prayer
     let category: String
+
+    static func == (a: Entry, b: Entry) -> Bool { a.prayer.id == b.prayer.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(prayer.id) }
   }
 
   private let entries: [String: Entry]
@@ -58,9 +61,8 @@ struct PrayerListView: View {
         .padding(.horizontal)
       } else {
         List(entries, id: \.prayer.id) { entry in
-          NavigationLink {
-            ReaderView(entry: entry)
-          } label: {
+          // By value, so removing the open prayer from Tiana doesn't close it.
+          NavigationLink(value: entry) {
             VStack(alignment: .leading, spacing: 4) {
               Text(entry.prayer.title)
                 .font(.system(.headline, design: .serif))
@@ -75,6 +77,7 @@ struct PrayerListView: View {
       }
     }
     .navigationTitle(title)
+    .navigationDestination(for: PrayerIndex.Entry.self) { ReaderView(entry: $0) }
   }
 }
 

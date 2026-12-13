@@ -116,18 +116,23 @@ final class PhoneSync: NSObject, ObservableObject {
     sendPending()
   }
 
-  /// Queues each pending change for the phone, unless already queued. The
-  /// phone applies a change twice harmlessly, so every launch sends them
-  /// again until the phone's lists agree.
+  /// Queues each pending change for the phone, replacing a queued opposite
+  /// one for the same prayer. The phone applies a change twice harmlessly, so
+  /// every launch sends them again until the phone's lists agree.
   private func sendPending() {
     let session = WCSession.default
     guard started, session.activationState == .activated else { return }
-    let queued = session.outstandingUserInfoTransfers.map(\.userInfo)
+    let queued = session.outstandingUserInfoTransfers
     for (id, saved) in pending {
-      let edit: [String: Any] = ["id": id, "saved": saved]
-      if !queued.contains(where: { NSDictionary(dictionary: $0).isEqual(to: edit) }) {
-        session.transferUserInfo(edit)
+      var alreadyQueued = false
+      for transfer in queued where transfer.userInfo["id"] as? String == id {
+        if transfer.userInfo["saved"] as? Bool == saved {
+          alreadyQueued = true
+        } else {
+          transfer.cancel()
+        }
       }
+      if !alreadyQueued { session.transferUserInfo(["id": id, "saved": saved]) }
     }
   }
 

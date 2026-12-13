@@ -38,7 +38,7 @@ struct VavakaWatchApp: App {
           let saved = prayers.saved(phone.bookmarks)
           NavigationLink {
             PrayerListView(title: "Tiana", entries: saved, emptyIcon: "star",
-                           emptyText: "Tahirizo vavaka amin'ny iPhone dia hiseho eto izy.")
+                           emptyText: "Tahirizo vavaka dia hiseho eto izy.")
           } label: {
             MenuRow(icon: "star", title: "Tiana", value: "\(saved.count)")
           }
@@ -58,9 +58,10 @@ struct VavakaWatchApp: App {
         }
         .navigationTitle("Vavaka")
         // W07: a reminder from the phone, tapped on the watch, opens its prayer.
-        .navigationDestination(item: $opener.prayerId) { id in
-          prayers.entries([id]).first.map { ReaderView(entry: $0) }
-        }
+        .navigationDestination(item: Binding(
+          get: { opener.prayerId.flatMap { prayers.entries([$0]).first } },
+          set: { opener.prayerId = $0?.prayer.id }
+        )) { ReaderView(entry: $0) }
       }
       .tint(VavakaColor.accent)
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
@@ -109,7 +110,8 @@ private struct MenuRow: View {
 
 /// Opens the prayer of a reminder notification tapped on the watch. The
 /// iPhone's reminders reach the watch when the phone is locked; the prayer id
-/// is the `payload` that `lib/data/notification_scheduler.dart` sets.
+/// is the `payload` that `lib/data/notification_scheduler.dart` sets. A prayer
+/// this watch doesn't have just opens the app.
 @MainActor
 final class ReminderOpener: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
   static let shared = ReminderOpener()
@@ -118,7 +120,8 @@ final class ReminderOpener: NSObject, ObservableObject, UNUserNotificationCenter
   nonisolated func userNotificationCenter(
     _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
   ) async {
-    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+    // The notification itself, or its "Sokafy" button.
+    guard [UNNotificationDefaultActionIdentifier, "open"].contains(response.actionIdentifier),
           let id = response.notification.request.content.userInfo["payload"] as? String
     else { return }
     await MainActor.run { prayerId = id }

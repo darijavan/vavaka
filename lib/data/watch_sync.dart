@@ -66,15 +66,23 @@ class WatchSync {
         );
   }
 
-  Future<void> _receive(MethodCall call) async {
+  /// The watch's edits, applied one at a time: saving reads and writes the
+  /// whole list, so two at once could lose one.
+  Future<void> _edits = Future.value();
+
+  Future<void> _receive(MethodCall call) {
     if (call.method != 'setBookmark') throw MissingPluginException();
-    // Native sends these only after the first update, so the lists have loaded.
-    if (call.arguments case {
-      'id': final String id,
-      'saved': final bool saved,
-    }) {
-      await _bookmarks.setBookmarked(id, bookmarked: saved);
-    }
+    final edit = _edits.then((_) async {
+      // Native sends these only after the first update, so the lists have loaded.
+      if (call.arguments case {
+        'id': final String id,
+        'saved': final bool saved,
+      }) {
+        await _bookmarks.setBookmarked(id, bookmarked: saved);
+      }
+    });
+    _edits = edit.catchError((Object _) {});
+    return edit;
   }
 
   void dispose() {
