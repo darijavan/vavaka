@@ -40,6 +40,45 @@ void main() {
   Finder tabLabel(String label) =>
       find.descendant(of: tabBar, matching: find.text(label));
 
+  testWidgets(
+    'phone brand stays centered and navigation icons follow text size',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 720);
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
+      await tester.pumpAndSettle();
+
+      final brand = find.byType(BrandLockup);
+      final icons = [
+        find.byIcon(Icons.settings_outlined),
+        find.byIcon(Icons.search),
+        find.byIcon(Icons.schedule),
+        find.descendant(of: brand, matching: find.byType(Image)),
+      ];
+      expect(tester.getCenter(brand).dx, closeTo(160, 0.01));
+      final sizes = icons.map((icon) => tester.getSize(icon).width).toList();
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      await tester.pumpAndSettle();
+
+      expect(tester.getCenter(brand).dx, closeTo(160, 0.01));
+      for (final (index, icon) in icons.indexed) {
+        expect(tester.getSize(icon).width, greaterThan(sizes[index]));
+        expect(tester.getSize(icon).width, lessThanOrEqualTo(32));
+      }
+      expect(
+        tester.getRect(icons.first).right,
+        lessThan(tester.getRect(brand).left),
+      );
+      expect(
+        tester.getRect(icons[1]).left,
+        greaterThan(tester.getRect(brand).right),
+      );
+    },
+  );
+
   for (final width in [390.0, 1194.0]) {
     testWidgets('tab bar floats and leaves the last row reachable at $width', (
       tester,
