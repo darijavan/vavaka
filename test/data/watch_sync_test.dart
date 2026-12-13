@@ -32,8 +32,11 @@ void main() {
       'bookmarked_prayer_ids': ['b', 'a'],
       'recent_prayer_ids': ['r2', 'r1'],
       'daily_reminders': [
-        const Reminder(hour: 6, minute: 30, prayer: (id: 'p', title: 'T'))
-            .encode(),
+        const Reminder(
+          hour: 6,
+          minute: 30,
+          prayer: (id: 'p', title: 'T'),
+        ).encode(),
       ],
     });
     final bookmarks = Bookmarks(SharedPreferencesBookmarkStore());
@@ -52,7 +55,14 @@ void main() {
         'bookmarks': ['a', 'b'],
         'recents': ['r2', 'r1'],
         'reminders': [
-          '{"hour":6,"minute":30,"enabled":true,"prayerId":"p","prayerTitle":"T"}',
+          {
+            'hour': 6,
+            'minute': 30,
+            'enabled': true,
+            'label': '',
+            'prayerId': 'p',
+            'weekdays': [1, 2, 3, 4, 5, 6, 7],
+          },
         ],
       },
     ]);
@@ -61,10 +71,37 @@ void main() {
     await pumpEventQueue();
     expect((sent.last! as Map)['bookmarks'], ['a', 'b', 'c']);
 
+    await reminders.add(20, 0, label: 'Hariva', days: Reminder.dayBit(5));
+    await pumpEventQueue();
+    expect((sent.last! as Map)['reminders'], [
+      isA<Map>(),
+      {
+        'hour': 20,
+        'minute': 0,
+        'enabled': true,
+        'label': 'Hariva',
+        'weekdays': [5],
+      },
+    ]);
+
     sync.dispose();
     await recents.add('r3');
     await pumpEventQueue();
-    expect(sent, hasLength(2), reason: 'nothing after dispose');
+    expect(sent, hasLength(3), reason: 'nothing after dispose');
+  });
+
+  test('sends nothing when a list failed to load', () async {
+    SharedPreferences.setMockInitialValues({});
+    final bookmarks = Bookmarks(FailingBookmarkStore());
+    final sync = WatchSync(
+      bookmarks,
+      RecentPrayers(SharedPreferencesRecentStore()),
+      Reminders(SharedPreferencesReminderStore(), FakeScheduler()),
+    );
+    addTearDown(sync.dispose);
+    await pumpEventQueue();
+    expect(bookmarks.value, isEmpty);
+    expect(sent, isEmpty, reason: "an empty list would wipe the watch's copy");
   });
 
   test('ignores a platform without the channel', () async {
@@ -76,6 +113,21 @@ void main() {
       Reminders(SharedPreferencesReminderStore(), FakeScheduler()),
     );
     addTearDown(sync.dispose);
-    await pumpEventQueue();
+    // A MissingPluginException escaping here would fail the test.
+    await expectLater(pumpEventQueue(), completes);
   });
+}
+
+class FailingBookmarkStore implements BookmarkStore {
+  @override
+  Future<Set<String>> loadBookmarkedIds() async => throw Exception('disk');
+
+  @override
+  Future<bool> isBookmarked(String prayerId) async => false;
+
+  @override
+  Future<void> setBookmarked(
+    String prayerId, {
+    required bool bookmarked,
+  }) async {}
 }

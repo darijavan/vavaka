@@ -3,9 +3,13 @@ import SwiftUI
 @main
 struct VavakaWatchApp: App {
   @StateObject private var counter = CounterStore()
-  @StateObject private var phone = PhoneSync()
+  @ObservedObject private var phone = PhoneSync.shared
   private let prayers = PrayerIndex((try? PrayerLibrary.load()) ?? [])
   @Environment(\.scenePhase) private var scenePhase
+
+  init() {
+    PhoneSync.shared.start()
+  }
 
   var body: some Scene {
     WindowGroup {
@@ -52,10 +56,13 @@ struct VavakaWatchApp: App {
         .navigationTitle("Vavaka")
       }
       .tint(VavakaColor.accent)
-      .task { phone.start() }
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
         counter.refreshDay()
       }
+    }
+    // Wakes the app for what the phone sent while it was closed.
+    .backgroundTask(.watchConnectivity) {
+      await PhoneSync.shared.receivePending()
     }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { counter.refreshDay() }
@@ -63,11 +70,13 @@ struct VavakaWatchApp: App {
   }
 }
 
-/// Watch/MenuRow: an icon, a title and a value on the right.
+/// Watch/MenuRow: an icon, a title and a value on the right; at accessibility
+/// text sizes the value moves under the title so neither is cut off.
 private struct MenuRow: View {
   let icon: String
   let title: String
   let value: String
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     HStack(spacing: 8) {
@@ -75,12 +84,17 @@ private struct MenuRow: View {
         .foregroundStyle(VavakaColor.accent)
         .frame(width: 22)
         .accessibilityHidden(true)
-      Text(title)
-        .font(.headline)
-      Spacer()
-      Text(value)
-        .font(.footnote)
-        .foregroundStyle(VavakaColor.textSecondary)
+      let layout = typeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+        : AnyLayout(HStackLayout(spacing: 8))
+      layout {
+        Text(title)
+          .font(.headline)
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+        Text(value)
+          .font(.footnote)
+          .foregroundStyle(VavakaColor.textSecondary)
+      }
     }
     .accessibilityElement(children: .combine)
   }

@@ -1,8 +1,7 @@
 import Foundation
 import WatchConnectivity
 
-/// A reminder as the Flutter app stores it: mirrors `Reminder.decode` in
-/// `lib/data/reminders.dart`.
+/// A reminder as `lib/data/watch_sync.dart` sends it.
 struct SyncedReminder: Codable, Equatable {
   static let everyDay = 0x7F
 
@@ -14,25 +13,25 @@ struct SyncedReminder: Codable, Equatable {
   /// One bit per weekday it rings on, Monday first.
   let days: Int
 
-  /// Parses `Reminder.encode` JSON, which `lib/data/watch_sync.dart` sends.
-  static func decode(_ value: String) -> SyncedReminder? {
-    guard let data = value.data(using: .utf8),
-          let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-          let hour = json["hour"] as? Int, let minute = json["minute"] as? Int,
-          let enabled = json["enabled"] as? Bool,
-          (0...23).contains(hour), (0...59).contains(minute) else { return nil }
-    // Like the Dart parser, a field of the wrong type rejects the reminder.
-    guard json["label"].map({ $0 is String }) ?? true,
-          json["prayerId"].map({ $0 is String }) ?? true else { return nil }
-    var days = everyDay
-    if let value = json["days"] {
-      guard let weekdays = value as? [Int], !weekdays.isEmpty,
-            weekdays.allSatisfy((1...7).contains) else { return nil }
-      days = weekdays.reduce(0) { $0 | 1 << ($1 - 1) }
-    }
-    return SyncedReminder(hour: hour, minute: minute, enabled: enabled,
-                          label: json["label"] as? String ?? "",
-                          prayerId: json["prayerId"] as? String, days: days)
+  /// Reads one reminder map; nil if a field is missing or out of range.
+  init?(_ map: [String: Any]) {
+    guard let hour = map["hour"] as? Int, (0...23).contains(hour),
+          let minute = map["minute"] as? Int, (0...59).contains(minute),
+          let enabled = map["enabled"] as? Bool,
+          let weekdays = map["weekdays"] as? [Int], !weekdays.isEmpty,
+          weekdays.allSatisfy((1...7).contains) else { return nil }
+    self.init(hour: hour, minute: minute, enabled: enabled,
+              label: map["label"] as? String ?? "", prayerId: map["prayerId"] as? String,
+              days: weekdays.reduce(0) { $0 | 1 << ($1 - 1) })
+  }
+
+  init(hour: Int, minute: Int, enabled: Bool, label: String, prayerId: String?, days: Int) {
+    self.hour = hour
+    self.minute = minute
+    self.enabled = enabled
+    self.label = label
+    self.prayerId = prayerId
+    self.days = days
   }
 
   /// Whether it rings on `weekday`, a `Calendar` weekday (Sunday is 1).
@@ -55,7 +54,7 @@ struct PhoneState: Codable, Equatable {
   init(context: [String: Any]) {
     bookmarks = context["bookmarks"] as? [String] ?? []
     recents = context["recents"] as? [String] ?? []
-    reminders = (context["reminders"] as? [String] ?? []).compactMap(SyncedReminder.decode)
+    reminders = (context["reminders"] as? [[String: Any]] ?? []).compactMap(SyncedReminder.init)
   }
 
   /// The enabled reminder that rings next after `now`, and when.
@@ -92,10 +91,26 @@ final class PhoneSync: NSObject, ObservableObject {
       .flatMap { try? JSONDecoder().decode(PhoneState.self, from: $0) } ?? PhoneState()
   }
 
+  static let shared = PhoneSync()
+  private var started = false
+
   func start() {
-    guard WCSession.isSupported() else { return }
+    guard !started, WCSession.isSupported() else { return }
+    started = true
     WCSession.default.delegate = self
     WCSession.default.activate()
+  }
+
+  /// For a WatchConnectivity background task: waits, up to 10 seconds, until
+  /// what the phone sent while the app was closed has been applied.
+  func receivePending() async {
+    start()
+    for _ in 0..<50 {
+      let session = WCSession.default
+      if session.activationState == .activated, !session.hasContentPending { break }
+      try? await Task.sleep(for: .milliseconds(200))
+    }
+    await Task.yield()  // Let a delivered context reach `apply`.
   }
 
   func apply(_ new: PhoneState) {

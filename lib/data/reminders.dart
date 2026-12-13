@@ -207,9 +207,16 @@ class Reminders extends ValueNotifier<List<Reminder>?> {
   Reminders(this._store, this._scheduler) : super(null) {
     _pendingUpdate = _store.loadReminders().then<void>(
       (reminders) => value = List.unmodifiable(_sorted(reminders)),
-      onError: (Object _) => value = const [],
+      onError: (Object _) {
+        loadFailed = true;
+        value = const [];
+      },
     );
   }
+
+  /// Whether the saved reminders could not be read, so [value] is not the
+  /// real list.
+  bool loadFailed = false;
 
   /// iOS keeps at most 64 pending notifications; the cap applies everywhere
   /// so reminders behave the same on every device.

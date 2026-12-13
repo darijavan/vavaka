@@ -36,11 +36,26 @@ class WatchSync {
     // Wait until all three have loaded, so the watch never gets empty lists
     // that are only still loading.
     if (bookmarks == null || recents == null || reminders == null) return;
+    // A list that failed to load reads as empty: sending it would wipe the
+    // watch's copy, so keep that copy until the next launch.
+    if (_bookmarks.loadFailed || _recents.loadFailed || _reminders.loadFailed) {
+      return;
+    }
     _channel
         .invokeMethod<void>('update', {
           'bookmarks': bookmarks.toList()..sort(),
           'recents': recents,
-          'reminders': [for (final reminder in reminders) reminder.encode()],
+          'reminders': [
+            for (final reminder in reminders)
+              {
+                'hour': reminder.hour,
+                'minute': reminder.minute,
+                'enabled': reminder.enabled,
+                'label': reminder.label,
+                if (reminder.prayer case final prayer?) 'prayerId': prayer.id,
+                'weekdays': reminder.weekdays,
+              },
+          ],
         })
         .then<void>(
           (_) {},

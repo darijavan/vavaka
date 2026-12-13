@@ -13,26 +13,27 @@ final class PhoneSyncTests: XCTestCase {
     calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: hour, minute: minute))!
   }
 
-  func testDecodesTheReminderJson() {
+  func testReadsReminderMaps() {
     XCTAssertEqual(
-      SyncedReminder.decode(#"{"hour":6,"minute":30,"enabled":true,"label":"Maraina","prayerId":"maraina-01","prayerTitle":"Nifoha","days":[1,3]}"#),
+      SyncedReminder(["hour": 6, "minute": 30, "enabled": true, "label": "Maraina",
+                      "prayerId": "maraina-01", "weekdays": [1, 3]]),
       SyncedReminder(hour: 6, minute: 30, enabled: true, label: "Maraina", prayerId: "maraina-01", days: 0b101))
     XCTAssertEqual(
-      SyncedReminder.decode(#"{"hour":20,"minute":0,"enabled":false}"#),
+      SyncedReminder(["hour": 20, "minute": 0, "enabled": false, "label": "",
+                      "weekdays": [1, 2, 3, 4, 5, 6, 7]]),
       SyncedReminder(hour: 20, minute: 0, enabled: false, label: "", prayerId: nil, days: 0x7F))
-    XCTAssertNil(SyncedReminder.decode(#"{"hour":24,"minute":0,"enabled":true}"#))
-    XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":[]}"#))
-    XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":[8]}"#))
-    XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":["1"]}"#))
-    XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"label":3}"#))
-    XCTAssertNil(SyncedReminder.decode("{broken"))
-    XCTAssertNil(SyncedReminder.decode("6:30"))
+    let valid: [String: Any] = ["hour": 6, "minute": 0, "enabled": true, "weekdays": [1]]
+    XCTAssertNotNil(SyncedReminder(valid))
+    for (key, bad) in [("hour", 24), ("minute", -1), ("weekdays", []), ("weekdays", [8])] as [(String, Any)] {
+      XCTAssertNil(SyncedReminder(valid.merging([key: bad]) { $1 }), "\(key): \(bad)")
+    }
+    XCTAssertNil(SyncedReminder(valid.filter { $0.key != "enabled" }))
   }
 
   func testReadsTheContextAndSkipsBadReminders() {
     let state = PhoneState(context: [
       "bookmarks": ["b"], "recents": ["r2", "r1"],
-      "reminders": [#"{"hour":6,"minute":0,"enabled":true}"#, "nonsense"],
+      "reminders": [["hour": 6, "minute": 0, "enabled": true, "weekdays": [1]], ["hour": "6"]],
     ])
     XCTAssertEqual(state.bookmarks, ["b"])
     XCTAssertEqual(state.recents, ["r2", "r1"])
@@ -80,7 +81,7 @@ final class PhoneSyncTests: XCTestCase {
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
 
-    let state = PhoneState(context: ["bookmarks": ["maraina-01"], "reminders": [#"{"hour":6,"minute":0,"enabled":true}"#]])
+    let state = PhoneState(context: ["bookmarks": ["maraina-01"], "reminders": [["hour": 6, "minute": 0, "enabled": true, "weekdays": [1]]]])
     PhoneSync(defaults: defaults).apply(state)
     XCTAssertEqual(PhoneSync(defaults: defaults).state, state)
   }

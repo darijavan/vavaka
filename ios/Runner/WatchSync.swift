@@ -1,6 +1,7 @@
 import Flutter
 import Foundation
 import WatchConnectivity
+import os
 
 /// Sends the saved prayers, recent prayers and reminders to the watch app.
 ///
@@ -13,6 +14,8 @@ final class WatchSync: NSObject, WCSessionDelegate {
   /// The last state from the app, and the last one sent to the watch.
   private var latest: [String: Any]?
   private var sent: NSDictionary?
+  private var retryScheduled = false
+  private let log = Logger(subsystem: "com.darijavan.vavaka", category: "watch-sync")
 
   func start(messenger: FlutterBinaryMessenger) {
     guard WCSession.isSupported() else { return }
@@ -42,13 +45,29 @@ final class WatchSync: NSObject, WCSessionDelegate {
       try session.updateApplicationContext(latest)
       sent = latest as NSDictionary
     } catch {
-      // Sent again on the next change, or when the watch app is installed.
+      log.error("Could not send to the watch: \(error.localizedDescription, privacy: .public)")
+      retry()
+    }
+  }
+
+  /// Tries again in a minute, unless a change or the watch sends it sooner.
+  private func retry() {
+    guard !retryScheduled else { return }
+    retryScheduled = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
+      self.retryScheduled = false
+      self.push()
     }
   }
 
   func session(
     _ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?
   ) {
+    if let error {
+      log.error("Watch session did not activate: \(error.localizedDescription, privacy: .public)")
+      DispatchQueue.main.asyncAfter(deadline: .now() + 60) { session.activate() }
+      return
+    }
     push()
   }
 
