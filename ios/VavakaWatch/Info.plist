@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The complications open the app with vavaka-watch://counter and vavaka-watch://prayer/<id>. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.darijavan.vavaka.watchkitapp</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>vavaka-watch</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
