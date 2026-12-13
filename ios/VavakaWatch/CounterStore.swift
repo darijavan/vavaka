@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 
 /// What a count reached, for the haptic and animation that mark it.
 enum CounterEvent: Equatable {
@@ -19,7 +20,7 @@ final class CounterStore: ObservableObject {
   private static let countKey = "counter.count"
   private static let dayKey = "counter.day"
 
-  init(defaults: UserDefaults = .standard, now: @escaping () -> Date = Date.init) {
+  init(defaults: UserDefaults = AppGroup.defaults, now: @escaping () -> Date = Date.init) {
     self.defaults = defaults
     self.now = now
     refreshDay()
@@ -49,21 +50,28 @@ final class CounterStore: ObservableObject {
 
   /// Starts a new day's count once the saved one is from another day.
   func refreshDay() {
-    let today = Self.day(of: now())
-    if defaults.string(forKey: Self.dayKey) == today {
-      count = min(max(defaults.integer(forKey: Self.countKey), 0), Self.goal)
+    if defaults.string(forKey: Self.dayKey) == Self.day(of: now()) {
+      count = Self.count(in: defaults, on: now())
     } else {
       save(0)
     }
+  }
+
+  /// The count saved for `date`'s day: 0 if the saved one is from another day.
+  /// For the complications, which only read it.
+  nonisolated static func count(in defaults: UserDefaults, on date: Date) -> Int {
+    guard defaults.string(forKey: dayKey) == day(of: date) else { return 0 }
+    return min(max(defaults.integer(forKey: countKey), 0), goal)
   }
 
   private func save(_ value: Int) {
     count = value
     defaults.set(value, forKey: Self.countKey)
     defaults.set(Self.day(of: now()), forKey: Self.dayKey)
+    WidgetCenter.shared.reloadAllTimelines()
   }
 
-  private static func day(of date: Date) -> String {
+  nonisolated private static func day(of date: Date) -> String {
     let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
     return "\(c.year!)-\(c.month!)-\(c.day!)"
   }

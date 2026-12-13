@@ -75,6 +75,15 @@ struct VavakaWatchApp: App {
         if let entry = prayers.entries([id]).first { path = NavigationPath([entry]) }
         opener.prayerId = nil
       }
+      // W08: a complication opens the counter, or its reminder's prayer.
+      .onOpenURL { url in
+        guard url.scheme == "vavaka-watch" else { return }
+        if url.host == "counter" {
+          path = NavigationPath([Screen.counter])
+        } else if url.host == "prayer", let entry = prayers.entries([url.lastPathComponent]).first {
+          path = NavigationPath([entry])
+        }
+      }
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
         counter.refreshDay()
       }

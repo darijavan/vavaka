@@ -1,5 +1,6 @@
 import Foundation
 import WatchConnectivity
+import WidgetKit
 
 /// A reminder as `lib/data/watch_sync.dart` sends it.
 struct SyncedReminder: Codable, Equatable {
@@ -100,12 +101,18 @@ final class PhoneSync: NSObject, ObservableObject {
   private static let stateKey = "phone.state"
   private static let pendingKey = "phone.pendingEdits"
 
-  init(defaults: UserDefaults = .standard) {
+  init(defaults: UserDefaults = AppGroup.defaults) {
     self.defaults = defaults
-    state = defaults.data(forKey: Self.stateKey)
-      .flatMap { try? JSONDecoder().decode(PhoneState.self, from: $0) } ?? PhoneState()
+    state = Self.savedState(in: defaults)
     pending = defaults.data(forKey: Self.pendingKey)
       .flatMap { try? JSONDecoder().decode([String: Edit].self, from: $0) } ?? [:]
+  }
+
+  /// The last state from the phone, as saved. For the complications, which
+  /// only read it.
+  nonisolated static func savedState(in defaults: UserDefaults) -> PhoneState {
+    defaults.data(forKey: stateKey)
+      .flatMap { try? JSONDecoder().decode(PhoneState.self, from: $0) } ?? PhoneState()
   }
 
   /// The saved prayer ids, with the watch's own changes.
@@ -184,6 +191,7 @@ final class PhoneSync: NSObject, ObservableObject {
     guard new != state else { return }
     state = new
     defaults.set(try? JSONEncoder().encode(new), forKey: Self.stateKey)
+    WidgetCenter.shared.reloadAllTimelines()
   }
 }
 

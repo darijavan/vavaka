@@ -25,6 +25,7 @@ data/
 lib/                      # Flutter app: screens/, widgets/, data/, theme.dart (design tokens)
 assets/                   # bundled fonts and the brand logo
 ios/VavakaWatch/          # native SwiftUI Apple Watch app, embedded in the iOS app; bundles data/ JSON
+ios/VavakaWatchWidgets/   # its watch face complications (WidgetKit extension; shares data through an App Group)
 ios/VavakaWatchTests/     # its unit tests (scheme VavakaWatch, run on a watch simulator)
 test/                     # widget and unit tests
 scripts/normalize.py      # regenerates prayers.json / index.json from the Markdown

@@ -86,7 +86,9 @@ The Apple Watch app is native SwiftUI in `ios/VavakaWatch` (Flutter does not run
 the same `data/` JSON, copied into its bundle at build time. Saved prayers, recent prayers and reminders
 reach it from `lib/data/watch_sync.dart`, through the `vavaka/watch` method channel to
 `ios/Runner/WatchSync.swift`, which sends them over WatchConnectivity to
-`ios/VavakaWatch/PhoneSync.swift`. CI does not build it: on a Mac, run its
+`ios/VavakaWatch/PhoneSync.swift`. Its complications (`ios/VavakaWatchWidgets`, a WidgetKit
+extension) read the counter and the phone's reminders from the App Group
+`group.com.darijavan.vavaka`. CI does not build it: on a Mac, run its
 tests with `xcodebuild test -project ios/Runner.xcodeproj -scheme VavakaWatch -destination
 'platform=watchOS Simulator,name=Apple Watch Series 12 (46mm)'`. Because the iOS app embeds it,
 `flutter build ios --simulator` needs a simulator: pass `-d <device id>`.
