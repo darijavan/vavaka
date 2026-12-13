@@ -13,16 +13,13 @@ final class PhoneSyncTests: XCTestCase {
     calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: hour, minute: minute))!
   }
 
-  func testDecodesTheJsonAndOlderFormats() {
+  func testDecodesTheReminderJson() {
     XCTAssertEqual(
       SyncedReminder.decode(#"{"hour":6,"minute":30,"enabled":true,"label":"Maraina","prayerId":"maraina-01","prayerTitle":"Nifoha","days":[1,3]}"#),
       SyncedReminder(hour: 6, minute: 30, enabled: true, label: "Maraina", prayerId: "maraina-01", days: 0b101))
     XCTAssertEqual(
       SyncedReminder.decode(#"{"hour":20,"minute":0,"enabled":false}"#),
       SyncedReminder(hour: 20, minute: 0, enabled: false, label: "", prayerId: nil, days: 0x7F))
-    XCTAssertEqual(
-      SyncedReminder.decode("07:15:1:a: b"),
-      SyncedReminder(hour: 7, minute: 15, enabled: true, label: "a: b", prayerId: nil, days: 0x7F))
     XCTAssertNil(SyncedReminder.decode(#"{"hour":24,"minute":0,"enabled":true}"#))
     XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":[]}"#))
     XCTAssertNil(SyncedReminder.decode(#"{"hour":6,"minute":0,"enabled":true,"days":[8]}"#))
@@ -35,7 +32,7 @@ final class PhoneSyncTests: XCTestCase {
   func testReadsTheContextAndSkipsBadReminders() {
     let state = PhoneState(context: [
       "bookmarks": ["b"], "recents": ["r2", "r1"],
-      "reminders": ["06:00:1", "nonsense"],
+      "reminders": [#"{"hour":6,"minute":0,"enabled":true}"#, "nonsense"],
     ])
     XCTAssertEqual(state.bookmarks, ["b"])
     XCTAssertEqual(state.recents, ["r2", "r1"])
@@ -83,7 +80,7 @@ final class PhoneSyncTests: XCTestCase {
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
 
-    let state = PhoneState(context: ["bookmarks": ["maraina-01"], "reminders": ["06:00:1"]])
+    let state = PhoneState(context: ["bookmarks": ["maraina-01"], "reminders": [#"{"hour":6,"minute":0,"enabled":true}"#]])
     PhoneSync(defaults: defaults).apply(state)
     XCTAssertEqual(PhoneSync(defaults: defaults).state, state)
   }

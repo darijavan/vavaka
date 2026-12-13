@@ -14,34 +14,25 @@ struct SyncedReminder: Codable, Equatable {
   /// One bit per weekday it rings on, Monday first.
   let days: Int
 
-  /// Parses the JSON the app writes, or the older `HH:MM:1` with an optional
-  /// label after the third colon.
+  /// Parses `Reminder.encode` JSON, which `lib/data/watch_sync.dart` sends.
   static func decode(_ value: String) -> SyncedReminder? {
-    if value.hasPrefix("{") {
-      guard let data = value.data(using: .utf8),
-            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let hour = json["hour"] as? Int, let minute = json["minute"] as? Int,
-            let enabled = json["enabled"] as? Bool,
-            (0...23).contains(hour), (0...59).contains(minute) else { return nil }
-      // Like the Dart parser, a field of the wrong type rejects the reminder.
-      guard json["label"].map({ $0 is String }) ?? true,
-            json["prayerId"].map({ $0 is String }) ?? true else { return nil }
-      var days = everyDay
-      if let value = json["days"] {
-        guard let weekdays = value as? [Int], !weekdays.isEmpty,
-              weekdays.allSatisfy((1...7).contains) else { return nil }
-        days = weekdays.reduce(0) { $0 | 1 << ($1 - 1) }
-      }
-      return SyncedReminder(hour: hour, minute: minute, enabled: enabled,
-                            label: json["label"] as? String ?? "",
-                            prayerId: json["prayerId"] as? String, days: days)
-    }
-    let parts = value.split(separator: ":", omittingEmptySubsequences: false)
-    guard parts.count >= 3, let hour = Int(parts[0]), let minute = Int(parts[1]),
+    guard let data = value.data(using: .utf8),
+          let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let hour = json["hour"] as? Int, let minute = json["minute"] as? Int,
+          let enabled = json["enabled"] as? Bool,
           (0...23).contains(hour), (0...59).contains(minute) else { return nil }
-    return SyncedReminder(hour: hour, minute: minute, enabled: parts[2] == "1",
-                          label: parts.dropFirst(3).joined(separator: ":"),
-                          prayerId: nil, days: everyDay)
+    // Like the Dart parser, a field of the wrong type rejects the reminder.
+    guard json["label"].map({ $0 is String }) ?? true,
+          json["prayerId"].map({ $0 is String }) ?? true else { return nil }
+    var days = everyDay
+    if let value = json["days"] {
+      guard let weekdays = value as? [Int], !weekdays.isEmpty,
+            weekdays.allSatisfy((1...7).contains) else { return nil }
+      days = weekdays.reduce(0) { $0 | 1 << ($1 - 1) }
+    }
+    return SyncedReminder(hour: hour, minute: minute, enabled: enabled,
+                          label: json["label"] as? String ?? "",
+                          prayerId: json["prayerId"] as? String, days: days)
   }
 
   /// Whether it rings on `weekday`, a `Calendar` weekday (Sunday is 1).
