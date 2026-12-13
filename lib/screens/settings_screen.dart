@@ -45,10 +45,14 @@ class SettingsScreen extends HookWidget {
     return VavakaScaffold(
       appBar: VavakaAppBar(
         actions: [
-          TextButton(
+          IconButton(
+            tooltip: 'Vita',
             onPressed: () => Navigator.maybePop(context),
-            style: TextButton.styleFrom(foregroundColor: colors.text),
-            child: const Text('Vita', style: VavakaText.action),
+            icon: Icon(
+              Icons.check,
+              color: colors.text,
+              size: navigationIconSize(context, 24),
+            ),
           ),
         ],
       ),
