@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +23,46 @@ class _MemoryThemeModeStore implements ThemeModeStore {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'Vita appears on long press and hover, and tapping closes Settings',
+    (tester) async {
+      await tester.pumpWidget(
+        MyApp(themeModeStore: _MemoryThemeModeStore(ThemeMode.system)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(Copy.settings));
+      await tester.pumpAndSettle();
+
+      final done = find.byTooltip('Vita');
+      expect(
+        find.descendant(of: done, matching: find.byIcon(Icons.check)),
+        findsOneWidget,
+      );
+      expect(find.text('Vita'), findsNothing);
+      await tester.longPress(done);
+      await tester.pumpAndSettle();
+      expect(find.text('Vita'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Vita'), findsNothing);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(done));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Vita'), findsOneWidget);
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await tester.tap(done);
+      await tester.pumpAndSettle();
+      expect(done, findsNothing);
+      expect(find.byTooltip(Copy.settings), findsOneWidget);
+    },
+  );
 
   testWidgets('Settings choice changes and persists the app theme mode', (
     tester,
