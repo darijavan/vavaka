@@ -14,6 +14,7 @@ import 'data/prayer_sharer.dart';
 import 'data/recent_store.dart';
 import 'data/reminders.dart';
 import 'data/theme_mode_store.dart';
+import 'data/watch_sync.dart';
 import 'platform/page_background.dart';
 import 'platform/safe_area.dart';
 import 'screens/category_detail_screen.dart';
@@ -86,6 +87,10 @@ class MyApp extends HookWidget {
       [reminderStore, scheduler],
     );
     useEffect(() => reminders.dispose, [reminders]);
+    useEffect(() {
+      if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return null;
+      return WatchSync(bookmarks, recentPrayers, reminders).dispose;
+    }, [bookmarks, recentPrayers, reminders]);
     final resolvedFontSizeStore = useMemoized(
       () => fontSizeStore ?? SharedPreferencesFontSizeStore(),
       [fontSizeStore],

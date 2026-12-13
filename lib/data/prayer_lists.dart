@@ -7,13 +7,19 @@ import 'recent_store.dart';
 /// `null` until the store has loaded.
 class Bookmarks extends ValueNotifier<Set<String>?> {
   Bookmarks(this._store) : super(null) {
-    _store.loadBookmarkedIds().then(
+    _store.loadBookmarkedIds().then<void>(
       (ids) => value = Set.unmodifiable(ids),
-      onError: (Object _) => value = const {},
+      onError: (Object _) {
+        loadFailed = true;
+        value = const {};
+      },
     );
   }
 
   final BookmarkStore _store;
+
+  /// Whether the saved ids could not be read, so [value] is not the real list.
+  bool loadFailed = false;
 
   bool contains(String prayerId) => value?.contains(prayerId) ?? false;
 
@@ -30,13 +36,19 @@ class Bookmarks extends ValueNotifier<Set<String>?> {
 /// Recently opened prayer ids, most recent first.
 class RecentPrayers extends ValueNotifier<List<String>?> {
   RecentPrayers(this._store) : super(null) {
-    _loaded = _store.loadRecentIds().then(
+    _loaded = _store.loadRecentIds().then<void>(
       (ids) => value = List.unmodifiable(ids),
-      onError: (Object _) => value = const <String>[],
+      onError: (Object _) {
+        loadFailed = true;
+        value = const <String>[];
+      },
     );
   }
 
   final RecentStore _store;
+
+  /// Whether the saved ids could not be read, so [value] is not the real list.
+  bool loadFailed = false;
   late final Future<void> _loaded;
 
   Future<void> add(String prayerId) async {

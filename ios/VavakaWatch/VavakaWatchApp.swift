@@ -3,12 +3,17 @@ import SwiftUI
 @main
 struct VavakaWatchApp: App {
   @StateObject private var counter = CounterStore()
+  @ObservedObject private var phone = PhoneSync.shared
+  private let prayers = PrayerIndex((try? PrayerLibrary.load()) ?? [])
   @Environment(\.scenePhase) private var scenePhase
+
+  init() {
+    PhoneSync.shared.start()
+  }
 
   var body: some Scene {
     WindowGroup {
-      // Saved and recent prayers join this list in a later change (Figma
-      // page "Vavaka · Apple Watch", W01 · Home).
+      // Figma page "Vavaka · Apple Watch", W01 · Home.
       NavigationStack {
         List {
           NavigationLink {
@@ -27,6 +32,26 @@ struct VavakaWatchApp: App {
             }
             .padding(.vertical, 6)
           }
+          let saved = prayers.saved(phone.state.bookmarks)
+          NavigationLink {
+            PrayerListView(title: "Tiana", entries: saved, emptyIcon: "star",
+                           emptyText: "Tahirizo vavaka amin'ny iPhone dia hiseho eto izy.")
+          } label: {
+            MenuRow(icon: "star", title: "Tiana", value: "\(saved.count)")
+          }
+          let recent = prayers.entries(phone.state.recents)
+          NavigationLink {
+            PrayerListView(title: "Vao haingana", entries: recent, emptyIcon: "clock",
+                           emptyText: "Vakio vavaka amin'ny iPhone dia hiseho eto izy.")
+          } label: {
+            MenuRow(icon: "clock", title: "Vao haingana", value: "\(recent.count)")
+          }
+          TimelineView(.everyMinute) { context in
+            MenuRow(icon: "bell", title: "Tsiahy",
+                    value: phone.state.nextReminder(after: context.date)
+                      .map { String(format: "%d:%02d", $0.reminder.hour, $0.reminder.minute) }
+                      ?? "Tsy misy")
+          }
         }
         .navigationTitle("Vavaka")
       }
@@ -35,8 +60,42 @@ struct VavakaWatchApp: App {
         counter.refreshDay()
       }
     }
+    // Wakes the app for what the phone sent while it was closed.
+    .backgroundTask(.watchConnectivity) {
+      await PhoneSync.shared.receivePending()
+    }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { counter.refreshDay() }
     }
+  }
+}
+
+/// Watch/MenuRow: an icon, a title and a value on the right; at accessibility
+/// text sizes the value moves under the title so neither is cut off.
+private struct MenuRow: View {
+  let icon: String
+  let title: String
+  let value: String
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(systemName: icon)
+        .foregroundStyle(VavakaColor.accent)
+        .frame(width: 22)
+        .accessibilityHidden(true)
+      let layout = typeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+        : AnyLayout(HStackLayout(spacing: 8))
+      layout {
+        Text(title)
+          .font(.headline)
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+        Text(value)
+          .font(.footnote)
+          .foregroundStyle(VavakaColor.textSecondary)
+      }
+    }
+    .accessibilityElement(children: .combine)
   }
 }
