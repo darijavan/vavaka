@@ -9,7 +9,8 @@ import os
 /// whenever one changes; the latest copy goes out as the application context,
 /// which the watch reads in `ios/VavakaWatch/PhoneSync.swift`. Prayers saved
 /// or removed on the watch come back as user info and go to Dart as
-/// "setBookmark".
+/// "setBookmark"; the context then lists the edits applied, so the watch can
+/// stop sending them.
 final class WatchSync: NSObject, WCSessionDelegate {
   static let shared = WatchSync()
 
@@ -20,9 +21,12 @@ final class WatchSync: NSObject, WCSessionDelegate {
   private var channel: FlutterMethodChannel?
   /// Edits from the watch, held until Dart has sent its lists (so they have
   /// loaded). ponytail: in memory only; the watch sends them again at its
-  /// next launch until the phone's lists agree.
+  /// next launch until the phone lists them as applied.
   private var edits: [[String: Any]] = []
   private var dartReady = false
+  /// The ids of the watch's latest edits saved here, newest last.
+  private var applied = UserDefaults.standard.stringArray(forKey: appliedKey) ?? []
+  private static let appliedKey = "watch.appliedEdits"
   private let log = Logger(subsystem: "com.darijavan.vavaka", category: "watch-sync")
 
   func start(messenger: FlutterBinaryMessenger) {
@@ -47,23 +51,32 @@ final class WatchSync: NSObject, WCSessionDelegate {
   private func deliverEdits() {
     guard dartReady, let channel else { return }
     for edit in edits {
-      channel.invokeMethod("setBookmark", arguments: edit) { [log] result in
+      channel.invokeMethod("setBookmark", arguments: edit) { [weak self] result in
         if let error = result as? FlutterError {
-          log.error("Could not save a change from the watch: \(error.code, privacy: .public)")
+          self?.log.error("Could not save a change from the watch: \(error.code, privacy: .public)")
+        } else if let editId = edit["edit"] as? String {
+          self?.markApplied(editId)
         }
       }
     }
     edits.removeAll()
   }
 
+  private func markApplied(_ editId: String) {
+    applied = Array((applied + [editId]).suffix(50))
+    UserDefaults.standard.set(applied, forKey: Self.appliedKey)
+    push()
+  }
+
   func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
-    guard let id = userInfo["id"] as? String, let saved = userInfo["saved"] as? Bool else {
+    guard let id = userInfo["id"] as? String, let saved = userInfo["saved"] as? Bool,
+          let editId = userInfo["edit"] as? String else {
       log.error("Ignored a change from the watch: \(userInfo.keys.sorted(), privacy: .public)")
       return
     }
     log.notice("From the watch: \(id, privacy: .public) saved \(saved)")
     DispatchQueue.main.async {
-      self.edits.append(["id": id, "saved": saved])
+      self.edits.append(["id": id, "saved": saved, "edit": editId])
       self.deliverEdits()
     }
   }
@@ -74,11 +87,13 @@ final class WatchSync: NSObject, WCSessionDelegate {
       return
     }
     let session = WCSession.default
-    guard let latest, session.activationState == .activated, session.isPaired,
-          session.isWatchAppInstalled, sent?.isEqual(to: latest) != true else { return }
+    guard let latest else { return }
+    let context = latest.merging(["applied": applied]) { $1 }
+    guard session.activationState == .activated, session.isPaired,
+          session.isWatchAppInstalled, sent?.isEqual(to: context) != true else { return }
     do {
-      try session.updateApplicationContext(latest)
-      sent = latest as NSDictionary
+      try session.updateApplicationContext(context)
+      sent = context as NSDictionary
     } catch {
       log.error("Could not send to the watch: \(error.localizedDescription, privacy: .public)")
       retry()

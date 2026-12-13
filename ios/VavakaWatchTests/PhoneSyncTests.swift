@@ -87,7 +87,7 @@ final class PhoneSyncTests: XCTestCase {
   }
 
   @MainActor
-  func testWatchEditsHoldUntilThePhoneAgrees() {
+  func testWatchEditsHoldUntilThePhoneAppliesThem() {
     let suite = UUID().uuidString
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
@@ -100,17 +100,19 @@ final class PhoneSyncTests: XCTestCase {
     XCTAssertTrue(sync.isSaved("c"))
     XCTAssertFalse(sync.isSaved("a"))
 
-    // An older copy from the phone doesn't undo them, and they survive a relaunch.
-    sync.apply(PhoneState(context: ["bookmarks": ["a", "b"], "recents": ["x"]]))
+    // A copy from the phone that hasn't applied them doesn't undo them, even
+    // when its lists happen to agree; they survive a relaunch.
+    sync.apply(PhoneState(context: ["bookmarks": ["b", "c"], "recents": ["x"]]))
     let relaunched = PhoneSync(defaults: defaults)
     XCTAssertEqual(relaunched.bookmarks, ["b", "c"])
+    XCTAssertEqual(relaunched.pending.count, 2)
 
-    // The phone took "c" but not yet the removal of "a".
-    relaunched.apply(PhoneState(context: ["bookmarks": ["a", "b", "c"]]))
-    XCTAssertEqual(relaunched.pending, ["a": false])
-    relaunched.apply(PhoneState(context: ["bookmarks": ["b", "c"]]))
-    XCTAssertEqual(relaunched.pending, [:])
-    XCTAssertEqual(PhoneSync(defaults: defaults).pending, [:])
+    // The phone saved "c", then the user removed it there: the phone wins.
+    let cEdit = relaunched.pending["c"]!.id
+    relaunched.apply(PhoneState(context: ["bookmarks": ["a", "b"], "applied": [cEdit]]))
+    XCTAssertEqual(Array(relaunched.pending.keys), ["a"])
+    XCTAssertEqual(relaunched.bookmarks, ["b"])
+    XCTAssertEqual(PhoneSync(defaults: defaults).pending.count, 1)
   }
 
   func testSavedFollowsDatasetOrderAndSkipsUnknownIds() throws {

@@ -61,7 +61,8 @@ struct PrayerListView: View {
         .padding(.horizontal)
       } else {
         List(entries, id: \.prayer.id) { entry in
-          // By value, so removing the open prayer from Tiana doesn't close it.
+          // By value (the home's NavigationStack shows it), so removing the
+          // open prayer from Tiana doesn't close it.
           NavigationLink(value: entry) {
             VStack(alignment: .leading, spacing: 4) {
               Text(entry.prayer.title)
@@ -77,7 +78,6 @@ struct PrayerListView: View {
       }
     }
     .navigationTitle(title)
-    .navigationDestination(for: PrayerIndex.Entry.self) { ReaderView(entry: $0) }
   }
 }
 

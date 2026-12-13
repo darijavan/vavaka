@@ -8,6 +8,7 @@ struct VavakaWatchApp: App {
   @ObservedObject private var opener = ReminderOpener.shared
   private let prayers = PrayerIndex((try? PrayerLibrary.load()) ?? [])
   @Environment(\.scenePhase) private var scenePhase
+  @State private var path = NavigationPath()
 
   init() {
     PhoneSync.shared.start()
@@ -17,7 +18,7 @@ struct VavakaWatchApp: App {
   var body: some Scene {
     WindowGroup {
       // Figma page "Vavaka · Apple Watch", W01 · Home.
-      NavigationStack {
+      NavigationStack(path: $path) {
         List {
           NavigationLink {
             CounterView(store: counter)
@@ -57,13 +58,16 @@ struct VavakaWatchApp: App {
           }
         }
         .navigationTitle("Vavaka")
-        // W07: a reminder from the phone, tapped on the watch, opens its prayer.
-        .navigationDestination(item: Binding(
-          get: { opener.prayerId.flatMap { prayers.entries([$0]).first } },
-          set: { opener.prayerId = $0?.prayer.id }
-        )) { ReaderView(entry: $0) }
+        // For the rows of PrayerListView, and reminders opened below.
+        .navigationDestination(for: PrayerIndex.Entry.self) { ReaderView(entry: $0) }
       }
       .tint(VavakaColor.accent)
+      // W07: a reminder from the phone, tapped on the watch, opens its prayer
+      // over the home screen, whatever was open.
+      .onReceive(opener.$prayerId.compactMap { $0 }) { id in
+        if let entry = prayers.entries([id]).first { path = NavigationPath([entry]) }
+        opener.prayerId = nil
+      }
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
         counter.refreshDay()
       }

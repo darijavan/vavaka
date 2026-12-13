@@ -23,14 +23,24 @@ class Bookmarks extends ValueNotifier<Set<String>?> {
 
   bool contains(String prayerId) => value?.contains(prayerId) ?? false;
 
+  /// Changes are saved one at a time: the store reads and writes the whole
+  /// list, so two at once (a tap here, an edit from the watch) could lose one.
+  Future<void> _saving = Future.value();
+
+  Future<void> _queue(Future<void> Function() change) {
+    final done = _saving.then((_) => change());
+    _saving = done.catchError((Object _) {});
+    return done;
+  }
+
   Future<void> toggle(String prayerId) =>
-      setBookmarked(prayerId, bookmarked: !contains(prayerId));
+      _queue(() => _set(prayerId, bookmarked: !contains(prayerId)));
+
+  Future<void> setBookmarked(String prayerId, {required bool bookmarked}) =>
+      _queue(() => _set(prayerId, bookmarked: bookmarked));
 
   /// Persists first so a failed save leaves the visible state untouched.
-  Future<void> setBookmarked(
-    String prayerId, {
-    required bool bookmarked,
-  }) async {
+  Future<void> _set(String prayerId, {required bool bookmarked}) async {
     if (contains(prayerId) == bookmarked) return;
     await _store.setBookmarked(prayerId, bookmarked: bookmarked);
     final ids = {...?value};

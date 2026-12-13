@@ -47,6 +47,8 @@ struct PhoneState: Codable, Equatable {
   /// Most recently opened first.
   var recents: [String] = []
   var reminders: [SyncedReminder] = []
+  /// The ids of the watch's edits the phone has saved.
+  var applied: [String] = []
 
   init() {}
 
@@ -55,6 +57,7 @@ struct PhoneState: Codable, Equatable {
     bookmarks = context["bookmarks"] as? [String] ?? []
     recents = context["recents"] as? [String] ?? []
     reminders = (context["reminders"] as? [[String: Any]] ?? []).compactMap(SyncedReminder.init)
+    applied = context["applied"] as? [String] ?? []
   }
 
   /// The enabled reminder that rings next after `now`, and when.
@@ -82,57 +85,71 @@ struct PhoneState: Codable, Equatable {
 @MainActor
 final class PhoneSync: NSObject, ObservableObject {
   @Published private(set) var state: PhoneState
-  /// Saved (true) or removed (false) on the watch; kept until the phone's
-  /// lists agree, so an older copy from the phone doesn't undo them.
-  @Published private(set) var pending: [String: Bool]
+  /// A prayer saved (true) or removed (false) on the watch.
+  struct Edit: Codable, Equatable {
+    let saved: Bool
+    /// Unique, so the phone can say which edits it has saved.
+    let id: String
+  }
+
+  /// The watch's latest edit per prayer, kept until the phone lists it as
+  /// applied, so an older copy from the phone doesn't undo it.
+  @Published private(set) var pending: [String: Edit]
 
   private let defaults: UserDefaults
   private static let stateKey = "phone.state"
-  private static let pendingKey = "phone.pending"
+  private static let pendingKey = "phone.pendingEdits"
 
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
     state = defaults.data(forKey: Self.stateKey)
       .flatMap { try? JSONDecoder().decode(PhoneState.self, from: $0) } ?? PhoneState()
-    pending = defaults.dictionary(forKey: Self.pendingKey) as? [String: Bool] ?? [:]
+    pending = defaults.data(forKey: Self.pendingKey)
+      .flatMap { try? JSONDecoder().decode([String: Edit].self, from: $0) } ?? [:]
   }
 
   /// The saved prayer ids, with the watch's own changes.
   var bookmarks: [String] {
     var ids = Set(state.bookmarks)
-    for (id, saved) in pending {
-      if saved { ids.insert(id) } else { ids.remove(id) }
+    for (id, edit) in pending {
+      if edit.saved { ids.insert(id) } else { ids.remove(id) }
     }
     return ids.sorted()
   }
 
-  func isSaved(_ id: String) -> Bool { pending[id] ?? state.bookmarks.contains(id) }
+  func isSaved(_ id: String) -> Bool { pending[id]?.saved ?? state.bookmarks.contains(id) }
 
   /// Saves or removes a prayer here at once, and on the phone when it next
   /// runs the app.
   func setSaved(_ id: String, _ saved: Bool) {
-    pending[id] = saved
-    defaults.set(pending, forKey: Self.pendingKey)
+    pending[id] = Edit(saved: saved, id: UUID().uuidString)
+    savePending()
     sendPending()
   }
 
-  /// Queues each pending change for the phone, replacing a queued opposite
-  /// one for the same prayer. The phone applies a change twice harmlessly, so
-  /// every launch sends them again until the phone's lists agree.
+  private func savePending() {
+    defaults.set(try? JSONEncoder().encode(pending), forKey: Self.pendingKey)
+  }
+
+  /// Queues each pending edit for the phone, replacing an older queued one
+  /// for the same prayer. The phone applies an edit twice harmlessly, so
+  /// every launch sends them again until the phone lists them as applied.
   private func sendPending() {
     let session = WCSession.default
     guard started, session.activationState == .activated else { return }
     let queued = session.outstandingUserInfoTransfers
-    for (id, saved) in pending {
+    for (id, edit) in pending {
       var alreadyQueued = false
       for transfer in queued where transfer.userInfo["id"] as? String == id {
-        if transfer.userInfo["saved"] as? Bool == saved {
+        if transfer.userInfo["edit"] as? String == edit.id {
           alreadyQueued = true
         } else {
           transfer.cancel()
         }
       }
-      if !alreadyQueued { session.transferUserInfo(["id": id, "saved": saved]) }
+      if !alreadyQueued {
+        session.transferUserInfo(["id": id, "saved": edit.saved, "edit": edit.id])
+      }
     }
   }
 
@@ -159,10 +176,10 @@ final class PhoneSync: NSObject, ObservableObject {
   }
 
   func apply(_ new: PhoneState) {
-    let agreed = pending.filter { id, saved in new.bookmarks.contains(id) == saved }
-    if !agreed.isEmpty {
-      pending = pending.filter { agreed[$0.key] == nil }
-      defaults.set(pending, forKey: Self.pendingKey)
+    let applied = Set(new.applied)
+    if pending.values.contains(where: { applied.contains($0.id) }) {
+      pending = pending.filter { !applied.contains($0.value.id) }
+      savePending()
     }
     guard new != state else { return }
     state = new
