@@ -27,7 +27,8 @@
   <!-- Safari tints its bars from the page background, so paint it with the
        saved theme (VavakaColors.*.background in lib/theme.dart) before Flutter
        starts; lib/platform/page_background.dart keeps it in sync after that.
-       shared_preferences stores the theme as JSON under "flutter.theme_mode". -->
+       shared_preferences stores the theme as JSON under "flutter.theme_mode";
+       with nothing saved, or "system", the app follows the device. -->
   <style>
     html { background-color: #F4ECDA; }
     /* iOS browsers: see flutter_bootstrap.js. Full-page mode sets the same
@@ -43,7 +44,9 @@
   </style>
   <script>
     try {
-      if (localStorage.getItem('flutter.theme_mode') === '"dark"') {
+      var mode = localStorage.getItem('flutter.theme_mode');
+      if (mode === '"dark"' || (mode !== '"light"' &&
+          matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.style.backgroundColor = '#140E12';
         document.querySelector('meta[name="theme-color"]').content = '#140E12';
       }

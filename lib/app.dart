@@ -37,7 +37,7 @@ class MyApp extends HookWidget {
     this.reminderScheduler,
     this.fontSizeStore,
     this.themeModeStore,
-    this.initialThemeMode = ThemeMode.light,
+    this.initialThemeMode = ThemeMode.system,
     this.initialMasterPaneWidth,
     this.prayerSharer,
     this.initialLocation = '/',
@@ -306,14 +306,18 @@ class MyApp extends HookWidget {
     });
     final lightTheme = useMemoized(() => buildVavakaTheme(Brightness.light));
     final darkTheme = useMemoized(() => buildVavakaTheme(Brightness.dark));
+    final platformBrightness = usePlatformBrightness();
+    final isDark = switch (themeMode.value) {
+      ThemeMode.dark => true,
+      ThemeMode.light => false,
+      ThemeMode.system => platformBrightness == Brightness.dark,
+    };
     useEffect(() {
       setPageBackground(
-        themeMode.value == ThemeMode.dark
-            ? VavakaColors.dark.background
-            : VavakaColors.light.background,
+        isDark ? VavakaColors.dark.background : VavakaColors.light.background,
       );
       return null;
-    }, [themeMode.value]);
+    }, [isDark]);
 
     return MaterialApp.router(
       title: 'Vavaka',
