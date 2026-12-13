@@ -19,8 +19,10 @@ struct RoseView: View {
   /// The home screen's icon: empty petals outlined in the accent, like the
   /// other rows' icons, and no turning.
   var icon = false
-  /// When each full layer started turning.
-  @State private var turning: [Int: Date] = [:]
+  /// Each full layer's turn: when it started, and from which angle.
+  @State private var turning: [Int: (start: Date, from: Double)] = [:]
+  /// Where stopped layers rest, in degrees.
+  @State private var rest: [Int: Double] = [:]
 
   private static let step = 2 * Double.pi / 19
   private static let layers: [(Double, Double)] = [(48, 78), (37, 64), (27, 51), (18, 39), (11, 28)]
@@ -34,7 +36,8 @@ struct RoseView: View {
       let size = min(proxy.size.width, proxy.size.height)
       let line = 1.5 * size / 160
       let current = count / CounterStore.round
-      TimelineView(.animation(paused: !animated || turning.isEmpty)) { timeline in
+      // 30 fps is plenty at this speed, and kinder to the battery.
+      TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animated || turning.isEmpty)) { timeline in
         ZStack {
           ForEach(0..<Self.layers.count, id: \.self) { layer in
             petals(layer: layer, current: current, line: line)
@@ -83,23 +86,32 @@ struct RoseView: View {
     }
   }
 
-  /// Full layers start turning when they fill (or when the counter opens)
-  /// and stop when a count is undone. ponytail: a stopped layer snaps back to
-  /// its rest position; ease it back if that shows.
+  /// Full layers start turning when they fill (or when the counter opens).
+  /// A layer undone with the crown settles on the nearest petal position, so
+  /// it barely moves; in Always-On or Reduce Motion layers stop where they are.
   private func updateTurning() {
-    let full = animated && !icon ? count / CounterStore.round : 0
-    turning = turning.filter { $0.key < full }
-    for layer in 0..<min(full, Self.layers.count) where turning[layer] == nil {
-      turning[layer] = .now
+    let now = Date.now
+    let full = count / CounterStore.round
+    let turns = animated && !icon ? full : 0
+    for layer in 0..<Self.layers.count {
+      if layer < turns, turning[layer] == nil {
+        turning[layer] = (now, rest[layer] ?? 0)
+      } else if layer >= turns, turning[layer] != nil {
+        let angle = angle(layer: layer, at: now)
+        let step = 360.0 / Double(CounterStore.round)
+        rest[layer] = layer < full ? angle : (angle / step).rounded() * step
+        turning[layer] = nil
+      }
     }
   }
 
-  /// Turns from rest, speeding up smoothly; even layers clockwise, odd ones back.
+  /// Turns from where it rests, speeding up smoothly; even layers clockwise,
+  /// odd ones back.
   private func angle(layer: Int, at date: Date) -> Double {
-    guard let start = turning[layer] else { return 0 }
+    guard let (start, from) = turning[layer] else { return rest[layer] ?? 0 }
     let t = max(0, date.timeIntervalSince(start))
     let degrees = Self.spinSpeed * (t - Self.spinUp * (1 - exp(-t / Self.spinUp)))
-    return layer % 2 == 0 ? degrees : -degrees
+    return from + (layer % 2 == 0 ? degrees : -degrees)
   }
 
   fileprivate static func point(_ r: Double, _ a: Double, in rect: CGRect) -> CGPoint {
