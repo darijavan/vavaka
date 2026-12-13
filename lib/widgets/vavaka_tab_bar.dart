@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
@@ -156,10 +158,12 @@ class _TabButton extends StatelessWidget {
             context,
             tab.label,
             labelStyle,
-            maxWidth: constraints.maxWidth - 2 * _tabPadding,
+            maxWidth: max(0, constraints.maxWidth - 2 * _tabPadding),
           )
           ? Tooltip(
               message: tab.label,
+              // Above the tab, clear of the finger and the home indicator.
+              preferBelow: false,
               excludeFromSemantics: true,
               child: button,
             )
