@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,15 +36,16 @@ void main() {
     ThemeMode appThemeMode() =>
         tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
     expect(appThemeMode(), ThemeMode.light);
-    expect(
-      tester
-          .widget<RadioGroup<ThemeMode>>(find.byType(RadioGroup<ThemeMode>))
-          .groupValue,
-      ThemeMode.light,
-    );
+    bool selected(String label) =>
+        tester.getSemantics(find.text(label)).flagsCollection.isSelected ==
+        Tristate.isTrue;
+    expect(selected('Mazava'), isTrue);
+    expect(selected('Maizina'), isFalse);
 
-    await tester.tap(find.text('Maizina'));
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
     await tester.pumpAndSettle();
+    expect(selected('Maizina'), isTrue);
+    expect(selected('Mazava'), isFalse);
     expect(store.themeMode, ThemeMode.dark);
     expect(appThemeMode(), ThemeMode.dark);
     expect(
@@ -52,9 +55,49 @@ void main() {
 
     await tester.tap(find.text('Araka ny fitaovana'));
     await tester.pumpAndSettle();
+    expect(selected('Araka ny fitaovana'), isTrue);
     expect(store.themeMode, ThemeMode.system);
     expect(appThemeMode(), ThemeMode.system);
   });
+
+  testWidgets(
+    'theme options stay in one row with large text on a narrow phone',
+    (tester) async {
+      await tester.pumpWidget(
+        MyApp(themeModeStore: _MemoryThemeModeStore(ThemeMode.system)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(Copy.settings));
+      await tester.pumpAndSettle();
+
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 700);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      final buttons = [
+        for (final icon in [
+          Icons.smartphone_outlined,
+          Icons.light_mode_outlined,
+          Icons.dark_mode_outlined,
+        ])
+          tester.getRect(
+            find
+                .ancestor(of: find.byIcon(icon), matching: find.byType(InkWell))
+                .first,
+          ),
+      ];
+      expect(buttons[0].right, lessThanOrEqualTo(buttons[1].left));
+      expect(buttons[1].right, lessThanOrEqualTo(buttons[2].left));
+      for (final button in buttons) {
+        expect(button.top, buttons.first.top);
+        expect(button.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('system mode follows the device brightness', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
