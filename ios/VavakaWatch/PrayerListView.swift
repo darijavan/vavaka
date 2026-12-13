@@ -1,10 +1,14 @@
 import SwiftUI
+import WatchKit
 
 /// The bundled prayers by id, with their category name, in dataset order.
 struct PrayerIndex {
-  struct Entry {
+  struct Entry: Hashable {
     let prayer: Prayer
     let category: String
+
+    static func == (a: Entry, b: Entry) -> Bool { a.prayer.id == b.prayer.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(prayer.id) }
   }
 
   private let entries: [String: Entry]
@@ -57,9 +61,9 @@ struct PrayerListView: View {
         .padding(.horizontal)
       } else {
         List(entries, id: \.prayer.id) { entry in
-          NavigationLink {
-            ReaderView(entry: entry)
-          } label: {
+          // By value (the home's NavigationStack shows it), so removing the
+          // open prayer from Tiana doesn't close it.
+          NavigationLink(value: entry) {
             VStack(alignment: .leading, spacing: 4) {
               Text(entry.prayer.title)
                 .font(.system(.headline, design: .serif))
@@ -77,9 +81,11 @@ struct PrayerListView: View {
   }
 }
 
-/// W03 · Reader: the prayer text, its instructions in italics, and the author.
+/// W03 · Reader: the prayer text, its instructions in italics, the author,
+/// and W04's Tahirizo button, which also saves it on the phone.
 struct ReaderView: View {
   let entry: PrayerIndex.Entry
+  @ObservedObject var phone = PhoneSync.shared
 
   var body: some View {
     ScrollView {
@@ -99,6 +105,16 @@ struct ReaderView: View {
           .font(.system(.footnote, design: .serif).italic())
           .foregroundStyle(VavakaColor.textSecondary)
           .frame(maxWidth: .infinity, alignment: .trailing)
+        let saved = phone.isSaved(entry.prayer.id)
+        Button {
+          phone.setSaved(entry.prayer.id, !saved)
+          WKInterfaceDevice.current().play(.click)
+        } label: {
+          // Draft copy: "Voatahiry" (saved).
+          Label(saved ? "Voatahiry" : "Tahirizo", systemImage: saved ? "star.fill" : "star")
+        }
+        .accessibilityAddTraits(saved ? .isSelected : [])
+        .padding(.top, 6)
       }
       .foregroundStyle(VavakaColor.text)
       .scenePadding(.horizontal)

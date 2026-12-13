@@ -28,20 +28,37 @@ class LocalNotificationScheduler implements ReminderScheduler {
   static const _windowsDays = 28;
   void Function(String prayerId)? _open;
 
+  /// The reminder's "Sokafy" button. The Apple Watch shows it on reminders
+  /// forwarded from the iPhone and opens the prayer in the watch app.
+  static const _darwinCategory = 'reminder';
+  static const _openAction = 'open';
+
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'daily_reminders',
       Copy.remindersChannel,
       importance: Importance.high,
     ),
-    iOS: DarwinNotificationDetails(),
-    macOS: DarwinNotificationDetails(),
+    iOS: DarwinNotificationDetails(categoryIdentifier: _darwinCategory),
+    macOS: DarwinNotificationDetails(categoryIdentifier: _darwinCategory),
   );
 
-  static const _darwinSettings = DarwinInitializationSettings(
+  static final _darwinSettings = DarwinInitializationSettings(
     requestAlertPermission: false,
     requestBadgePermission: false,
     requestSoundPermission: false,
+    notificationCategories: [
+      DarwinNotificationCategory(
+        _darwinCategory,
+        actions: [
+          DarwinNotificationAction.plain(
+            _openAction,
+            Copy.openReminder,
+            options: {DarwinNotificationActionOption.foreground},
+          ),
+        ],
+      ),
+    ],
   );
 
   Future<void> _init() => _ready ??= () async {
@@ -54,15 +71,15 @@ class LocalNotificationScheduler implements ReminderScheduler {
       );
     }
     await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      settings: InitializationSettings(
+        android: const AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: _darwinSettings,
         macOS: _darwinSettings,
-        linux: LinuxInitializationSettings(
+        linux: const LinuxInitializationSettings(
           defaultActionName: Copy.openReminder,
         ),
-        web: WebInitializationSettings(),
-        windows: WindowsInitializationSettings(
+        web: const WebInitializationSettings(),
+        windows: const WindowsInitializationSettings(
           appName: 'Vavaka',
           appUserModelId: 'Darijavan.Vavaka',
           guid: 'a5d8eb2e-c2ad-4d28-aa7a-980061a1a967',
