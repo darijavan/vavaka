@@ -20,7 +20,7 @@ struct VavakaWatchApp: App {
             CounterView(store: counter)
           } label: {
             HStack(spacing: 10) {
-              RoseView(count: counter.count, animated: false)
+              RoseView(count: counter.count, animated: false, icon: true)
                 .frame(width: 40, height: 40)
               VStack(alignment: .leading, spacing: 2) {
                 Text("Alláh-u-Abhá")
