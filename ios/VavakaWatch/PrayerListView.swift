@@ -113,7 +113,6 @@ struct ReaderView: View {
           // Draft copy: "Voatahiry" (saved).
           Label(saved ? "Voatahiry" : "Tahirizo", systemImage: saved ? "star.fill" : "star")
         }
-        .accessibilityLabel("Tahirizo")
         .accessibilityAddTraits(saved ? .isSelected : [])
         .padding(.top, 6)
       }

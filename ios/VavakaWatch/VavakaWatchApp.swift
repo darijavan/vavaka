@@ -15,14 +15,17 @@ struct VavakaWatchApp: App {
     UNUserNotificationCenter.current().delegate = ReminderOpener.shared
   }
 
+  private enum Screen: Hashable { case counter, saved, recent }
+  private var saved: [PrayerIndex.Entry] { prayers.saved(phone.bookmarks) }
+  private var recent: [PrayerIndex.Entry] { prayers.entries(phone.state.recents) }
+
   var body: some Scene {
     WindowGroup {
       // Figma page "Vavaka · Apple Watch", W01 · Home.
       NavigationStack(path: $path) {
         List {
-          NavigationLink {
-            CounterView(store: counter)
-          } label: {
+          // By value, like every screen here, so they share `path`.
+          NavigationLink(value: Screen.counter) {
             HStack(spacing: 10) {
               RoseView(count: counter.count, animated: false)
                 .frame(width: 40, height: 40)
@@ -36,18 +39,10 @@ struct VavakaWatchApp: App {
             }
             .padding(.vertical, 6)
           }
-          let saved = prayers.saved(phone.bookmarks)
-          NavigationLink {
-            PrayerListView(title: "Tiana", entries: saved, emptyIcon: "star",
-                           emptyText: "Tahirizo vavaka dia hiseho eto izy.")
-          } label: {
+          NavigationLink(value: Screen.saved) {
             MenuRow(icon: "star", title: "Tiana", value: "\(saved.count)")
           }
-          let recent = prayers.entries(phone.state.recents)
-          NavigationLink {
-            PrayerListView(title: "Vao haingana", entries: recent, emptyIcon: "clock",
-                           emptyText: "Vakio vavaka amin'ny iPhone dia hiseho eto izy.")
-          } label: {
+          NavigationLink(value: Screen.recent) {
             MenuRow(icon: "clock", title: "Vao haingana", value: "\(recent.count)")
           }
           TimelineView(.everyMinute) { context in
@@ -58,6 +53,18 @@ struct VavakaWatchApp: App {
           }
         }
         .navigationTitle("Vavaka")
+        .navigationDestination(for: Screen.self) { screen in
+          switch screen {
+          case .counter:
+            CounterView(store: counter)
+          case .saved:
+            PrayerListView(title: "Tiana", entries: saved, emptyIcon: "star",
+                           emptyText: "Tahirizo vavaka dia hiseho eto izy.")
+          case .recent:
+            PrayerListView(title: "Vao haingana", entries: recent, emptyIcon: "clock",
+                           emptyText: "Vakio vavaka amin'ny iPhone dia hiseho eto izy.")
+          }
+        }
         // For the rows of PrayerListView, and reminders opened below.
         .navigationDestination(for: PrayerIndex.Entry.self) { ReaderView(entry: $0) }
       }

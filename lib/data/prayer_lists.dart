@@ -33,8 +33,9 @@ class Bookmarks extends ValueNotifier<Set<String>?> {
     return done;
   }
 
+  /// Flips the star as it is shown now, even if a change is still saving.
   Future<void> toggle(String prayerId) =>
-      _queue(() => _set(prayerId, bookmarked: !contains(prayerId)));
+      setBookmarked(prayerId, bookmarked: !contains(prayerId));
 
   Future<void> setBookmarked(String prayerId, {required bool bookmarked}) =>
       _queue(() => _set(prayerId, bookmarked: bookmarked));

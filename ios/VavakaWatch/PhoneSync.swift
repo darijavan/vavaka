@@ -132,8 +132,8 @@ final class PhoneSync: NSObject, ObservableObject {
   }
 
   /// Queues each pending edit for the phone, replacing an older queued one
-  /// for the same prayer. The phone applies an edit twice harmlessly, so
-  /// every launch sends them again until the phone lists them as applied.
+  /// for the same prayer. Every launch sends them again until the phone
+  /// lists them as applied; the phone skips one it has already applied.
   private func sendPending() {
     let session = WCSession.default
     guard started, session.activationState == .activated else { return }

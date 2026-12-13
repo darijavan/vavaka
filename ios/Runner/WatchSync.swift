@@ -52,10 +52,14 @@ final class WatchSync: NSObject, WCSessionDelegate {
     guard dartReady, let channel else { return }
     for edit in edits {
       channel.invokeMethod("setBookmark", arguments: edit) { [weak self] result in
+        guard let self else { return }
         if let error = result as? FlutterError {
-          self?.log.error("Could not save a change from the watch: \(error.code, privacy: .public)")
+          log.error("Could not save a change from the watch: \(error.code, privacy: .public)")
+          edits.append(edit)  // Again with Dart's next update.
+        } else if (result as AnyObject) === FlutterMethodNotImplemented {
+          edits.append(edit)  // Dart's handler is being replaced.
         } else if let editId = edit["edit"] as? String {
-          self?.markApplied(editId)
+          markApplied(editId)
         }
       }
     }
@@ -63,7 +67,7 @@ final class WatchSync: NSObject, WCSessionDelegate {
   }
 
   private func markApplied(_ editId: String) {
-    applied = Array((applied + [editId]).suffix(50))
+    applied = Array((applied + [editId]).suffix(200))
     UserDefaults.standard.set(applied, forKey: Self.appliedKey)
     push()
   }
@@ -76,6 +80,12 @@ final class WatchSync: NSObject, WCSessionDelegate {
     }
     log.notice("From the watch: \(id, privacy: .public) saved \(saved)")
     DispatchQueue.main.async {
+      // Already saved: the watch sends edits again until it hears so. Applying
+      // one again could undo a later change made on the phone.
+      if self.applied.contains(editId) {
+        self.push()
+        return
+      }
       self.edits.append(["id": id, "saved": saved, "edit": editId])
       self.deliverEdits()
     }
