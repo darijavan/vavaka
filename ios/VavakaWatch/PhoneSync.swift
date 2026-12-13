@@ -98,7 +98,7 @@ final class PhoneSync: NSObject, ObservableObject {
   @Published private(set) var pending: [String: Edit]
 
   private let defaults: UserDefaults
-  private static let stateKey = "phone.state"
+  nonisolated private static let stateKey = "phone.state"
   private static let pendingKey = "phone.pendingEdits"
 
   init(defaults: UserDefaults = AppGroup.defaults) {

@@ -1,5 +1,4 @@
 import Foundation
-import WidgetKit
 
 /// What a count reached, for the haptic and animation that mark it.
 enum CounterEvent: Equatable {
@@ -10,15 +9,15 @@ enum CounterEvent: Equatable {
 /// is kept for the day it was made and starts again at 0 the next day.
 @MainActor
 final class CounterStore: ObservableObject {
-  static let goal = 95
-  static let round = 19
+  nonisolated static let goal = 95
+  nonisolated static let round = 19
 
   @Published private(set) var count = 0
 
   private let defaults: UserDefaults
   private let now: () -> Date
-  private static let countKey = "counter.count"
-  private static let dayKey = "counter.day"
+  nonisolated private static let countKey = "counter.count"
+  nonisolated private static let dayKey = "counter.day"
 
   init(defaults: UserDefaults = AppGroup.defaults, now: @escaping () -> Date = Date.init) {
     self.defaults = defaults
@@ -68,7 +67,6 @@ final class CounterStore: ObservableObject {
     count = value
     defaults.set(value, forKey: Self.countKey)
     defaults.set(Self.day(of: now()), forKey: Self.dayKey)
-    WidgetCenter.shared.reloadAllTimelines()
   }
 
   nonisolated private static func day(of date: Date) -> String {

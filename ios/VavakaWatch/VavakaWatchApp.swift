@@ -1,5 +1,6 @@
 import SwiftUI
 import UserNotifications
+import WidgetKit
 
 @main
 struct VavakaWatchApp: App {
@@ -11,6 +12,7 @@ struct VavakaWatchApp: App {
   @State private var path = NavigationPath()
 
   init() {
+    AppGroup.moveFromAppDefaults()  // Before anything reads the group.
     PhoneSync.shared.start()
     UNUserNotificationCenter.current().delegate = ReminderOpener.shared
   }
@@ -87,6 +89,10 @@ struct VavakaWatchApp: App {
       .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
         counter.refreshDay()
       }
+      // The complications' times are worked out in the old zone.
+      .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+        WidgetCenter.shared.reloadAllTimelines()
+      }
     }
     // Wakes the app for what the phone sent while it was closed.
     .backgroundTask(.watchConnectivity) {
@@ -94,6 +100,8 @@ struct VavakaWatchApp: App {
     }
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { counter.refreshDay() }
+      // Once on leaving rather than at every count.
+      if phase == .inactive { WidgetCenter.shared.reloadTimelines(ofKind: "counter") }
     }
   }
 }

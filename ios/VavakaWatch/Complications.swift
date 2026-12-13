@@ -34,13 +34,16 @@ struct ComplicationEntry: TimelineEntry {
         date: date,
         count: date < midnight ? count : 0,
         reminder: state.nextReminder(after: date, calendar: calendar).map { next in
-          // Titled by the prayer's category, as in the reader (W08: "Vavaka ny maraina").
+          // Titled by the reminder's label (W08: "Vavaka ny maraina"), else its
+          // prayer's category; then the prayer's first line, past any instructions.
           let found = next.reminder.prayerId.flatMap(lookup)
+          let prayer = found?.prayer
+          let text = prayer.flatMap { p in p.paragraphs.indices.first { !p.instructions.contains($0) } }
           return .init(
             time: String(format: "%d:%02d", next.reminder.hour, next.reminder.minute),
-            title: found?.category ?? (next.reminder.label.isEmpty ? "Tsiahy" : next.reminder.label),
-            firstLine: found?.prayer.paragraphs.first,
-            prayerId: found?.prayer.id)
+            title: [next.reminder.label, found?.category ?? ""].first { !$0.isEmpty } ?? "Tsiahy",
+            firstLine: text.map { prayer!.paragraphs[$0] },
+            prayerId: prayer?.id)
         })
     }
   }

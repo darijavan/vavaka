@@ -33,7 +33,6 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9BEB37B06A511ECDD47F389F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2E85D6AD58BC4AC42D6B56FB /* PrivacyInfo.xcprivacy */; };
 		9EEA18F196B12B88B1EA3EDA /* PhoneSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E646241350BF555546E49DE6 /* PhoneSyncTests.swift */; };
-		A0404EF796B4D74A2E07B271 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82ADFC0D98DE3530B46727EA /* Foundation.framework */; };
 		AAC934BEE50C2F07B2EC9413 /* PrayerLibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A5FAD73D5CED674A7D2615 /* PrayerLibraryTests.swift */; };
 		B06667DE7CA0A0C8B6FAD062 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B1F62C67547D93D9386993 /* AppGroup.swift */; };
 		B8D892E1757987F296EC53A3 /* VavakaWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EB036FA0251B6A567B2C027C /* VavakaWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -135,7 +134,6 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
-		82ADFC0D98DE3530B46727EA /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		92B0CFB0EE0D226321720EA9 /* VavakaWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VavakaWatchApp.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -177,7 +175,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A0404EF796B4D74A2E07B271 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -212,14 +209,6 @@
 			path = VavakaWatch;
 			sourceTree = "<group>";
 		};
-		164C76507DF1A1A01D356310 /* watchOS */ = {
-			isa = PBXGroup;
-			children = (
-				82ADFC0D98DE3530B46727EA /* Foundation.framework */,
-			);
-			name = watchOS;
-			sourceTree = "<group>";
-		};
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -231,7 +220,6 @@
 		476E9D05CB170BDB45DC6E80 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				164C76507DF1A1A01D356310 /* watchOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";

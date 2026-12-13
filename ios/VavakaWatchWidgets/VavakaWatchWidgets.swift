@@ -14,7 +14,8 @@ struct VavakaWatchWidgets: WidgetBundle {
 struct ComplicationProvider: TimelineProvider {
   func placeholder(in context: Context) -> ComplicationEntry {
     ComplicationEntry(date: .now, count: 42, reminder: .init(
-      time: "6:30", title: "Maraina", firstLine: nil, prayerId: nil))
+      time: "6:30", title: "Vavaka ny maraina",
+      firstLine: "Nifoha aho anio maraina, nohon'ny Fahasoavanao", prayerId: nil))
   }
 
   func getSnapshot(in context: Context, completion: @escaping (ComplicationEntry) -> Void) {
@@ -60,6 +61,7 @@ struct CounterWidget: Widget {
 struct CounterComplication: View {
   let entry: ComplicationEntry
   @Environment(\.widgetFamily) private var family
+  @Environment(\.widgetRenderingMode) private var renderingMode
 
   var body: some View {
     if family == .accessoryInline {
@@ -69,7 +71,13 @@ struct CounterComplication: View {
       ZStack {
         RoseView(count: entry.count, animated: false, icon: true)
           .widgetAccentable()
-        Circle().fill(.black).padding(13)
+        // On a tinted face every layer takes the tint, so a black disc would
+        // hide the count; the system backdrop stays behind it there.
+        if renderingMode == .fullColor {
+          Circle().fill(.black).padding(13)
+        } else {
+          AccessoryWidgetBackground().clipShape(Circle()).padding(13)
+        }
         Text("\(entry.count)")
           .font(.system(size: 13, weight: .semibold, design: .rounded))
           .minimumScaleFactor(0.6)
