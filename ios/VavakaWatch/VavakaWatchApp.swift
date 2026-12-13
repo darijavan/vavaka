@@ -48,10 +48,17 @@ struct VavakaWatchApp: App {
             MenuRow(icon: "clock", title: "Vao haingana", value: "\(recent.count)")
           }
           TimelineView(.everyMinute) { context in
-            MenuRow(icon: "bell", title: "Tsiahy",
-                    value: phone.state.nextReminder(after: context.date)
-                      .map { String(format: "%d:%02d", $0.reminder.hour, $0.reminder.minute) }
-                      ?? "Tsy misy")
+            let next = phone.state.nextReminder(after: context.date)
+            let row = MenuRow(icon: "bell", title: "Tsiahy",
+                              value: next.map { String(format: "%d:%02d", $0.reminder.hour, $0.reminder.minute) }
+                                ?? "Tsy misy")
+            // Opens the next reminder's prayer, like its complication; a
+            // reminder without one has nothing to open.
+            if let entry = next?.reminder.prayerId.flatMap({ prayers.entries([$0]).first }) {
+              NavigationLink(value: entry) { row }
+            } else {
+              row
+            }
           }
         }
         .navigationTitle("Vavaka")
