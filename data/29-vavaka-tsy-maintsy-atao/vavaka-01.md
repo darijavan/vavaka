@@ -4,6 +4,6 @@
 
 Vavolombelona aho, ry Andriamanitro ô, fa noharianao mba hahafantatra Anao sy hankalaza Anao. Manamarina aho, amin’izao fotoana izao, ny fahalemeko sy ny Fahefanao, ny fahantrako sy ny Harenao.
 
-Tsy misy Andriamanitra hafa afa-tsy Ianao, Izay mamonjy amin’ny loza, izay mampisy sy Tenany amin’ny alalan’ny tenany ihany.
+Tsy misy Andriamanitra hafa afa-tsy Ianao, Izay mamonjy amin’ny loza, izay mampisy ny Tenany amin’ny alalan’ny tenany ihany.
 
 —Bahá'u'lláh
