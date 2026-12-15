@@ -118,6 +118,39 @@ void main() {
     });
   }
 
+  testWidgets('tapping Aa while the options close opens no second panel', (
+    tester,
+  ) async {
+    final store = _MemoryFontSizeStore(18);
+    store.loadCompleter.complete(store.fontSize);
+    await _pumpReader(tester, store);
+    await tester.pumpAndSettle();
+    final button = tester.getCenter(find.byTooltip(Copy.textOptions));
+    await openTextOptions(tester);
+    await tester.tapAt(const Offset(5, 300));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 130));
+    await tester.tapAt(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReaderFontPicker), findsNothing);
+    await openTextOptions(tester);
+    expect(find.byType(ReaderFontPicker), findsOneWidget);
+  });
+
+  testWidgets('Aa dims like the icons beside it without a prayer', (
+    tester,
+  ) async {
+    final store = _MemoryFontSizeStore(18);
+    store.loadCompleter.complete(store.fontSize);
+    await _pumpReader(tester, store, prayerId: 'missing');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.text('Aa')).style!.color,
+      IconTheme.of(tester.element(find.byIcon(Icons.ios_share))).color,
+    );
+    expect(tester.widget<Text>(find.text('Aa')).style!.color!.a, lessThan(1));
+  });
+
   testWidgets('pinching resizes within the limits and saves on release', (
     tester,
   ) async {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../copy.dart';
 import '../data/font_size_store.dart';
@@ -9,7 +10,7 @@ import 'reader_font_picker.dart';
 
 /// The reader's Aa button. Its text options grow out of it and settle under
 /// the app bar, centered over the prayer, which changes behind them.
-class TextOptionsButton extends StatefulWidget {
+class TextOptionsButton extends HookWidget {
   const TextOptionsButton({
     super.key,
     required this.fontSize,
@@ -23,14 +24,9 @@ class TextOptionsButton extends StatefulWidget {
   final ValueChanged<double>? onResize;
   final ReaderFontChoice readerFont;
 
-  @override
-  State<TextOptionsButton> createState() => _TextOptionsButtonState();
-}
-
-class _TextOptionsButtonState extends State<TextOptionsButton> {
-  var _open = false;
-
-  Future<void> _show() async {
+  Future<void> _show(BuildContext context, ValueNotifier<bool> open) async {
+    // Hidden but still there to tap while the panel shrinks back.
+    if (open.value) return;
     final navigator = Navigator.of(context, rootNavigator: true);
     final overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
     Rect rectOf(BuildContext context) {
@@ -50,7 +46,7 @@ class _TextOptionsButtonState extends State<TextOptionsButton> {
     );
     final windowSize = overlay.size;
 
-    setState(() => _open = true);
+    open.value = true;
     final route = _TextOptionsRoute(
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       transitionDuration: MediaQuery.disableAnimationsOf(context)
@@ -63,9 +59,9 @@ class _TextOptionsButtonState extends State<TextOptionsButton> {
           from: button,
           area: area,
           child: _TextOptions(
-            fontSize: widget.fontSize,
-            onResize: widget.onResize!,
-            readerFont: widget.readerFont,
+            fontSize: fontSize,
+            onResize: onResize!,
+            readerFont: readerFont,
           ),
         ),
       ),
@@ -73,19 +69,22 @@ class _TextOptionsButtonState extends State<TextOptionsButton> {
     navigator.push(route);
     // Not just popped: the panel has shrunk back into the button.
     await route.completed;
-    if (mounted) setState(() => _open = false);
+    if (context.mounted) open.value = false;
   }
 
   @override
-  Widget build(BuildContext context) => Visibility.maintain(
-    // The panel takes the button's place while it is open.
-    visible: !_open,
-    child: IconButton(
-      tooltip: Copy.textOptions,
-      onPressed: widget.onResize == null ? null : _show,
-      icon: const _Glyph(),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final open = useState(false);
+    return Visibility.maintain(
+      // The panel takes the button's place while it is open.
+      visible: !open.value,
+      child: IconButton(
+        tooltip: Copy.textOptions,
+        onPressed: onResize == null ? null : () => _show(context, open),
+        icon: const _Glyph(),
+      ),
+    );
+  }
 }
 
 class _TextOptionsRoute extends PopupRoute<void> {
@@ -124,6 +123,8 @@ class _Glyph extends StatelessWidget {
     maxLines: 1,
     softWrap: false,
     style: TextStyle(
+      // Dims with the icons beside it when disabled.
+      color: IconTheme.of(context).color,
       fontFamily: readingFont,
       // Optically as large as the icons beside it.
       fontSize: navigationIconSize(context, appBarIconSize) * 0.9,
@@ -211,12 +212,9 @@ class _Morph extends StatelessWidget {
                     ExcludeSemantics(
                       child: IconTheme(
                         data: IconThemeData(color: colors.text),
-                        child: DefaultTextStyle(
-                          style: TextStyle(color: colors.text),
-                          child: Opacity(
-                            opacity: 1 - 2 * t,
-                            child: const _Glyph(),
-                          ),
+                        child: Opacity(
+                          opacity: 1 - 2 * t,
+                          child: const _Glyph(),
                         ),
                       ),
                     ),

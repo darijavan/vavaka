@@ -68,6 +68,28 @@ void main() {
     expect(label.size.height, 2 * tester.getSize(find.text('Ankizy')).height);
   });
 
+  for (final width in [320.0, 360.0, 390.0]) {
+    testWidgets('the longest category name fits its own page at $width', (
+      tester,
+    ) async {
+      await loadUiFont();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 720);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MyApp(
+          repository: fakePrayerRepository(),
+          initialLocation:
+              '/categories/famaranana-ny-fivoarian-ny-antenimiera-am-panahy',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final label = tester.renderObject<RenderParagraph>(find.text(name));
+      expect(label.didExceedMaxLines, isFalse);
+    });
+  }
+
   testWidgets('list rows stay roomy at the smallest iOS text size', (
     tester,
   ) async {

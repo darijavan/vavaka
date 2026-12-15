@@ -16,7 +16,7 @@ class ReaderFontPicker extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: Copy.textOptions,
+      label: Copy.font,
       child: ValueListenableBuilder(
         valueListenable: readerFont,
         builder: (context, font, _) => SegmentedButton<ReaderFont>(

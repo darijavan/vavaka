@@ -125,6 +125,7 @@ void main() {
       }
 
       await settle();
+      await settle(); // The reader loads its category name after the prayer.
       if (search != null) {
         await tester.enterText(find.byType(TextField), search);
         FocusManager.instance.primaryFocus?.unfocus();

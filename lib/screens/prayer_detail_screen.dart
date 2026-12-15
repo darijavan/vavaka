@@ -198,7 +198,7 @@ class PrayerDetailScreen extends HookWidget {
     return VavakaScaffold(
       appBar: VavakaAppBar(
         title: embedded
-            ? Text(
+            ? PageTitle(
                 categoryName == null ? '' : 'Sokajy: $categoryName',
                 style: VavakaText.barLabel.copyWith(
                   color: colors.textSecondary,

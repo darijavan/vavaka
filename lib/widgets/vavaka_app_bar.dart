@@ -70,10 +70,11 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
         // Lines the chevron's stroke up with the prayer titles below:
         // 4 + 12 button padding + 8 glyph inset = 16 + 8 row padding.
         BackAction() => 4,
-        _ when centered => 0,
         _ => leading == null ? 16 : 0,
       },
       title: title,
+      // Otherwise the back button is announced as a heading.
+      excludeHeaderSemantics: title is BackAction,
       actions: [
         ...actions,
         // As wide as the leading control, so long titles stay centered.
@@ -89,20 +90,44 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// The name of the page, on two lines when it is long.
+/// The name of the page, on two lines when it is long, and smaller when that
+/// is not enough. What is still cut off shows in full in a tooltip.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.text, {super.key});
+  const PageTitle(this.text, {super.key, this.style = const TextStyle()});
 
   final String text;
+  final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    maxLines: 2,
-    softWrap: true,
-    textAlign: (Theme.of(context).appBarTheme.centerTitle ?? true)
-        ? TextAlign.center
-        : TextAlign.start,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final full = DefaultTextStyle.of(context).style.merge(style);
+      bool overflows(TextStyle style) => textOverflows(
+        context,
+        text,
+        style,
+        maxWidth: constraints.maxWidth,
+        maxLines: 2,
+      );
+      final fitted = [
+        full,
+        for (final size in [17.0, 15.0])
+          if (size < full.fontSize!) full.copyWith(fontSize: size),
+      ];
+      final fitting = fitted.where((style) => !overflows(style)).firstOrNull;
+      final title = Text(
+        text,
+        maxLines: 2,
+        softWrap: true,
+        textAlign: (Theme.of(context).appBarTheme.centerTitle ?? true)
+            ? TextAlign.center
+            : TextAlign.start,
+        style: fitting ?? fitted.last,
+      );
+      return fitting == null
+          ? Tooltip(message: text, excludeFromSemantics: true, child: title)
+          : title;
+    },
   );
 }
 
