@@ -119,7 +119,14 @@ class SettingsScreen extends HookWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                        child: ReaderFontPicker(readerFont),
+                        // As wide as the theme switcher.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ReaderFontPicker(readerFont),
+                          ),
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
