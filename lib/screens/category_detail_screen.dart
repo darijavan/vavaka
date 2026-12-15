@@ -37,7 +37,7 @@ class CategoryDetailScreen extends HookWidget {
       appBar: VavakaAppBar(
         title: BackAction(
           label: category?.name,
-          labelStyle: VavakaText.barTitle,
+          labelIsTitle: true,
           onPressed: back,
         ),
         actions: [

@@ -73,7 +73,7 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
         _ => leading == null ? 16 : 0,
       },
       title: title,
-      // Otherwise the back button is announced as a heading.
+      // The back button is not a heading; it marks its label when that is.
       excludeHeaderSemantics: title is BackAction,
       actions: [
         ...actions,
@@ -181,12 +181,14 @@ class BackAction extends StatelessWidget {
     super.key,
     required this.onPressed,
     this.label,
-    this.labelStyle = VavakaText.barLabel,
+    this.labelIsTitle = false,
   });
 
   final VoidCallback onPressed;
   final String? label;
-  final TextStyle labelStyle;
+
+  /// Whether the label names this page, rather than the one to go back to.
+  final bool labelIsTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -216,10 +218,19 @@ class BackAction extends StatelessWidget {
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(
-                    child: PageTitle(
-                      label!,
-                      style: labelStyle.copyWith(color: color),
-                      textAlign: TextAlign.start,
+                    child: Semantics(
+                      container: labelIsTitle,
+                      header: labelIsTitle,
+                      namesRoute: labelIsTitle,
+                      child: PageTitle(
+                        label!,
+                        style:
+                            (labelIsTitle
+                                    ? VavakaText.barTitle
+                                    : VavakaText.barLabel)
+                                .copyWith(color: color),
+                        textAlign: TextAlign.start,
+                      ),
                     ),
                   ),
                 ],

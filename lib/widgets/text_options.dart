@@ -289,6 +289,7 @@ class _TextOptions extends StatelessWidget {
         label,
         style: TextStyle(
           fontSize: 20,
+          height: 1,
           fontWeight: FontWeight.w700,
           color: enabled ? colors.text : colors.textSecondary,
         ),

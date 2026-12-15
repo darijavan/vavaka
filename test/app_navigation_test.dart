@@ -186,6 +186,31 @@ void main() {
     }
   });
 
+  testWidgets('a category name starts beside the back arrow, as the heading', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final name = find.text('Ankizy');
+    final chevron = tester.getRect(find.byIcon(Icons.chevron_left));
+    expect(tester.getRect(name).left, chevron.right + 4);
+    expect(
+      tester.getSemantics(name),
+      isSemantics(label: 'Ankizy', isHeader: true, namesRoute: true),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('back chevron and labels have balanced horizontal padding', (
     tester,
   ) async {

@@ -157,7 +157,8 @@ ThemeData buildVavakaTheme(Brightness brightness) {
           )
         : null,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    // One round size for every icon, easy to hit (WCAG 2.5.5).
+    // Every icon gets the same circle, easy to hit (WCAG 2.5.5). Text
+    // labels can outgrow it at large text sizes.
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(minimumSize: const Size.square(44)),
     ),
