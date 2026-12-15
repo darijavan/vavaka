@@ -49,6 +49,8 @@ PRIER RÉGULIÈREMENT
 • Associez une prière à un rappel pour l’ouvrir depuis la notification
 
 Toutes les prières sont incluses dans l’application et se lisent sans connexion Internet. Vavaka ne demande aucun compte, n’affiche aucune publicité et ne collecte aucune donnée.
+
+Vavaka est une application indépendante. Elle n’est pas une publication officielle de la communauté bahá’íe ni de ses institutions.
 ```
 
 ### English (en-US)
@@ -91,6 +93,8 @@ PRAY REGULARLY
 • Link a prayer to a reminder to open it from the notification
 
 All the prayers are included in the app and can be read without an Internet connection. Vavaka needs no account, shows no ads and collects no data.
+
+Vavaka is an independent app. It is not an official publication of the Bahá’í community or its institutions.
 ```
 
 ## Images
