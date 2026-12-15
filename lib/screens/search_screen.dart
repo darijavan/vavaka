@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -39,6 +40,26 @@ class SearchScreen extends HookWidget {
       );
       return timer.cancel;
     }, [query.value]);
+    final focusNode = useFocusNode();
+    // The keyboard resizes the whole app on every frame it slides in, so it
+    // waits for the page transition, or both stutter.
+    useEffect(() {
+      if (kIsWeb) return null;
+      Animation<double>? transition;
+      void focusWhenShown(AnimationStatus status) {
+        if (!status.isCompleted) return;
+        transition?.removeStatusListener(focusWhenShown);
+        focusNode.requestFocus();
+      }
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        transition = ModalRoute.of(context)?.animation
+          ?..addStatusListener(focusWhenShown);
+        focusWhenShown(transition?.status ?? AnimationStatus.completed);
+      });
+      return () => transition?.removeStatusListener(focusWhenShown);
+    }, [focusNode]);
     final colors = VavakaColors.of(context);
 
     return Scaffold(
@@ -56,7 +77,9 @@ class SearchScreen extends HookWidget {
               8,
             ),
             child: TextField(
-              autofocus: true,
+              focusNode: focusNode,
+              // Browsers may only open the keyboard right after a tap.
+              autofocus: kIsWeb,
               style: VavakaText.callout.copyWith(color: colors.text),
               decoration: InputDecoration(
                 hintText: Copy.searchPrayers,
