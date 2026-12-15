@@ -37,12 +37,11 @@ class TextOptionsButton extends HookWidget {
     final button = rectOf(context);
     final scaffold = Scaffold.of(context);
     final reader = rectOf(scaffold.context);
-    // The page below the app bar, with a margin.
-    final area = Rect.fromLTRB(
-      reader.left + 16,
-      reader.top + scaffold.appBarMaxHeight! + 8,
-      reader.right - 16,
-      reader.bottom - 8,
+    final page = Rect.fromLTRB(
+      reader.left,
+      reader.top + scaffold.appBarMaxHeight!,
+      reader.right,
+      reader.bottom,
     );
     final windowSize = overlay.size;
 
@@ -57,7 +56,7 @@ class TextOptionsButton extends HookWidget {
         child: _Morph(
           animation: animation,
           from: button,
-          area: area,
+          page: page,
           child: _TextOptions(
             fontSize: fontSize,
             onResize: onResize!,
@@ -163,73 +162,102 @@ class _ClosesOnResize extends StatelessWidget {
   }
 }
 
-/// Grows [child] from the button at [from] into the top of [area].
+/// Grows [child] from the button at [from] into the top of [page], the reader
+/// below its app bar, which dims.
 class _Morph extends StatelessWidget {
   const _Morph({
     required this.animation,
     required this.from,
-    required this.area,
+    required this.page,
     required this.child,
   });
 
   final Animation<double> animation;
   final Rect from;
-  final Rect area;
+  final Rect page;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
+    // Light enough to still read the prayer, which previews the options.
+    // The warm text color keeps the light theme from turning grey.
+    final (backdrop, opacity) = Theme.of(context).brightness == Brightness.light
+        ? (colors.text, 0.16)
+        : (Colors.black, 0.35);
     return AnimatedBuilder(
       animation: animation,
       child: child,
       builder: (context, child) {
         final t = animation.value;
-        return CustomSingleChildLayout(
-          delegate: _MorphLayout(t: t, from: from, area: area),
-          child: Material(
-            color: colors.surface,
-            // The route's animation drives every change already.
-            animationDuration: Duration.zero,
-            elevation: 6 * t,
-            shadowColor: Colors.black.withValues(alpha: 0.3),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24 - 10 * t),
-              side: BorderSide(
-                color: colors.dividerStrong.withValues(alpha: t),
+        return Stack(
+          children: [
+            Positioned.fromRect(
+              rect: page,
+              // Taps go through to the route's barrier, which closes it.
+              child: IgnorePointer(
+                child: ColoredBox(
+                  key: const ValueKey('text-options-backdrop'),
+                  color: backdrop.withValues(alpha: opacity * t),
+                ),
               ),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: from.width,
-                minHeight: from.height,
+            CustomSingleChildLayout(
+              delegate: _MorphLayout(
+                t: t,
+                from: from,
+                area: Rect.fromLTRB(
+                  page.left + 16,
+                  page.top + 8,
+                  page.right - 16,
+                  page.bottom - 8,
+                ),
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Align(
-                    widthFactor: t,
-                    heightFactor: t,
-                    child: Opacity(
-                      opacity: const Interval(0.4, 1).transform(t),
-                      child: child,
-                    ),
+              child: Material(
+                color: colors.surface,
+                // The route's animation drives every change already.
+                animationDuration: Duration.zero,
+                elevation: 6 * t,
+                shadowColor: Colors.black.withValues(alpha: 0.3),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24 - 10 * t),
+                  side: BorderSide(
+                    color: colors.dividerStrong.withValues(alpha: t),
                   ),
-                  if (t < 0.5)
-                    ExcludeSemantics(
-                      child: IconTheme(
-                        data: IconThemeData(color: colors.text),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: from.width,
+                    minHeight: from.height,
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        widthFactor: t,
+                        heightFactor: t,
                         child: Opacity(
-                          opacity: 1 - 2 * t,
-                          child: const _Glyph(),
+                          opacity: const Interval(0.4, 1).transform(t),
+                          child: child,
                         ),
                       ),
-                    ),
-                ],
+                      if (t < 0.5)
+                        ExcludeSemantics(
+                          child: IconTheme(
+                            data: IconThemeData(color: colors.text),
+                            child: Opacity(
+                              opacity: 1 - 2 * t,
+                              child: const _Glyph(),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         );
       },
     );

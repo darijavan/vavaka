@@ -109,6 +109,11 @@ void main() {
       expect(open.center.dx, closeTo(reader.center.dx, 1));
       expect(open.top, appBarHeight + 8);
       expect(open.width, 304);
+      // The whole prayer dims, but not the app bar or the list pane.
+      expect(
+        tester.getRect(find.byKey(const ValueKey('text-options-backdrop'))),
+        Rect.fromLTRB(reader.left, appBarHeight, reader.right, reader.bottom),
+      );
 
       // Turning the device moves the button, so the panel closes.
       tester.view.physicalSize = Size(width, 700);
