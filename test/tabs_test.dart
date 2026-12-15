@@ -116,7 +116,7 @@ void main() {
       );
       final list = find.byType(ListView);
       expect(tester.widget<BackdropFilter>(blur).enabled, isTrue);
-      expect(tester.widget<Material>(pill).color!.a, closeTo(0.60, 0.01));
+      expect(tester.widget<Material>(pill).color!.a, closeTo(0.90, 0.01));
       expect(
         tester.getRect(list).bottom,
         greaterThan(tester.getRect(pill).bottom),

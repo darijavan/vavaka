@@ -36,8 +36,9 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
     divider: Color(0xFFE4D6BD),
     dividerStrong: Color(0xFFD3C09F),
     border: Color(0xFFC9C4BC),
-    // Darker than the Figma #8B5E3C so labels reach 4.5:1 on the highlight.
-    tabSelected: Color(0xFF805637),
+    // Darker than the Figma #8B5E3C so labels reach 4.5:1 on the highlight,
+    // even with list text showing faintly through the tab bar.
+    tabSelected: Color(0xFF6B4528),
     tabSelectedBackground: Color(0x1F8B5E3C),
   );
 
@@ -172,7 +173,7 @@ abstract final class VavakaText {
   );
   static const rowTitle = TextStyle(
     fontFamily: readingFont,
-    fontSize: 17,
+    fontSize: 19,
     fontWeight: FontWeight.w500,
     height: 1.3,
   );
@@ -186,6 +187,11 @@ abstract final class VavakaText {
     fontFamily: uiFont,
     fontSize: 18,
     fontWeight: FontWeight.w600,
+  );
+  static const listItem = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 18,
+    height: 24 / 18,
   );
   static const callout = TextStyle(
     fontFamily: uiFont,

@@ -8,9 +8,24 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vavaka/app.dart';
 import 'package:vavaka/theme.dart';
 
+import 'fake_prayers.dart';
 import 'master_pane_header_test.dart' show openCategory;
+
+const name = "Famaranana ny fivoarian'ny Antenimiera am-panahy";
+
+Future<void> loadUiFont() async {
+  final font = FontLoader(uiFont);
+  for (final weight in ['Regular', 'Medium', 'SemiBold']) {
+    final bytes = File(
+      'assets/fonts/HankenGrotesk-$weight.ttf',
+    ).readAsBytesSync();
+    font.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await font.load();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,16 +35,8 @@ void main() {
   testWidgets('the longest category name fits the default list pane', (
     tester,
   ) async {
-    final font = FontLoader(uiFont);
-    for (final weight in ['Regular', 'Medium', 'SemiBold']) {
-      final bytes = File(
-        'assets/fonts/HankenGrotesk-$weight.ttf',
-      ).readAsBytesSync();
-      font.addFont(Future.value(ByteData.sublistView(bytes)));
-    }
-    await font.load();
+    await loadUiFont();
 
-    const name = "Famaranana ny fivoarian'ny Antenimiera am-panahy";
     await openCategory(
       tester,
       'famaranana-ny-fivoarian-ny-antenimiera-am-panahy',
@@ -45,5 +52,20 @@ void main() {
       tester.getRect(label).right,
       lessThan(tester.getRect(find.text('1 VAVAKA')).left),
     );
+  });
+
+  testWidgets('the longest category name wraps in the phone list', (
+    tester,
+  ) async {
+    await loadUiFont();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
+    await tester.pumpAndSettle();
+
+    final label = tester.renderObject<RenderParagraph>(find.text(name));
+    expect(label.didExceedMaxLines, isFalse);
+    expect(label.size.height, 2 * tester.getSize(find.text('Ankizy')).height);
   });
 }

@@ -65,7 +65,7 @@ class PrayerRow extends StatelessWidget {
                       meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: VavakaText.caption.copyWith(
+                      style: VavakaText.footnote.copyWith(
                         color: colors.textSecondary,
                       ),
                     ),

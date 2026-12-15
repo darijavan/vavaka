@@ -72,6 +72,38 @@ void main() {
     }
   }
 
+  for (final width in [390.0, 1194.0]) {
+    for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets(
+        'tab labels stay readable over the scrolling list in ${theme.name} '
+        'at $width',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 844);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          SharedPreferences.setMockInitialValues({'theme_mode': theme.name});
+          final semantics = tester.ensureSemantics();
+          await tester.pumpWidget(
+            MyApp(repository: fakePrayerRepository(), initialThemeMode: theme),
+          );
+          await tester.pumpAndSettle();
+
+          final list = tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position;
+          // A little over one row, so its text passes behind every label.
+          for (var offset = 0.0; offset <= 56; offset += 4) {
+            list.jumpTo(offset);
+            await tester.pump();
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          }
+          semantics.dispose();
+        },
+        skip: kIsWeb, // Needs a screenshot, like the contrast check above.
+      );
+    }
+  }
+
   testWidgets('reminder dialog meets accessibility guidelines', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final semantics = tester.ensureSemantics();

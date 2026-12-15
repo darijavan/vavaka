@@ -72,16 +72,16 @@ class CategoryListScreen extends HookWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 11,
+                    vertical: 14,
                   ),
                   child: Row(
                     children: [
                       Expanded(
                         child: Text(
                           category.name,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: VavakaText.callout.copyWith(
+                          style: VavakaText.listItem.copyWith(
                             color: colors.text,
                           ),
                         ),
@@ -89,7 +89,7 @@ class CategoryListScreen extends HookWidget {
                       const SizedBox(width: 12),
                       Text(
                         '${category.prayerCount}',
-                        style: VavakaText.caption.copyWith(
+                        style: VavakaText.footnote.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),

@@ -50,6 +50,8 @@ class VavakaTabBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
         child: FrostedSurface(
           tint: tint,
+          // Solid enough that list text passing behind keeps labels readable.
+          tintOpacity: 0.90,
           borderRadius: _tabBarRadius,
           child: Padding(
             padding: const EdgeInsets.all(6),
