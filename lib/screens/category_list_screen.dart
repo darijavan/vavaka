@@ -79,8 +79,6 @@ class CategoryListScreen extends HookWidget {
                       Expanded(
                         child: Text(
                           category.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: VavakaText.listItem.copyWith(
                             color: colors.text,
                           ),

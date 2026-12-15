@@ -65,7 +65,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final label = tester.renderObject<RenderParagraph>(find.text(name));
-    expect(label.didExceedMaxLines, isFalse);
     expect(label.size.height, 2 * tester.getSize(find.text('Ankizy')).height);
   });
 }
