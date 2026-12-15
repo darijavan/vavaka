@@ -248,6 +248,10 @@ class PrayerDetailScreen extends HookWidget {
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (_) => anchor.openMenu?.call(),
             ),
+            // What Enter sends on the web.
+            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+              onInvoke: (_) => anchor.openMenu?.call(),
+            ),
           },
           child: Listener(
             onPointerDown: trackTouch,
