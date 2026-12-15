@@ -8,7 +8,7 @@ Last updated / Dernière mise à jour : 2026-12-15
 
 This privacy policy covers **Vavaka**, the Malagasy Bahá’í prayer app (`com.darijavan.vavaka`),
 when installed on a phone, tablet, computer or watch. It is published by its developer,
-[darijavan](https://github.com/darijavan). It does not cover the website.
+[Ridjvan](https://github.com/darijavan). It does not cover the website.
 
 **The developer does not collect, receive, sell or share any data about you.** Vavaka has no
 account, no ads and no analytics. The prayers are included in the app, which works offline.
@@ -59,7 +59,7 @@ include personal information in them.
 Cette politique de confidentialité concerne **Vavaka**, l’application de prières bahá’íes en
 malgache (`com.darijavan.vavaka`), lorsqu’elle est installée sur un téléphone, une tablette, un
 ordinateur ou une montre. Elle est publiée par son développeur,
-[darijavan](https://github.com/darijavan). Elle ne concerne pas le site web.
+[Ridjvan](https://github.com/darijavan). Elle ne concerne pas le site web.
 
 **Le développeur ne collecte, ne reçoit, ne vend et ne partage aucune donnée vous concernant.**
 Vavaka ne comporte ni compte, ni publicité, ni outil de mesure d’audience. Les prières sont
