@@ -20,6 +20,7 @@ import 'platform/safe_area.dart';
 import 'screens/category_detail_screen.dart';
 import 'screens/category_list_screen.dart';
 import 'screens/prayer_detail_screen.dart';
+import 'screens/privacy_screen.dart';
 import 'screens/reminders_screen.dart';
 import 'screens/saved_prayers_screen.dart';
 import 'screens/search_screen.dart';
@@ -209,6 +210,12 @@ class MyApp extends HookWidget {
                             resolvedThemeModeStore.saveThemeMode(value);
                           },
                         ),
+                        routes: [
+                          GoRoute(
+                            path: 'privacy',
+                            builder: (context, state) => const PrivacyScreen(),
+                          ),
+                        ],
                       ),
                     ],
                   ),

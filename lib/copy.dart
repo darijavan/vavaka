@@ -62,4 +62,47 @@ abstract final class Copy {
   static const removePrayer = 'Esory ny vavaka';
   static const morningPrayer = 'Vavaka ny maraina';
   static const eveningPrayer = 'Vavaka ny hariva';
+
+  // Privacy policy, shortened from PRIVACY.md.
+  static const privacyPolicy = 'Politika momba ny fiainana manokana';
+  static const privacyIntro =
+      'Ity politika ity dia momba ny Vavaka apetraka amin’ny fitaovanao. '
+      'Tsy manangona, tsy mandray, tsy mivarotra ary tsy mizara angona momba '
+      'anao ny mpamorona azy. Tsy misy kaonty, tsy misy dokam-barotra ary tsy '
+      'misy fanaraha-maso ny fampiasana.';
+  static const privacySections = [
+    (
+      'Ny angona voatahiry',
+      'Voatahiry ao amin’ny fitaovanao ny vavaka tianao, ny vavaka novakinao '
+          'farany, ny fampahatsiahivana ary ny fikirana.',
+    ),
+    (
+      'Rehefa mivoaka ny fitaovanao ny angona',
+      'Raha mandeha ny fanaovana dika tahiry (backup) amin’ny fitaovanao, dia '
+          'mety hadika any amin’ny kaontinao manokana, toy ny Google na '
+          'iCloud, ny angon’ny Vavaka. Tsy afaka mijery izany ny mpamorona.\n\n'
+          'Rehefa mizara vavaka ianao, dia alefa any amin’ny app nofidinao ny '
+          'lahatsorany. Ny politikan’io app io no mihatra avy eo.',
+    ),
+    (
+      'Fampahatsiahivana',
+      'Ny fitaovanao ihany no mandefa ny fampahatsiahivana. Azonao vonoina '
+          'ao amin’ny Vavaka na ao amin’ny fikiran’ny fitaovanao izany.',
+    ),
+    (
+      'Famafana ny angona',
+      'Azonao esorina ao amin’ny Vavaka ny vavaka tiana sy ny '
+          'fampahatsiahivana. Raha hamafa ny angona rehetra ianao, dia esory '
+          'amin’ny fitaovanao ny Vavaka. Ny dika tahiry, raha misy, dia '
+          'fafana ao amin’ny kaontinao.',
+    ),
+    (
+      'Fanontaniana',
+      'Raha misy fanontaniana, dia manorata ao amin’ny '
+          'https://github.com/darijavan/vavaka/issues. Hitan’ny rehetra ny '
+          'hafatra ao, ka aza asiana mombamomba anao manokana.\n\n'
+          'Ny politika feno, amin’ny teny anglisy sy frantsay: '
+          'https://github.com/darijavan/vavaka/blob/main/PRIVACY.md',
+    ),
+  ];
 }

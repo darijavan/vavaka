@@ -27,6 +27,7 @@ void main() {
     '/categories/maraina',
     '/search',
     '/settings',
+    '/settings/privacy',
     '/favorites',
     '/recent',
     '/reminders',
