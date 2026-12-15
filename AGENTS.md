@@ -32,6 +32,9 @@ scripts/normalize.py      # regenerates prayers.json / index.json from the Markd
 scripts/testflight.sh     # checks, builds and uploads the iOS and macOS apps to TestFlight (CI: main)
 scripts/version.sh        # the release version: latest vX.Y.Z tag bumped by Conventional Commits since (CI tags main once RELEASE_TAGGING is on; 1.0.0 until v1 ships)
 scripts/play.sh           # checks, builds and uploads the Android app bundle to a Google Play track (CI: main → internal)
+scripts/store_images.sh   # renders the Google Play images from the app (store_images_test.dart) into store/play/images
+store/play/               # Google Play listing: texts, images and Play Console form answers
+PRIVACY.md                # privacy policy linked from Google Play; update it when the app's data handling changes
 docs/releasing.md         # store and hosting setup and release steps for every platform
 docs/agents/              # config for the engineering agent skills (issue tracker, labels, domain docs)
 .agents/skills/           # agent skills installed via skills.sh (see skills-lock.json)
