@@ -93,10 +93,18 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// The name of the page, on two lines when it is long, and smaller when that
 /// is not enough. What is still cut off shows in full in a tooltip.
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.text, {super.key, this.style = const TextStyle()});
+  const PageTitle(
+    this.text, {
+    super.key,
+    this.style = const TextStyle(),
+    this.textAlign,
+  });
 
   final String text;
   final TextStyle style;
+
+  /// Follows the bar's own alignment by default.
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -119,9 +127,11 @@ class PageTitle extends StatelessWidget {
         text,
         maxLines: 2,
         softWrap: true,
-        textAlign: (Theme.of(context).appBarTheme.centerTitle ?? true)
-            ? TextAlign.center
-            : TextAlign.start,
+        textAlign:
+            textAlign ??
+            ((Theme.of(context).appBarTheme.centerTitle ?? true)
+                ? TextAlign.center
+                : TextAlign.start),
         style: fitting ?? fitted.last,
       );
       return fitting == null
@@ -166,19 +176,17 @@ class BrandLockup extends StatelessWidget {
 }
 
 /// Back chevron with an optional context label, e.g. the category name.
-/// A label cut off with an ellipsis shows in full in a tooltip, on hover or
-/// long-press.
 class BackAction extends StatelessWidget {
   const BackAction({
     super.key,
     required this.onPressed,
     this.label,
-    this.maxLines = 1,
+    this.labelStyle = VavakaText.barLabel,
   });
 
   final VoidCallback onPressed;
   final String? label;
-  final int maxLines;
+  final TextStyle labelStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -208,32 +216,10 @@ class BackAction extends StatelessWidget {
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final style = VavakaText.barLabel.copyWith(
-                          color: color,
-                        );
-                        final text = Text(
-                          label!,
-                          maxLines: maxLines,
-                          overflow: TextOverflow.ellipsis,
-                          style: style,
-                        );
-                        final overflows = textOverflows(
-                          context,
-                          label!,
-                          style,
-                          maxWidth: constraints.maxWidth,
-                          maxLines: maxLines,
-                        );
-                        return overflows
-                            ? Tooltip(
-                                message: label,
-                                excludeFromSemantics: true,
-                                child: text,
-                              )
-                            : text;
-                      },
+                    child: PageTitle(
+                      label!,
+                      style: labelStyle.copyWith(color: color),
+                      textAlign: TextAlign.start,
                     ),
                   ),
                 ],

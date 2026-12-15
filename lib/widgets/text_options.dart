@@ -117,21 +117,29 @@ class _Glyph extends StatelessWidget {
   const _Glyph();
 
   @override
-  Widget build(BuildContext context) => Text(
-    'Aa',
-    textScaler: TextScaler.noScaling,
-    maxLines: 1,
-    softWrap: false,
-    style: TextStyle(
-      // Dims with the icons beside it when disabled.
-      color: IconTheme.of(context).color,
-      fontFamily: readingFont,
-      // Optically as large as the icons beside it.
-      fontSize: navigationIconSize(context, appBarIconSize) * 0.9,
-      height: 1,
-      fontWeight: FontWeight.w600,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final size = navigationIconSize(context, appBarIconSize);
+    return SizedBox.square(
+      dimension: size,
+      child: Center(
+        child: Text(
+          'Aa',
+          textScaler: TextScaler.noScaling,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            // Dims with the icons beside it when disabled.
+            color: IconTheme.of(context).color,
+            fontFamily: readingFont,
+            // As wide as the icons beside it.
+            fontSize: size * 0.78,
+            height: 1,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The panel is placed from where the button was, so it closes when the window

@@ -206,7 +206,6 @@ class PrayerDetailScreen extends HookWidget {
               )
             : BackAction(
                 label: categoryName,
-                maxLines: 2,
                 onPressed:
                     onBack ??
                     (() => context.canPop()
@@ -230,9 +229,14 @@ class PrayerDetailScreen extends HookWidget {
             onPressed: prayer == null || isSharing.value
                 ? null
                 : () => share(prayer),
-            icon: Icon(
-              Icons.ios_share,
-              size: navigationIconSize(context, appBarIconSize),
+            // Drawn taller than the other icons, so a little smaller in the
+            // same space.
+            icon: SizedBox.square(
+              dimension: navigationIconSize(context, appBarIconSize),
+              child: Icon(
+                Icons.ios_share,
+                size: navigationIconSize(context, appBarIconSize) * 0.9,
+              ),
             ),
           ),
           TextOptionsButton(

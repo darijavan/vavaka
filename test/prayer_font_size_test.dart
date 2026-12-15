@@ -89,7 +89,7 @@ void main() {
       expect(find.byTooltip(Copy.increaseTextSize), findsNothing);
       final reader = tester.getRect(find.byType(PrayerDetailScreen));
       final button = tester.getRect(find.byTooltip(Copy.textOptions));
-      expect(button.right, closeTo(reader.right - 8, 1));
+      expect(button.right, closeTo(reader.right - 10, 1));
 
       await tester.tap(find.byTooltip(Copy.textOptions));
       await tester.pump();
@@ -136,6 +136,37 @@ void main() {
     await openTextOptions(tester);
     expect(find.byType(ReaderFontPicker), findsOneWidget);
   });
+
+  for (final textScale in [1.0, 2.0]) {
+    testWidgets('the reader actions are equal circles at ${textScale}x text', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final store = _MemoryFontSizeStore(18);
+      store.loadCompleter.complete(store.fontSize);
+      await _pumpReader(
+        tester,
+        store,
+        theme: buildVavakaTheme(Brightness.light),
+      );
+      await tester.pumpAndSettle();
+      final sizes = {
+        for (final tooltip in [Copy.bookmark, 'Zarao', Copy.textOptions])
+          tester.getSize(
+            find.descendant(
+              of: find.ancestor(
+                of: find.byTooltip(tooltip),
+                matching: find.byType(IconButton),
+              ),
+              matching: find.byType(InkWell),
+            ),
+          ),
+      };
+      expect(sizes, hasLength(1));
+      expect(sizes.single.width, sizes.single.height);
+    });
+  }
 
   testWidgets('Aa dims like the icons beside it without a prayer', (
     tester,

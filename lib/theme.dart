@@ -157,6 +157,10 @@ ThemeData buildVavakaTheme(Brightness brightness) {
           )
         : null,
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    // One round size for every icon, easy to hit (WCAG 2.5.5).
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(minimumSize: const Size.square(44)),
+    ),
     extensions: [colors],
     dividerTheme: DividerThemeData(color: colors.divider, thickness: 1),
     appBarTheme: AppBarTheme(

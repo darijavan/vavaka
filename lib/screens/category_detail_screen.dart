@@ -34,30 +34,23 @@ class CategoryDetailScreen extends HookWidget {
     void back() => Navigator.maybePop(context);
 
     return VavakaScaffold(
-      // The tablet master pane fits the count in its header too, like the
-      // Figma "ipad-prayer-list" frames.
-      appBar: isInMasterPane(context)
-          ? VavakaAppBar(
-              title: BackAction(
-                label: category?.name,
-                // Two lines fit the longest category name in the default
-                // pane width, next to the count.
-                maxLines: 2,
-                onPressed: back,
-              ),
-              actions: [
-                if (category != null)
-                  Padding(
-                    // With the bar's 8px trailing gap, ends 24px in like the rows.
-                    padding: const EdgeInsets.only(right: 16),
-                    child: SectionLabel('${category.prayerCount} vavaka'),
-                  ),
-              ],
-            )
-          : VavakaAppBar(
-              leading: BackAction(onPressed: back),
-              title: PageTitle(category?.name ?? ''),
+      appBar: VavakaAppBar(
+        title: BackAction(
+          label: category?.name,
+          labelStyle: VavakaText.barTitle,
+          onPressed: back,
+        ),
+        actions: [
+          // The tablet master pane fits the count in its header too, like the
+          // Figma "ipad-prayer-list" frames.
+          if (category != null && isInMasterPane(context))
+            Padding(
+              // With the bar's 8px trailing gap, ends 24px in like the rows.
+              padding: const EdgeInsets.only(right: 16),
+              child: SectionLabel('${category.prayerCount} vavaka'),
             ),
+        ],
+      ),
       body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(error: error),
         AsyncSnapshot(data: final PrayerCategory category) => _CategoryBody(
