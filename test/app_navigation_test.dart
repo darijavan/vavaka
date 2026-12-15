@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -176,6 +177,70 @@ void main() {
       expect(content.left - target.left, 12);
       expect(target.right - content.right, 12);
     }
+  });
+
+  testWidgets('search opens the keyboard once the page transition is over', (
+    tester,
+  ) async {
+    await tester.pumpWidget(MyApp(repository: _SearchRepository()));
+    await pumpUntil(tester, find.byTooltip(Copy.searchPrayers));
+    await tester.tap(find.byTooltip(Copy.searchPrayers));
+    while (find.byType(TextField).evaluate().isEmpty) {
+      await tester.pump();
+    }
+    final page = ModalRoute.of(tester.element(find.byType(TextField)))!;
+    var frames = 0;
+    while (!page.animation!.isCompleted) {
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.pump(const Duration(milliseconds: 16));
+      frames++;
+    }
+    expect(frames, greaterThan(5));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+  }, skip: kIsWeb); // Browsers may only open it right after the tap.
+
+  testWidgets('search does not open the keyboard over a prayer opened '
+      'meanwhile', (tester) async {
+    await tester.pumpWidget(MyApp(repository: _SearchRepository()));
+    await pumpUntil(tester, find.byTooltip(Copy.searchPrayers));
+    await tester.tap(find.byTooltip(Copy.searchPrayers));
+    while (find.byType(TextField).evaluate().isEmpty) {
+      await tester.pump();
+    }
+    GoRouter.of(
+      tester.element(find.byType(TextField)),
+    ).push('/prayers/search-result').ignore();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hazavao ny foko'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+  }, skip: kIsWeb);
+
+  testWidgets(
+    'desktop search takes typing during the transition',
+    (tester) async {
+      await tester.pumpWidget(MyApp(repository: _SearchRepository()));
+      await pumpUntil(tester, find.byTooltip(Copy.searchPrayers));
+      await tester.tap(find.byTooltip(Copy.searchPrayers));
+      while (find.byType(TextField).evaluate().isEmpty) {
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 16));
+      final field = tester.element(find.byType(TextField));
+      expect(ModalRoute.of(field)!.animation!.isCompleted, isFalse);
+      expect(tester.testTextInput.isVisible, isTrue);
+    },
+    variant: TargetPlatformVariant.desktop(),
+  );
+
+  testWidgets('search reached by its address opens the keyboard', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MyApp(repository: _SearchRepository(), initialLocation: '/search'),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
   });
 
   testWidgets('debounces search and highlights matches case-insensitively', (
