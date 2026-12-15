@@ -161,38 +161,48 @@ class _ThemeSwitcher extends StatelessWidget {
 
     Widget segment(ThemeMode mode, String label, IconData icon) {
       final active = mode == selected;
-      final foreground = active ? colors.background : colors.text;
       return Expanded(
         flex: mode == ThemeMode.system ? 5 : 3,
         child: Semantics(
           button: true,
           selected: active,
           inMutuallyExclusiveGroup: true,
-          child: Ink(
-            color: active ? colors.accentText : colors.surfaceRaised,
-            child: InkWell(
-              onTap: () => onChanged(mode),
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(6),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 6,
-                  children: [
-                    Icon(icon, size: 18, color: foreground),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: VavakaText.footnote.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w600,
-                      ),
+          // Eases the selection, not the colors, so it stays in step with the
+          // theme's own fade.
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: active ? 1 : 0),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : kThemeAnimationDuration,
+            builder: (context, t, _) {
+              final foreground = Color.lerp(colors.text, colors.background, t);
+              return Ink(
+                color: Color.lerp(colors.surfaceRaised, colors.accentText, t),
+                child: InkWell(
+                  onTap: () => onChanged(mode),
+                  child: Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(6),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      children: [
+                        Icon(icon, size: 18, color: foreground),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: VavakaText.footnote.copyWith(
+                            color: foreground,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       );

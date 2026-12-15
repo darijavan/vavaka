@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/app.dart';
 import 'package:vavaka/data/theme_mode_store.dart';
+import 'package:vavaka/theme.dart';
 
 class _MemoryThemeModeStore implements ThemeModeStore {
   _MemoryThemeModeStore(this.themeMode);
@@ -99,6 +100,107 @@ void main() {
     expect(selected('Araka ny fitaovana'), isTrue);
     expect(store.themeMode, ThemeMode.system);
     expect(appThemeMode(), ThemeMode.system);
+  });
+
+  testWidgets('cards fade together with the page background', (tester) async {
+    // A phone: the wide list pane gives its pages the card color.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        themeModeStore: _MemoryThemeModeStore(ThemeMode.light),
+        initialThemeMode: ThemeMode.light,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(Copy.settings));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Maizina'));
+    await tester.pump();
+
+    // A quarter of the way through, and again at three quarters.
+    for (final t in [0.25, 0.75]) {
+      await tester.pump(kThemeAnimationDuration ~/ (t == 0.25 ? 4 : 2));
+      final context = tester.element(find.text('Dikan-teny'));
+      final card = tester.widget<Material>(
+        find
+            .ancestor(
+              of: find.byType(ListTile),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(
+        Theme.of(context).scaffoldBackgroundColor,
+        isSameColorAs(
+          Color.lerp(
+            VavakaColors.light.background,
+            VavakaColors.dark.background,
+            t,
+          )!,
+        ),
+      );
+      expect(
+        card.color,
+        isSameColorAs(
+          Color.lerp(VavakaColors.light.surface, VavakaColors.dark.surface, t)!,
+        ),
+      );
+    }
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the selected theme highlight eases to the tapped option', (
+    tester,
+  ) async {
+    // System and light look the same here, so only the highlight moves.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      MyApp(themeModeStore: _MemoryThemeModeStore(ThemeMode.system)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(Copy.settings));
+    await tester.pumpAndSettle();
+
+    Color highlight(String label) =>
+        (tester
+                    .widget<Ink>(
+                      find.ancestor(
+                        of: find.text(label),
+                        matching: find.byType(Ink),
+                      ),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color!;
+    const colors = VavakaColors.light;
+
+    expect(highlight('Mazava'), isSameColorAs(colors.surfaceRaised));
+    await tester.tap(find.text('Mazava'));
+    await tester.pump();
+    await tester.pump(kThemeAnimationDuration ~/ 2);
+    final halfway = Color.lerp(colors.surfaceRaised, colors.accentText, 0.5)!;
+    expect(highlight('Mazava'), isSameColorAs(halfway));
+    expect(highlight('Araka ny fitaovana'), isSameColorAs(halfway));
+    await tester.pumpAndSettle();
+    expect(highlight('Mazava'), isSameColorAs(colors.accentText));
+    expect(
+      highlight('Araka ny fitaovana'),
+      isSameColorAs(colors.surfaceRaised),
+    );
+
+    // With animations turned off, it moves at once.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Araka ny fitaovana'));
+    await tester.pump();
+    await tester.pump();
+    expect(highlight('Araka ny fitaovana'), isSameColorAs(colors.accentText));
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
