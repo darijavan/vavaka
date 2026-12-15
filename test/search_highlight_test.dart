@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,42 +11,7 @@ import 'package:vavaka/widgets/prayer_row.dart';
 import 'package:vavaka/widgets/search_highlight.dart';
 
 import 'fake_prayers.dart';
-
-/// Every highlighted piece of text on screen, with where it is.
-List<(String, Rect)> _highlights(WidgetTester tester, [Finder? within]) {
-  final paragraphs = within == null
-      ? find.byType(RichText)
-      : find.descendant(of: within, matching: find.byType(RichText));
-  final found = <(String, Rect)>[];
-  for (final paragraph in tester.renderObjectList<RenderParagraph>(
-    paragraphs,
-  )) {
-    var offset = 0;
-    paragraph.text.visitChildren((span) {
-      if (span is! TextSpan) return true;
-      final end = offset + (span.text?.length ?? 0);
-      if (span.style?.backgroundColor != null) {
-        final boxes = paragraph.getBoxesForSelection(
-          TextSelection(baseOffset: offset, extentOffset: end),
-        );
-        // None when the row's line limit cuts the match off, since the test
-        // font is wide.
-        final box = boxes.isEmpty ? Rect.zero : boxes.first.toRect();
-        found.add((
-          span.text!,
-          box.shift(paragraph.localToGlobal(Offset.zero)),
-        ));
-      }
-      offset = end;
-      return true;
-    });
-  }
-  return found;
-}
-
-List<String> highlightedTexts(WidgetTester tester, [Finder? within]) => [
-  for (final (text, _) in _highlights(tester, within)) text,
-];
+import 'find_highlights.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -123,7 +87,7 @@ void main() {
           )
           .position;
       expect(scroll.pixels, greaterThan(0));
-      var (text, rect) = _highlights(tester, reader).first;
+      var (text, rect) = findHighlights(tester, reader).first;
       expect(match, startsWith(text));
       expect(rect.top, inInclusiveRange(100, 600));
 
@@ -133,7 +97,7 @@ void main() {
         await tester.tap(find.byType(PrayerRow));
         await tester.pumpAndSettle();
         expect(scroll.pixels, greaterThan(0));
-        (_, rect) = _highlights(tester, reader).first;
+        (_, rect) = findHighlights(tester, reader).first;
       }
 
       final before = scroll.pixels;
@@ -142,7 +106,7 @@ void main() {
       await tester.tap(find.text(Copy.clearHighlight));
       await tester.pumpAndSettle();
       expect(find.text(Copy.clearHighlight), findsNothing);
-      expect(_highlights(tester, reader), isEmpty);
+      expect(findHighlights(tester, reader), isEmpty);
       expect(scroll.pixels, before);
     });
   }
@@ -160,12 +124,35 @@ void main() {
     await search(tester, 390, 'Andininy 2 amin’ny vavaka maraina-01');
     await tester.tap(find.byType(PrayerRow));
     await tester.pumpAndSettle();
-    await tester.tapAt(_highlights(tester, reader).first.$2.center);
+    await tester.tapAt(findHighlights(tester, reader).first.$2.center);
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(find.text(Copy.clearHighlight), findsNothing);
-    expect(_highlights(tester, reader), isNotEmpty);
+    expect(findHighlights(tester, reader), isNotEmpty);
+  });
+
+  testWidgets('a pinch resting on the highlight does not open the menu', (
+    tester,
+  ) async {
+    await search(tester, 390, 'Andininy 2 amin’ny vavaka maraina-01');
+    await tester.tap(find.byType(PrayerRow));
+    await tester.pumpAndSettle();
+    final at = findHighlights(tester, reader).first.$2.center;
+    final resting = await tester.startGesture(at, pointer: 11);
+    final moving = await tester.startGesture(
+      at + const Offset(0, 100),
+      pointer: 12,
+    );
+    await moving.moveBy(const Offset(40, 0));
+    await moving.up();
+    await resting.up();
+    await tester.pumpAndSettle();
+    expect(find.text(Copy.clearHighlight), findsNothing);
+
+    await tester.tapAt(findHighlights(tester, reader).first.$2.center);
+    await tester.pumpAndSettle();
+    expect(find.text(Copy.clearHighlight), findsOneWidget);
   });
 
   testWidgets('a prayer opened from a list has no leftover highlight', (
@@ -174,14 +161,14 @@ void main() {
     await search(tester, 1194, 'Andininy 2 amin’ny vavaka maraina-01');
     await tester.tap(find.byType(PrayerRow));
     await tester.pumpAndSettle();
-    expect(_highlights(tester, reader), isNotEmpty);
+    expect(findHighlights(tester, reader), isNotEmpty);
 
     await tester.tap(find.text('Vao haingana'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(PrayerRow).first);
     await tester.pumpAndSettle();
     expect(reader, findsOneWidget);
-    expect(_highlights(tester, reader), isEmpty);
+    expect(findHighlights(tester, reader), isEmpty);
   });
 
   testWidgets(
@@ -191,7 +178,7 @@ void main() {
       await tester.tap(find.byType(PrayerRow));
       await tester.pumpAndSettle();
       await tester.tapAt(
-        _highlights(tester, reader).first.$2.center,
+        findHighlights(tester, reader).first.$2.center,
         kind: PointerDeviceKind.mouse,
       );
       await tester.pumpAndSettle();
@@ -228,7 +215,7 @@ void main() {
       await check();
       await tester.tap(find.text(Copy.clearHighlight));
       await tester.pumpAndSettle();
-      expect(_highlights(tester, reader), isEmpty);
+      expect(findHighlights(tester, reader), isEmpty);
       semantics.dispose();
     });
   }

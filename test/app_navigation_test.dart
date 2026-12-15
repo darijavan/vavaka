@@ -14,7 +14,7 @@ import 'package:vavaka/screens/category_list_screen.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
 import 'fake_prayers.dart';
-import 'search_highlight_test.dart' show highlightedTexts;
+import 'find_highlights.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
   @override

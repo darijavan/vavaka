@@ -60,6 +60,8 @@ class PrayerDetailScreen extends HookWidget {
     useListenable(searchHighlight);
     final touches = useRef(<int, Offset>{}).value;
     final pinch = useState<({double span, double fontSize})?>(null);
+    // Whether the current or latest touch became a pinch.
+    final pinched = useRef(false);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
@@ -127,10 +129,12 @@ class PrayerDetailScreen extends HookWidget {
     double touchSpan() => (touches.values.first - touches.values.last).distance;
 
     void trackTouch(PointerDownEvent event) {
+      if (touches.isEmpty) pinched.value = false;
       if (event.kind != PointerDeviceKind.touch || touches.length == 2) return;
       touches[event.pointer] = event.localPosition;
       if (touches.length == 2 && touchSpan() > 0) {
         pinch.value = (span: touchSpan(), fontSize: fontSize.value!);
+        pinched.value = true;
       }
     }
 
@@ -160,6 +164,7 @@ class PrayerDetailScreen extends HookWidget {
       prayer: prayer!,
       fontSize: size,
       highlight: highlight?.prayerId == prayerId ? highlight : null,
+      pinched: pinched,
       onClearHighlight: () => searchHighlight?.value = null,
     );
 
@@ -351,12 +356,16 @@ class _PrayerCard extends HookWidget {
     required this.prayer,
     required this.fontSize,
     required this.highlight,
+    required this.pinched,
     required this.onClearHighlight,
   });
 
   final Prayer prayer;
   final double fontSize;
   final SearchHighlight? highlight;
+
+  /// Whether the latest touch was a pinch, which is not a tap on a match.
+  final ObjectRef<bool> pinched;
   final VoidCallback onClearHighlight;
 
   @override
@@ -394,8 +403,10 @@ class _PrayerCard extends HookWidget {
     tap
       ..onTapUp = ((details) => tapped.value = details.globalPosition)
       ..onTap = () {
-        showHighlightMenu(tapped.value);
+        final position = tapped.value;
         tapped.value = null;
+        if (position != null && pinched.value) return;
+        showHighlightMenu(position);
       };
     useEffect(() {
       if (highlight == null) return null;
