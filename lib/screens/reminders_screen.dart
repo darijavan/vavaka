@@ -11,6 +11,7 @@ import '../data/reminders.dart';
 import '../theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_message.dart';
+import '../widgets/search_highlight.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
@@ -462,12 +463,12 @@ class _PrayerPicker extends HookWidget {
     final colors = VavakaColors.of(context);
 
     Widget results(List<PrayerCategory> categories) {
-      final needle = query.value.trim().toLowerCase();
+      final pattern = searchPattern(query.value.trim());
       // Category names (String) followed by their matching prayers.
       final items = <Object>[
         for (final category in categories)
           if (category.prayers.where(
-                (p) => p.fullTitle.toLowerCase().contains(needle),
+                (p) => pattern?.hasMatch(p.fullTitle) ?? true,
               )
               case final prayers when prayers.isNotEmpty) ...[
             category.name,

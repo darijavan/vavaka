@@ -14,16 +14,36 @@ class SearchHighlight {
   final String query;
 }
 
-/// Matches [query] in any case, or null when there is nothing to look for.
-RegExp? searchPattern(String query) => query.isEmpty
-    ? null
-    : RegExp(
-        // Phone keyboards type curly apostrophes; the prayers have straight
-        // ones.
-        RegExp.escape(query).replaceAll(RegExp('[\'‘’ʼ]'), '[\'‘’ʼ]'),
-        caseSensitive: false,
-        unicode: true,
-      );
+/// Characters a search treats as the same: phone keyboards type curly
+/// apostrophes where the prayers have straight ones, and accents are often
+/// left out.
+const _sameInSearch = [
+  "'‘’ʼ",
+  'aàáâãäå',
+  'cç',
+  'eèéêë',
+  'iìíîï',
+  'nñ',
+  'oòóôõö',
+  'uùúûü',
+  'yýÿ',
+];
+
+/// Matches [query] in any case and with any accents, or null when there is
+/// nothing to look for.
+RegExp? searchPattern(String query) {
+  // Accents typed or pasted as separate characters; the prayers have none.
+  final plain = query.replaceAll(RegExp(r'[\u0300-\u036f]'), '');
+  if (plain.isEmpty) return null;
+  var source = RegExp.escape(plain);
+  for (final same in _sameInSearch) {
+    source = source.replaceAll(
+      RegExp('[$same]', caseSensitive: false),
+      '[$same]',
+    );
+  }
+  return RegExp(source, caseSensitive: false, unicode: true);
+}
 
 /// How matches look in search results and in the reader.
 /// Underlined when [focused] from the keyboard.
