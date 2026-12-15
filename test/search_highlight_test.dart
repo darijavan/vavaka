@@ -191,6 +191,132 @@ void main() {
     expect(scroll.pixels, 100);
   });
 
+  testWidgets('the keyboard reaches the highlight and clears it', (
+    tester,
+  ) async {
+    await search(tester, 390, 'andininy 9 amin’ny vavaka $longPrayerId');
+    await tester.tap(find.byType(PrayerRow));
+    await tester.pumpAndSettle();
+    final scroll = tester
+        .state<ScrollableState>(
+          find.descendant(of: reader, matching: find.byType(Scrollable)),
+        )
+        .position;
+    final opened = scroll.pixels;
+    scroll.jumpTo(0);
+    await tester.pumpAndSettle();
+
+    bool underlined() => tester
+        .widgetList<RichText>(
+          find.descendant(of: reader, matching: find.byType(RichText)),
+        )
+        .any(
+          (text) => !text.text.visitChildren(
+            (span) => span.style?.decoration != TextDecoration.underline,
+          ),
+        );
+    expect(underlined(), isFalse);
+    for (var tab = 0; tab < 10 && !underlined(); tab++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+    expect(underlined(), isTrue);
+    // The focused match is on screen.
+    expect(scroll.pixels, closeTo(opened, 1));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text(Copy.clearHighlight), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text(Copy.clearHighlight), findsNothing);
+    expect(findHighlights(tester, reader), isEmpty);
+  });
+
+  testWidgets('a pinch that moves in its first and last frames keeps the match '
+      'in place', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await search(tester, 390, 'andininy 9 amin’ny vavaka $longPrayerId');
+    await tester.tap(find.byType(PrayerRow));
+    await tester.pumpAndSettle();
+    double top() => findHighlights(tester, reader).first.$2.top;
+    final before = top();
+
+    final still = await tester.startGesture(
+      const Offset(150, 500),
+      pointer: 31,
+    );
+    final moving = await tester.startGesture(
+      const Offset(250, 500),
+      pointer: 32,
+    );
+    await moving.moveBy(const Offset(20, 0));
+    await tester.pumpAndSettle();
+    expect(top(), closeTo(before, 12));
+    await moving.moveBy(const Offset(20, 0));
+    await moving.up();
+    await still.up();
+    await tester.pumpAndSettle();
+    expect(top(), closeTo(before, 12));
+  });
+
+  testWidgets('resizing keeps a later match in place when another one wraps '
+      'around the drop cap', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    // Every paragraph has this phrase, the first one across its opening lines.
+    await search(tester, 390, 'amin’ny vavaka $longPrayerId. Vavaka');
+    await tester.tap(find.byType(PrayerRow));
+    await tester.pumpAndSettle();
+    final scroll = tester
+        .state<ScrollableState>(
+          find.descendant(of: reader, matching: find.byType(Scrollable)),
+        )
+        .position;
+    final ninth = find.textContaining(fakeParagraph(longPrayerId, 9));
+    scroll.jumpTo(scroll.pixels + tester.getTopLeft(ninth).dy - 200);
+    await tester.pumpAndSettle();
+    final paragraphTop = tester.getTopLeft(ninth).dy;
+    final pieces = <int>{};
+    for (final button in [
+      for (var i = 0; i < 3; i++) Copy.decreaseTextSize,
+      for (var i = 0; i < 10; i++) Copy.increaseTextSize,
+    ]) {
+      await tester.tap(find.byTooltip(button));
+      await tester.pumpAndSettle();
+      pieces.add(findHighlights(tester, reader).length);
+      expect(tester.getTopLeft(ninth).dy, closeTo(paragraphTop, 150));
+    }
+    // The case under test happened: the split came and went.
+    expect(pieces.length, greaterThan(1));
+  });
+
+  testWidgets(
+    'a prayer that fits on screen still bounces',
+    (tester) async {
+      await search(tester, 1194, 'andininy 2 amin’ny vavaka maraina-01');
+      await tester.tap(find.byType(PrayerRow));
+      await tester.pumpAndSettle();
+      final scroll = tester
+          .state<ScrollableState>(
+            find.descendant(of: reader, matching: find.byType(Scrollable)),
+          )
+          .position;
+      expect(scroll.maxScrollExtent, 0);
+      final drag = await tester.startGesture(const Offset(800, 300));
+      await drag.moveBy(const Offset(0, 60));
+      await drag.moveBy(const Offset(0, 60));
+      expect(scroll.pixels, lessThan(0));
+      await drag.up();
+      await tester.pumpAndSettle();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('a pinch resting on the highlight does not open the menu', (
     tester,
   ) async {
@@ -266,15 +392,22 @@ void main() {
       await tester.tap(find.byType(PrayerRow));
       await tester.pumpAndSettle();
       await check();
-      // As a screen reader does, without a position.
-      tester.semantics.tap(
-        find.semantics.byLabel(RegExp('^amin’ny vavaka maraina-01')).first,
+      // The paragraph is read whole, says what it does, and isn't a link.
+      final paragraph = find.semantics.byLabel(
+        RegExp('^Andininy 1 amin’ny vavaka maraina-01.*lehibe\\.\$'),
       );
-      await tester.pumpAndSettle();
-      await check();
-      await tester.tap(find.text(Copy.clearHighlight));
+      expect(
+        paragraph,
+        isSemantics(
+          hint: Copy.clearHighlight,
+          hasTapAction: true,
+          isLink: false,
+        ),
+      );
+      tester.semantics.tap(paragraph);
       await tester.pumpAndSettle();
       expect(findHighlights(tester, reader), isEmpty);
+      expect(find.semantics.byHint(Copy.clearHighlight), findsNothing);
       semantics.dispose();
     });
   }

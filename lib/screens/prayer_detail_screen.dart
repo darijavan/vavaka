@@ -63,6 +63,7 @@ class PrayerDetailScreen extends HookWidget {
     // Whether the current or latest touch became a pinch.
     final pinched = useRef(false);
     final anchor = useMemoized(_HighlightAnchor.new);
+    final highlightFocused = useState(false);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
@@ -161,12 +162,19 @@ class PrayerDetailScreen extends HookWidget {
     final inset = embedded ? 40.0 : 16.0;
     final colors = VavakaColors.of(context);
     final highlight = searchHighlight?.value;
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => anchor.catchUp?.call(),
+      );
+      return null;
+    }, [pinch.value == null]);
     Widget card(double size) => _PrayerCard(
       prayer: prayer!,
       fontSize: size,
       highlight: highlight?.prayerId == prayerId ? highlight : null,
       pinched: pinched,
       anchor: anchor,
+      focused: highlightFocused.value,
       onClearHighlight: () => searchHighlight?.value = null,
     );
 
@@ -227,38 +235,55 @@ class PrayerDetailScreen extends HookWidget {
         _ when prayer == null || fontSize.value == null =>
           const SizedBox.shrink(),
         // Observe two touches without competing with the reader's drag gesture.
-        _ => Listener(
-          onPointerDown: trackTouch,
-          onPointerMove: resizeWithPinch,
-          onPointerUp: endTouch,
-          onPointerCancel: endTouch,
-          child: ListView(
-            physics: _AnchoredScrollPhysics(
-              anchor,
-              parent: pinch.value == null
-                  ? null
-                  : const NeverScrollableScrollPhysics(),
+        _ => FocusableActionDetector(
+          // Outside the list, which would otherwise scroll to an end of the
+          // prayer when it gets the focus.
+          enabled: highlight?.prayerId == prayerId,
+          includeFocusSemantics: false,
+          onShowFocusHighlight: (focused) {
+            highlightFocused.value = focused;
+            if (focused) anchor.ensureVisible?.call();
+          },
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) => anchor.openMenu?.call(),
             ),
-            padding: EdgeInsets.fromLTRB(
-              inset + MediaQuery.paddingOf(context).left,
-              MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
-              inset + MediaQuery.paddingOf(context).right,
-              MediaQuery.paddingOf(context).bottom + 16,
+          },
+          child: Listener(
+            onPointerDown: trackTouch,
+            onPointerMove: resizeWithPinch,
+            onPointerUp: endTouch,
+            onPointerCancel: endTouch,
+            child: ListView(
+              physics: _AnchoredScrollPhysics(
+                anchor,
+                parent: pinch.value == null
+                    // What a list uses by default: short prayers scroll too.
+                    ? const AlwaysScrollableScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                inset + MediaQuery.paddingOf(context).left,
+                anchor.contentTop =
+                    MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
+                inset + MediaQuery.paddingOf(context).right,
+                MediaQuery.paddingOf(context).bottom + 16,
+              ),
+              children: [
+                if (MediaQuery.disableAnimationsOf(context))
+                  card(fontSize.value!)
+                else
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: fontSize.value!),
+                    // A pinch already moves continuously with the user's fingers.
+                    duration: pinch.value == null
+                        ? _fontSizeAnimationDuration
+                        : Duration.zero,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, size, _) => card(size),
+                  ),
+              ],
             ),
-            children: [
-              if (MediaQuery.disableAnimationsOf(context))
-                card(fontSize.value!)
-              else
-                TweenAnimationBuilder<double>(
-                  tween: Tween(end: fontSize.value!),
-                  // A pinch already moves continuously with the user's fingers.
-                  duration: pinch.value == null
-                      ? _fontSizeAnimationDuration
-                      : Duration.zero,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, size, _) => card(size),
-                ),
-            ],
           ),
         ),
       },
@@ -319,23 +344,23 @@ PopupMenuItem<void> _menuItem(
   ),
 );
 
-/// Where each text that responds to [recognizer] is, in reading order.
-List<(RenderParagraph, Rect)> _findHighlights(
-  RenderObject root,
-  GestureRecognizer recognizer,
-) {
-  final matches = <(RenderParagraph, Rect)>[];
+/// The lines of each match in the prayer. A match split between two widgets
+/// counts once, so resizing the text never changes how many there are.
+List<(RenderParagraph, List<Rect>)> _findHighlights(RenderObject root) {
+  final matches = <(RenderParagraph, List<Rect>)>[];
   void visit(RenderObject node) {
     if (node is RenderParagraph) {
       var offset = 0;
       node.text.visitChildren((span) {
         if (span is! TextSpan) return true;
         final end = offset + (span.text?.length ?? 0);
-        if (span.recognizer == recognizer) {
+        if (span is HighlightSpan && !span.continued) {
           final boxes = node.getBoxesForSelection(
             TextSelection(baseOffset: offset, extentOffset: end),
           );
-          if (boxes.isNotEmpty) matches.add((node, boxes.first.toRect()));
+          if (boxes.isNotEmpty) {
+            matches.add((node, [for (final box in boxes) box.toRect()]));
+          }
         }
         offset = end;
         return true;
@@ -348,31 +373,45 @@ List<(RenderParagraph, Rect)> _findHighlights(
   return matches;
 }
 
-/// Remembers where the matches are in the prayer, so the one being read can
-/// stay in place when the text is resized.
+/// Links the screen to the matches in its prayer card. It remembers where they
+/// are, so the one being read can stay in place when the text is resized.
 class _HighlightAnchor {
-  /// Measures the top of every match within the prayer.
-  List<double> Function()? measure;
-  List<double> _tops = const [];
+  /// Scrolls to the first match unless one is already on screen.
+  VoidCallback? ensureVisible;
 
-  void remember() => _tops = measure?.call() ?? const [];
+  /// Corrects a resize in the same frame as a pinch starts or ends, which the
+  /// list misses because its scroll physics change then.
+  VoidCallback? catchUp;
+
+  /// Opens the menu beside a match, for the keyboard.
+  VoidCallback? openMenu;
+
+  /// Where the prayer card starts in the list, below the app bar.
+  double contentTop = 0;
+
+  /// Measures where every match is within the prayer card.
+  List<({double top, double bottom})> Function()? measure;
+  List<({double top, double bottom})> _places = const [];
+
+  void remember() => _places = measure?.call() ?? const [];
 
   /// How far the match nearest the reading position has moved since the last
   /// layout: 0 when none was on screen.
   double takeShift(ScrollMetrics old) {
-    final before = _tops;
+    final before = _places;
     remember();
-    if (before.length != _tops.length) return 0;
+    if (before.length != _places.length) return 0;
     final reading = old.viewportDimension * _highlightAlignment;
     double? nearest;
     var shift = 0.0;
-    for (final (index, top) in before.indexed) {
-      final y = top - old.pixels;
-      if (y < 0 || y >= old.viewportDimension) continue;
+    for (final (index, place) in before.indexed) {
+      final y = contentTop + place.top - old.pixels;
+      final bottom = contentTop + place.bottom - old.pixels;
+      if (bottom <= 0 || y >= old.viewportDimension) continue;
       final distance = (y - reading).abs();
       if (nearest != null && distance >= nearest) continue;
       nearest = distance;
-      shift = _tops[index] - top;
+      shift = _places[index].top - place.top;
     }
     return shift;
   }
@@ -415,14 +454,14 @@ class _AnchoredScrollPhysics extends ScrollPhysics {
 const _highlightAlignment = 0.3;
 
 /// Scrolls the first match into view.
-void _revealHighlight(BuildContext context, GestureRecognizer recognizer) {
-  final matches = _findHighlights(context.findRenderObject()!, recognizer);
+void _revealHighlight(BuildContext context) {
+  final matches = _findHighlights(context.findRenderObject()!);
   if (matches.isEmpty) return;
-  final (paragraph, rect) = matches.first;
+  final (paragraph, lines) = matches.first;
   final position = Scrollable.of(context).position;
   final target = RenderAbstractViewport.of(
     paragraph,
-  ).getOffsetToReveal(paragraph, _highlightAlignment, rect: rect).offset;
+  ).getOffsetToReveal(paragraph, _highlightAlignment, rect: lines.first).offset;
   position.jumpTo(
     target.clamp(position.minScrollExtent, position.maxScrollExtent),
   );
@@ -435,6 +474,7 @@ class _PrayerCard extends HookWidget {
     required this.highlight,
     required this.pinched,
     required this.anchor,
+    required this.focused,
     required this.onClearHighlight,
   });
 
@@ -445,6 +485,9 @@ class _PrayerCard extends HookWidget {
   /// Whether the latest touch was a pinch, which is not a tap on a match.
   final ObjectRef<bool> pinched;
   final _HighlightAnchor anchor;
+
+  /// Whether the matches have the keyboard focus, as a single stop.
+  final bool focused;
   final VoidCallback onClearHighlight;
 
   @override
@@ -453,17 +496,14 @@ class _PrayerCard extends HookWidget {
     useEffect(() => selection.dispose, [selection]);
     final colors = VavakaColors.of(context);
 
-    void showHighlightMenu(Offset? tapped) {
+    void showHighlightMenu(Offset position) {
       final overlay =
           Navigator.of(context).overlay!.context.findRenderObject()!
               as RenderBox;
-      // Screen readers activate a match without a position.
-      final anchor = tapped == null
-          ? overlay.size.center(Offset.zero)
-          : overlay.globalToLocal(tapped) + const Offset(0, 12);
+      final origin = overlay.globalToLocal(position) + const Offset(0, 12);
       showMenu<void>(
         context: context,
-        position: RelativeRect.fromSize(anchor & Size.zero, overlay.size),
+        position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
         clipBehavior: Clip.antiAlias,
         items: [
           _menuItem(
@@ -476,43 +516,102 @@ class _PrayerCard extends HookWidget {
       );
     }
 
-    final tapped = useRef<Offset?>(null);
     final tap = useMemoized(TapGestureRecognizer.new);
     useEffect(() => tap.dispose, [tap]);
-    tap
-      ..onTapUp = ((details) => tapped.value = details.globalPosition)
-      ..onTap = () {
-        final position = tapped.value;
-        tapped.value = null;
-        if (position != null && pinched.value) return;
-        showHighlightMenu(position);
+    tap.onTapUp = (details) {
+      if (!pinched.value) showHighlightMenu(details.globalPosition);
+    };
+    // The bottom of the first match within the visible part of the list.
+    Offset? visibleMatch() {
+      final viewport =
+          Scrollable.of(context).context.findRenderObject()! as RenderBox;
+      final visible = MediaQuery.paddingOf(
+        context,
+      ).deflateRect(viewport.localToGlobal(Offset.zero) & viewport.size);
+      for (final (paragraph, lines) in _findHighlights(
+        context.findRenderObject()!,
+      )) {
+        final position = paragraph.localToGlobal(lines.first.bottomLeft);
+        if (visible.contains(position)) return position;
+      }
+      return null;
+    }
+
+    anchor
+      ..ensureVisible = () {
+        if (visibleMatch() != null) return;
+        _revealHighlight(context);
+        anchor.remember();
+      }
+      ..catchUp = () {
+        if (!context.mounted) return;
+        final position = Scrollable.of(context).position;
+        final shift = anchor.takeShift(position);
+        if (shift == 0) return;
+        position.jumpTo(
+          (position.pixels + shift).clamp(
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          ),
+        );
+      }
+      ..openMenu = () {
+        anchor.ensureVisible!();
+        // After the scroll is laid out, where the match now is.
+        WidgetsBinding.instance
+          ..addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            final position = visibleMatch();
+            if (position != null) showHighlightMenu(position);
+          })
+          ..ensureVisualUpdate();
       };
     anchor.measure = () {
       if (!context.mounted) return const [];
       final card = context.findRenderObject()!;
       return [
-        for (final (paragraph, rect) in _findHighlights(card, tap))
-          paragraph.localToGlobal(rect.topLeft, ancestor: card).dy,
+        for (final (paragraph, lines) in _findHighlights(card))
+          (
+            top: paragraph
+                .localToGlobal(lines.first.topLeft, ancestor: card)
+                .dy,
+            bottom: paragraph
+                .localToGlobal(lines.last.bottomLeft, ancestor: card)
+                .dy,
+          ),
       ];
     };
     useEffect(() {
       if (highlight == null) return null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
-        _revealHighlight(context, tap);
+        _revealHighlight(context);
         anchor.remember();
       });
       return null;
     }, [highlight]);
     final pattern = searchPattern(highlight?.query ?? '');
+    final highlightStyle = searchHighlightStyle(colors, focused: focused);
     TextSpan highlighted(String text) => TextSpan(
       children: highlightSpans(
         text,
         pattern,
-        style: searchHighlightStyle(colors),
+        style: highlightStyle,
         recognizer: tap,
       ),
     );
+    // Recognizers would split the text into links for screen readers. Read it
+    // whole instead, with clearing the highlight as its action.
+    Widget accessible(String text, Widget child, {String? label}) =>
+        pattern == null || !pattern.hasMatch(text)
+        ? child
+        : Semantics(
+            label: label ?? text,
+            hint: Copy.clearHighlight,
+            onTap: onClearHighlight,
+            excludeSemantics: true,
+            child: child,
+          );
     final paragraphStyle = TextStyle(
       fontFamily: readingFont,
       fontSize: fontSize,
@@ -557,51 +656,67 @@ class _PrayerCard extends HookWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Semantics(
                       header: true,
-                      child: Text.rich(
-                        highlighted(label),
-                        textAlign: TextAlign.center,
-                        // Follows the reader's text size, a step above it.
-                        style: VavakaText.title.copyWith(
-                          fontSize: fontSize * 1.2,
-                          color: colors.text,
+                      child: accessible(
+                        label,
+                        Text.rich(
+                          highlighted(label),
+                          textAlign: TextAlign.center,
+                          // Follows the reader's text size, a step above it.
+                          style: VavakaText.title.copyWith(
+                            fontSize: fontSize * 1.2,
+                            color: colors.text,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 if (notes != null)
-                  Text.rich(
-                    highlighted(notes),
-                    textAlign: TextAlign.center,
-                    style: instructionStyle,
+                  accessible(
+                    notes,
+                    Text.rich(
+                      highlighted(notes),
+                      textAlign: TextAlign.center,
+                      style: instructionStyle,
+                    ),
                   ),
                 for (final (index, paragraph) in prayer.paragraphs.indexed)
                   Padding(
                     padding: EdgeInsets.only(
                       top: index == 0 && notes == null ? 0 : 18,
                     ),
-                    child: index == dropCapIndex
-                        ? _DropCapParagraph(
-                            text: paragraph,
-                            style: paragraphStyle,
-                            pattern: pattern,
-                            recognizer: tap,
-                          )
-                        : Text.rich(
-                            highlighted(paragraph),
-                            style: instructions.contains(index)
-                                ? instructionStyle
-                                : paragraphStyle,
-                          ),
+                    child: accessible(
+                      paragraph,
+                      index == dropCapIndex
+                          ? _DropCapParagraph(
+                              text: paragraph,
+                              style: paragraphStyle,
+                              pattern: pattern,
+                              highlightStyle: highlightStyle,
+                              recognizer: tap,
+                            )
+                          : Text.rich(
+                              highlighted(paragraph),
+                              style: instructions.contains(index)
+                                  ? instructionStyle
+                                  : paragraphStyle,
+                            ),
+                    ),
                   ),
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
-                  child: Text.rich(
-                    TextSpan(
-                      text: '— ',
-                      children: [highlighted(prayer.author)],
+                  child: accessible(
+                    prayer.author,
+                    Text.rich(
+                      TextSpan(
+                        text: '— ',
+                        children: [highlighted(prayer.author)],
+                      ),
+                      textAlign: TextAlign.right,
+                      style: VavakaText.attribution.copyWith(
+                        color: colors.text,
+                      ),
                     ),
-                    textAlign: TextAlign.right,
-                    style: VavakaText.attribution.copyWith(color: colors.text),
+                    label: '— ${prayer.author}',
                   ),
                 ),
               ],
@@ -618,6 +733,7 @@ class _DropCapParagraph extends HookWidget {
     required this.text,
     required this.style,
     required this.pattern,
+    required this.highlightStyle,
     required this.recognizer,
   });
 
@@ -626,6 +742,7 @@ class _DropCapParagraph extends HookWidget {
 
   /// Search matches to highlight, which open a menu through [recognizer].
   final RegExp? pattern;
+  final TextStyle highlightStyle;
   final GestureRecognizer recognizer;
 
   @override
@@ -634,7 +751,6 @@ class _DropCapParagraph extends HookWidget {
       () => _PrayerSelectionDelegate(separator: ''),
     );
     useEffect(() => selection.dispose, [selection]);
-    final highlightStyle = searchHighlightStyle(VavakaColors.of(context));
     List<TextSpan> spans(int start, [int? end]) => highlightSpans(
       text,
       pattern,

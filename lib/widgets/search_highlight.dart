@@ -26,10 +26,27 @@ RegExp? searchPattern(String query) => query.isEmpty
       );
 
 /// How matches look in search results and in the reader.
-TextStyle searchHighlightStyle(VavakaColors colors) => TextStyle(
-  color: colors.text,
-  backgroundColor: colors.accent.withValues(alpha: 0.3),
-);
+/// Underlined when [focused] from the keyboard.
+TextStyle searchHighlightStyle(VavakaColors colors, {bool focused = false}) =>
+    TextStyle(
+      color: colors.text,
+      backgroundColor: colors.accent.withValues(alpha: 0.3),
+      decoration: focused ? TextDecoration.underline : null,
+      decorationThickness: 2,
+    );
+
+/// A highlighted match, or the part of one that fits in its widget.
+class HighlightSpan extends TextSpan {
+  const HighlightSpan({
+    super.text,
+    super.style,
+    super.recognizer,
+    required this.continued,
+  });
+
+  /// Whether the match starts in an earlier widget, as around a drop cap.
+  final bool continued;
+}
 
 /// The part of [text] from [start] to [end], with what [pattern] matches in
 /// the whole text in [style]. Only matches get the [recognizer].
@@ -52,7 +69,8 @@ List<TextSpan> highlightSpans(
       spans.add(TextSpan(text: text.substring(position, from)));
     }
     spans.add(
-      TextSpan(
+      HighlightSpan(
+        continued: match.start < from,
         text: text.substring(from, to),
         style: style,
         recognizer: recognizer,
