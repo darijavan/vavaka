@@ -67,4 +67,21 @@ void main() {
     final label = tester.renderObject<RenderParagraph>(find.text(name));
     expect(label.size.height, 2 * tester.getSize(find.text('Ankizy')).height);
   });
+
+  testWidgets('list rows stay roomy at the smallest iOS text size', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 0.82;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(MyApp(repository: fakePrayerRepository()));
+    await tester.pumpAndSettle();
+
+    final pitch =
+        tester.getCenter(find.text('Fahamarinana')).dy -
+        tester.getCenter(find.text('Fahafatesana')).dy;
+    expect(pitch, closeTo(49, 1));
+  });
 }
