@@ -138,8 +138,8 @@ permission, an account or a third-party SDK.
 | Data safety | No user data collected or shared. Saved prayers, reminders and settings stay on the device, and sharing a prayer is the user's own action |
 | Government, financial and health features | None |
 
-Google also requires the privacy policy inside the app, as a link or as text. The app doesn't have
-it yet, so add it before the closed test.
+Google also requires the privacy policy inside the app. It is in Settings (Fikirana > Politika momba
+ny fiainana manokana), in a shorter Malagasy version. Change it and `PRIVACY.md` together.
 
 ## Getting to production
 
