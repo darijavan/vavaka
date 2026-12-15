@@ -268,7 +268,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField).last,
-      'andro-manelanelana-01',
+      'ândro-manelanelana-01',
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text(title));

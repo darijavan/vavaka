@@ -41,6 +41,21 @@ void main() {
     expect(pieces('abc', ''), ['abc']);
   });
 
+  test('accents make no difference, in the query or the text', () {
+    const text = 'Ry Andriamanitra ô';
+    for (final query in [
+      'ry andriamanitra o',
+      'RY ANDRIAMANITRA Ô',
+      'ry andriamanitra ò',
+      'ry andriamanitra o\u0302',
+    ]) {
+      expect(pieces(text, query), ['[$text]']);
+    }
+    expect(pieces("Bahá'u'lláh", 'baha’u’llah'), ["[Bahá'u'lláh]"]);
+    expect(pieces('Ô Tompo', 'o tompo'), ['[Ô Tompo]']);
+    expect(searchPattern('\u0302'), isNull);
+  });
+
   test('a match split between two widgets is marked in both', () {
     expect(pieces('Ry Tompo ô', 'tompo', end: 5), ['Ry ', '[To]']);
     expect(pieces('Ry Tompo ô', 'tompo', start: 5), ['[mpo]', ' ô']);
