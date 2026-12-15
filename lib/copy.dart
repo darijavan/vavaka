@@ -68,7 +68,7 @@ abstract final class Copy {
   static const privacyIntro =
       'Ity politika ity dia momba ny Vavaka apetraka amin’ny fitaovanao. '
       'Tsy manangona, tsy mandray, tsy mivarotra ary tsy mizara angona momba '
-      'anao ny mpamorona azy (darijavan). Tsy misy kaonty, tsy misy '
+      'anao ny mpamorona azy (Ridjvan). Tsy misy kaonty, tsy misy '
       'dokam-barotra ary tsy misy fanaraha-maso ny fampiasana.';
   static const privacySections = [
     (
