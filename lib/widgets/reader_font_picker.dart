@@ -21,7 +21,7 @@ class ReaderFontPicker extends StatelessWidget {
           selectedForegroundColor: colors.background,
           selectedBackgroundColor: colors.accentText,
           side: BorderSide(color: colors.dividerStrong),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
         ),
         segments: [
           for (final option in ReaderFont.values)
