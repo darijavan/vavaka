@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/error_message.dart';
 import '../widgets/prayer_row.dart';
+import '../widgets/search_highlight.dart';
 import '../widgets/section_label.dart';
 import '../widgets/split_view.dart';
 import '../widgets/vavaka_app_bar.dart';
@@ -78,7 +79,7 @@ class SearchScreen extends HookWidget {
                 _Results(
                   categories: categories,
                   bookmarks: bookmarks,
-                  query: debouncedQuery.value.trim().toLowerCase(),
+                  query: debouncedQuery.value.trim(),
                 ),
               _ => const SizedBox.shrink(),
             },
@@ -102,16 +103,17 @@ class _Results extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (query.isEmpty) {
+    final pattern = searchPattern(query);
+    if (pattern == null) {
       return const EmptyState(icon: Icons.search, message: Copy.searchPrompt);
     }
 
     final matches = [
       for (final category in categories)
         for (final prayer in category.prayers)
-          if (prayer.fullTitle.toLowerCase().contains(query) ||
-              prayer.author.toLowerCase().contains(query) ||
-              prayer.plainText.toLowerCase().contains(query))
+          if (pattern.hasMatch(prayer.fullTitle) ||
+              pattern.hasMatch(prayer.author) ||
+              pattern.hasMatch(prayer.plainText))
             (prayer, category.name),
     ];
     if (matches.isEmpty) {
@@ -136,8 +138,8 @@ class _Results extends StatelessWidget {
           prayer: prayer,
           bookmarks: bookmarks,
           categoryName: categoryName,
-          highlight: query,
-          onTap: () => openPrayer(context, prayer.id),
+          highlight: pattern,
+          onTap: () => openPrayer(context, prayer.id, query: query),
         );
       },
     );

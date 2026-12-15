@@ -14,6 +14,7 @@ import 'package:vavaka/screens/category_list_screen.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
 import 'fake_prayers.dart';
+import 'find_highlights.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
   @override
@@ -191,18 +192,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Vavaka maraina'), findsOneWidget);
 
-    final highlighted = tester
-        .widgetList<Text>(find.byType(Text))
-        .expand(
-          (text) => text.textSpan is TextSpan
-              ? (text.textSpan as TextSpan).children ?? const <InlineSpan>[]
-              : const <InlineSpan>[],
-        )
-        .whereType<TextSpan>()
-        .where((span) => span.style?.fontWeight == FontWeight.bold)
-        .map((span) => span.text)
-        .toList();
-    expect(highlighted, ['Vavaka']);
+    expect(highlightedTexts(tester), ['Vavaka', 'VAVAKA']);
     expect(find.text('VALINY 1'), findsOneWidget);
 
     await tester.tap(find.text('Vavaka maraina'));

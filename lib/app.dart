@@ -26,6 +26,7 @@ import 'screens/saved_prayers_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/settings_screen.dart';
 import 'theme.dart';
+import 'widgets/search_highlight.dart';
 import 'widgets/split_view.dart';
 
 class MyApp extends HookWidget {
@@ -128,6 +129,10 @@ class MyApp extends HookWidget {
     // while browsing the list.
     final prayerSelection = useMemoized(() => ValueNotifier<String?>(null));
     useEffect(() => prayerSelection.dispose, [prayerSelection]);
+    final searchHighlight = useMemoized(
+      () => ValueNotifier<SearchHighlight?>(null),
+    );
+    useEffect(() => searchHighlight.dispose, [searchHighlight]);
     final addressRead = useRef(false);
     final router = useMemoized(
       () => GoRouter(
@@ -162,6 +167,7 @@ class MyApp extends HookWidget {
               shell: shell,
               location: state.uri,
               selection: prayerSelection,
+              searchHighlight: searchHighlight,
               initialMasterPaneWidth: initialMasterPaneWidth,
               readerBuilder: (prayerId, embedded, onBack) => PrayerDetailScreen(
                 key: ValueKey(prayerId),
@@ -171,6 +177,7 @@ class MyApp extends HookWidget {
                 fontSizeStore: resolvedFontSizeStore,
                 sharedFontSize: readerFontSize,
                 prayerSharer: resolvedPrayerSharer,
+                searchHighlight: searchHighlight,
                 prayerId: prayerId,
                 embedded: embedded,
                 onBack: onBack,
@@ -269,6 +276,7 @@ class MyApp extends HookWidget {
                 fontSizeStore: resolvedFontSizeStore,
                 sharedFontSize: readerFontSize,
                 prayerSharer: resolvedPrayerSharer,
+                searchHighlight: searchHighlight,
                 prayerId: state.pathParameters['id']!,
               ),
             ),
@@ -288,7 +296,10 @@ class MyApp extends HookWidget {
     );
     useEffect(() => router.dispose, [router]);
     useEffect(() {
-      scheduler.onOpenPrayer((id) => router.push('/prayers/$id'));
+      scheduler.onOpenPrayer((id) {
+        searchHighlight.value = null;
+        router.push('/prayers/$id');
+      });
       return null;
     }, [scheduler, router]);
     // Windows schedules four weeks ahead, and Linux and web only while

@@ -4,6 +4,7 @@ import '../copy.dart';
 import '../data/models/prayer.dart';
 import '../data/prayer_lists.dart';
 import '../theme.dart';
+import 'search_highlight.dart';
 import 'split_view.dart';
 
 /// Prayer list row: title, "author · N teny" metadata and a bookmark star.
@@ -14,7 +15,7 @@ class PrayerRow extends StatelessWidget {
     required this.bookmarks,
     required this.onTap,
     this.categoryName,
-    this.highlight = '',
+    this.highlight,
   });
 
   final Prayer prayer;
@@ -24,17 +25,25 @@ class PrayerRow extends StatelessWidget {
   /// Prefixed to the metadata when rows from several categories are mixed.
   final String? categoryName;
 
-  /// Lower-case query to emphasise in the title.
-  final String highlight;
+  /// Search matches to highlight. When the title has none, the words around
+  /// the first match in the prayer are shown too.
+  final RegExp? highlight;
 
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
-    final meta = [
-      ?categoryName,
-      prayer.author,
-      '${prayer.wordCount} teny',
-    ].join(' · ');
+    final label = prayer.label;
+    final excerpt = highlight?.hasMatch(prayer.fullTitle) ?? true
+        ? null
+        : searchExcerpt(prayer.plainText, highlight);
+    List<TextSpan> highlighted(String text, {int start = 0, int? end}) =>
+        highlightSpans(
+          text,
+          highlight,
+          style: searchHighlightStyle(colors),
+          start: start,
+          end: end,
+        );
 
     final selected = PrayerSelection.maybeOf(context)?.value == prayer.id;
 
@@ -53,16 +62,53 @@ class PrayerRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HighlightedText(
-                      prefix: prayer.label,
-                      text: prayer.title,
-                      query: highlight,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (label != null)
+                            TextSpan(
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                              children: highlighted(
+                                prayer.fullTitle,
+                                end:
+                                    prayer.fullTitle.length -
+                                    prayer.title.length,
+                              ),
+                            ),
+                          ...highlighted(
+                            prayer.fullTitle,
+                            start:
+                                prayer.fullTitle.length - prayer.title.length,
+                          ),
+                        ],
+                      ),
                       maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                       style: VavakaText.rowTitle.copyWith(color: colors.text),
                     ),
+                    if (excerpt != null) ...[
+                      const SizedBox(height: 6),
+                      Text.rich(
+                        TextSpan(children: highlighted(excerpt)),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: VavakaText.callout.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 6),
-                    Text(
-                      meta,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (categoryName != null)
+                            TextSpan(text: '$categoryName · '),
+                          ...highlighted(prayer.author),
+                          TextSpan(text: ' · ${prayer.wordCount} teny'),
+                        ],
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: VavakaText.footnote.copyWith(
@@ -125,64 +171,5 @@ class BookmarkStar extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-class HighlightedText extends StatelessWidget {
-  const HighlightedText({
-    super.key,
-    required this.text,
-    required this.query,
-    required this.style,
-    this.maxLines,
-    this.prefix,
-  });
-
-  /// Shown in bold before [text], followed by a dash.
-  final String? prefix;
-  final String text;
-  final String query;
-  final TextStyle style;
-  final int? maxLines;
-
-  @override
-  Widget build(BuildContext context) {
-    final prefix = this.prefix;
-    final spans = <TextSpan>[
-      if (prefix != null) ...[
-        TextSpan(
-          text: '$prefix – ',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ],
-      ..._highlight(),
-    ];
-
-    return Text.rich(
-      TextSpan(style: style, children: spans),
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-    );
-  }
-
-  List<TextSpan> _highlight() {
-    final spans = <TextSpan>[];
-    final lowerText = text.toLowerCase();
-    var start = 0;
-    while (query.isNotEmpty) {
-      final match = lowerText.indexOf(query, start);
-      if (match == -1) break;
-      spans
-        ..add(TextSpan(text: text.substring(start, match)))
-        ..add(
-          TextSpan(
-            text: text.substring(match, match + query.length),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        );
-      start = match + query.length;
-    }
-    spans.add(TextSpan(text: text.substring(start)));
-    return spans;
   }
 }

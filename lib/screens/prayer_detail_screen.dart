@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show SelectedContent;
+import 'package:flutter/rendering.dart'
+    show RenderAbstractViewport, RenderParagraph, SelectedContent;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +15,7 @@ import '../theme.dart';
 import '../widgets/error_message.dart';
 import '../widgets/frosted_surface.dart';
 import '../widgets/prayer_row.dart';
+import '../widgets/search_highlight.dart';
 import '../widgets/vavaka_app_bar.dart';
 
 class PrayerDetailScreen extends HookWidget {
@@ -25,6 +27,7 @@ class PrayerDetailScreen extends HookWidget {
     required this.fontSizeStore,
     this.sharedFontSize,
     this.prayerSharer = const PlatformPrayerSharer(),
+    this.searchHighlight,
     required this.prayerId,
     this.embedded = false,
     this.onBack,
@@ -38,6 +41,10 @@ class PrayerDetailScreen extends HookWidget {
   final PrayerSharer prayerSharer;
   final String prayerId;
 
+  /// The search to highlight, when it opened this prayer. Clearing the
+  /// highlight sets it to null.
+  final ValueNotifier<SearchHighlight?>? searchHighlight;
+
   /// Shown in the tablet detail pane: no back navigation, category as title.
   final bool embedded;
   final VoidCallback? onBack;
@@ -50,8 +57,26 @@ class PrayerDetailScreen extends HookWidget {
     final localFontSize = useState<double?>(null);
     final fontSize = sharedFontSize ?? localFontSize;
     useValueListenable(fontSize);
+    useListenable(searchHighlight);
     final touches = useRef(<int, Offset>{}).value;
     final pinch = useState<({double span, double fontSize})?>(null);
+    // Whether the current or latest touch became a pinch.
+    final pinched = useRef(false);
+    final anchor = useMemoized(_HighlightAnchor.new);
+    final highlightFocus = useFocusNode();
+    final highlightFocused = useState(false);
+    useEffect(() {
+      void update() {
+        // Not hasFocus: selecting the prayer text focuses a descendant.
+        final focused = highlightFocus.hasPrimaryFocus;
+        if (focused == highlightFocused.value) return;
+        highlightFocused.value = focused;
+        if (focused) anchor.ensureVisible?.call();
+      }
+
+      highlightFocus.addListener(update);
+      return () => highlightFocus.removeListener(update);
+    }, [highlightFocus]);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
@@ -119,10 +144,12 @@ class PrayerDetailScreen extends HookWidget {
     double touchSpan() => (touches.values.first - touches.values.last).distance;
 
     void trackTouch(PointerDownEvent event) {
+      if (touches.isEmpty) pinched.value = false;
       if (event.kind != PointerDeviceKind.touch || touches.length == 2) return;
       touches[event.pointer] = event.localPosition;
       if (touches.length == 2 && touchSpan() > 0) {
         pinch.value = (span: touchSpan(), fontSize: fontSize.value!);
+        pinched.value = true;
       }
     }
 
@@ -147,6 +174,22 @@ class PrayerDetailScreen extends HookWidget {
     final canResize = prayer != null && fontSize.value != null;
     final inset = embedded ? 40.0 : 16.0;
     final colors = VavakaColors.of(context);
+    final highlight = searchHighlight?.value;
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => anchor.catchUp?.call(),
+      );
+      return null;
+    }, [pinch.value == null]);
+    Widget card(double size) => _PrayerCard(
+      prayer: prayer!,
+      fontSize: size,
+      highlight: highlight?.prayerId == prayerId ? highlight : null,
+      pinched: pinched,
+      anchor: anchor,
+      focused: highlightFocused.value,
+      onClearHighlight: () => searchHighlight?.value = null,
+    );
 
     return VavakaScaffold(
       appBar: VavakaAppBar(
@@ -184,41 +227,14 @@ class PrayerDetailScreen extends HookWidget {
             icon: Icon(Icons.more_vert, size: navigationIconSize(context, 24)),
             position: PopupMenuPosition.under,
             offset: const Offset(0, 12),
-            color: colors.surface,
-            surfaceTintColor: Colors.transparent,
-            shadowColor: Colors.black.withValues(alpha: 0.12),
-            elevation: 3,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: colors.divider),
-            ),
             clipBehavior: Clip.antiAlias,
             constraints: const BoxConstraints(minWidth: 144),
-            menuPadding: EdgeInsets.zero,
             itemBuilder: (context) => [
-              PopupMenuItem(
-                enabled: !isSharing.value,
-                onTap: () => share(prayer!),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.share_outlined,
-                      size: 20,
-                      color: isSharing.value
-                          ? colors.textMuted
-                          : colors.textSecondary,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Zarao',
-                      style: VavakaText.callout.copyWith(
-                        color: isSharing.value ? colors.textMuted : colors.text,
-                      ),
-                    ),
-                  ],
-                ),
+              _menuItem(
+                colors,
+                icon: Icons.share_outlined,
+                label: 'Zarao',
+                onTap: isSharing.value ? null : () => share(prayer!),
               ),
             ],
           ),
@@ -232,36 +248,58 @@ class PrayerDetailScreen extends HookWidget {
         _ when prayer == null || fontSize.value == null =>
           const SizedBox.shrink(),
         // Observe two touches without competing with the reader's drag gesture.
-        _ => Listener(
-          onPointerDown: trackTouch,
-          onPointerMove: resizeWithPinch,
-          onPointerUp: endTouch,
-          onPointerCancel: endTouch,
-          child: ListView(
-            physics: pinch.value == null
-                ? null
-                : const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              inset + MediaQuery.paddingOf(context).left,
-              MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
-              inset + MediaQuery.paddingOf(context).right,
-              MediaQuery.paddingOf(context).bottom + 16,
+        _ => FocusableActionDetector(
+          // Outside the list, which would otherwise scroll to an end of the
+          // prayer when it gets the focus.
+          enabled: highlight?.prayerId == prayerId,
+          includeFocusSemantics: false,
+          focusNode: highlightFocus,
+          actions: {
+            if (highlightFocused.value) ...{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) => anchor.openMenu?.call(),
+              ),
+              // What Enter sends on the web.
+              ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+                onInvoke: (_) => anchor.openMenu?.call(),
+              ),
+            },
+          },
+          child: Listener(
+            onPointerDown: trackTouch,
+            onPointerMove: resizeWithPinch,
+            onPointerUp: endTouch,
+            onPointerCancel: endTouch,
+            child: ListView(
+              physics: _AnchoredScrollPhysics(
+                anchor,
+                parent: pinch.value == null
+                    // What a list uses by default: short prayers scroll too.
+                    ? const AlwaysScrollableScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+              ),
+              padding: EdgeInsets.fromLTRB(
+                inset + MediaQuery.paddingOf(context).left,
+                anchor.contentTop =
+                    MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
+                inset + MediaQuery.paddingOf(context).right,
+                MediaQuery.paddingOf(context).bottom + 16,
+              ),
+              children: [
+                if (MediaQuery.disableAnimationsOf(context))
+                  card(fontSize.value!)
+                else
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: fontSize.value!),
+                    // A pinch already moves continuously with the user's fingers.
+                    duration: pinch.value == null
+                        ? _fontSizeAnimationDuration
+                        : Duration.zero,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, size, _) => card(size),
+                  ),
+              ],
             ),
-            children: [
-              if (MediaQuery.disableAnimationsOf(context))
-                _PrayerCard(prayer: prayer, fontSize: fontSize.value!)
-              else
-                TweenAnimationBuilder<double>(
-                  tween: Tween(end: fontSize.value!),
-                  // A pinch already moves continuously with the user's fingers.
-                  duration: pinch.value == null
-                      ? _fontSizeAnimationDuration
-                      : Duration.zero,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, size, _) =>
-                      _PrayerCard(prayer: prayer, fontSize: size),
-                ),
-            ],
           ),
         ),
       },
@@ -292,17 +330,305 @@ class PrayerDetailScreen extends HookWidget {
   }
 }
 
+PopupMenuItem<void> _menuItem(
+  VavakaColors colors, {
+  required IconData icon,
+  required String label,
+  required VoidCallback? onTap,
+}) => PopupMenuItem(
+  enabled: onTap != null,
+  onTap: onTap,
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(
+        icon,
+        size: 20,
+        color: onTap == null ? colors.textMuted : colors.textSecondary,
+      ),
+      const SizedBox(width: 12),
+      Flexible(
+        child: Text(
+          label,
+          style: VavakaText.callout.copyWith(
+            color: onTap == null ? colors.textMuted : colors.text,
+          ),
+        ),
+      ),
+    ],
+  ),
+);
+
+/// The lines of each match in the prayer. A match split between two widgets
+/// counts once, so resizing the text never changes how many there are.
+List<(RenderParagraph, List<Rect>)> _findHighlights(RenderObject root) {
+  final matches = <(RenderParagraph, List<Rect>)>[];
+  void visit(RenderObject node) {
+    if (node is RenderParagraph) {
+      var offset = 0;
+      node.text.visitChildren((span) {
+        if (span is! TextSpan) return true;
+        final end = offset + (span.text?.length ?? 0);
+        if (span is HighlightSpan && !span.continued) {
+          final boxes = node.getBoxesForSelection(
+            TextSelection(baseOffset: offset, extentOffset: end),
+          );
+          if (boxes.isNotEmpty) {
+            matches.add((node, [for (final box in boxes) box.toRect()]));
+          }
+        }
+        offset = end;
+        return true;
+      });
+    }
+    node.visitChildren(visit);
+  }
+
+  visit(root);
+  return matches;
+}
+
+/// Links the screen to the matches in its prayer card. It remembers where they
+/// are, so the one being read can stay in place when the text is resized.
+class _HighlightAnchor {
+  /// Scrolls to the first match unless one is already on screen.
+  VoidCallback? ensureVisible;
+
+  /// Corrects a resize in the same frame as a pinch starts or ends, which the
+  /// list misses because its scroll physics change then.
+  VoidCallback? catchUp;
+
+  /// Opens the menu beside a match, for the keyboard.
+  VoidCallback? openMenu;
+
+  /// Where the prayer card starts in the list, below the app bar.
+  double contentTop = 0;
+
+  /// Measures where every match is within the prayer card.
+  List<({double top, double bottom})> Function()? measure;
+  List<({double top, double bottom})> _places = const [];
+
+  void remember() => _places = measure?.call() ?? const [];
+
+  /// How far the match nearest the reading position has moved since the last
+  /// layout: 0 when none was on screen.
+  double takeShift(ScrollMetrics old) {
+    final before = _places;
+    remember();
+    if (before.length != _places.length) return 0;
+    final reading = old.viewportDimension * _highlightAlignment;
+    double? nearest;
+    var shift = 0.0;
+    for (final (index, place) in before.indexed) {
+      final y = contentTop + place.top - old.pixels;
+      final bottom = contentTop + place.bottom - old.pixels;
+      if (bottom <= 0 || y >= old.viewportDimension) continue;
+      final distance = (y - reading).abs();
+      if (nearest != null && distance >= nearest) continue;
+      nearest = distance;
+      shift = _places[index].top - place.top;
+    }
+    return shift;
+  }
+}
+
+/// Corrects the offset during layout, so the match doesn't jump for a frame.
+class _AnchoredScrollPhysics extends ScrollPhysics {
+  const _AnchoredScrollPhysics(this.anchor, {super.parent});
+
+  final _HighlightAnchor anchor;
+
+  @override
+  _AnchoredScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _AnchoredScrollPhysics(anchor, parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({
+    required ScrollMetrics oldPosition,
+    required ScrollMetrics newPosition,
+    required bool isScrolling,
+    required double velocity,
+  }) {
+    final shift = anchor.takeShift(oldPosition);
+    if (shift == 0 || oldPosition.outOfRange) {
+      return super.adjustPositionForNewDimensions(
+        oldPosition: oldPosition,
+        newPosition: newPosition,
+        isScrolling: isScrolling,
+        velocity: velocity,
+      );
+    }
+    return (newPosition.pixels + shift).clamp(
+      newPosition.minScrollExtent,
+      newPosition.maxScrollExtent,
+    );
+  }
+}
+
+/// A third of the way down, clear of the app bar and the font-size bar.
+const _highlightAlignment = 0.3;
+
+/// Scrolls the first match into view.
+void _revealHighlight(BuildContext context) {
+  final matches = _findHighlights(context.findRenderObject()!);
+  if (matches.isEmpty) return;
+  final (paragraph, lines) = matches.first;
+  final position = Scrollable.of(context).position;
+  final target = RenderAbstractViewport.of(
+    paragraph,
+  ).getOffsetToReveal(paragraph, _highlightAlignment, rect: lines.first).offset;
+  position.jumpTo(
+    target.clamp(position.minScrollExtent, position.maxScrollExtent),
+  );
+}
+
 class _PrayerCard extends HookWidget {
-  const _PrayerCard({required this.prayer, required this.fontSize});
+  const _PrayerCard({
+    required this.prayer,
+    required this.fontSize,
+    required this.highlight,
+    required this.pinched,
+    required this.anchor,
+    required this.focused,
+    required this.onClearHighlight,
+  });
 
   final Prayer prayer;
   final double fontSize;
+  final SearchHighlight? highlight;
+
+  /// Whether the latest touch was a pinch, which is not a tap on a match.
+  final ObjectRef<bool> pinched;
+  final _HighlightAnchor anchor;
+
+  /// Whether the matches have the keyboard focus, as a single stop.
+  final bool focused;
+  final VoidCallback onClearHighlight;
 
   @override
   Widget build(BuildContext context) {
     final selection = useMemoized(_PrayerSelectionDelegate.new);
     useEffect(() => selection.dispose, [selection]);
     final colors = VavakaColors.of(context);
+
+    void showHighlightMenu(Offset position) {
+      final overlay =
+          Navigator.of(context).overlay!.context.findRenderObject()!
+              as RenderBox;
+      final origin = overlay.globalToLocal(position) + const Offset(0, 12);
+      showMenu<void>(
+        context: context,
+        position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
+        clipBehavior: Clip.antiAlias,
+        items: [
+          _menuItem(
+            colors,
+            icon: Icons.close,
+            label: Copy.clearHighlight,
+            onTap: onClearHighlight,
+          ),
+        ],
+      );
+    }
+
+    final tap = useMemoized(TapGestureRecognizer.new);
+    useEffect(() => tap.dispose, [tap]);
+    tap.onTapUp = (details) {
+      if (!pinched.value) showHighlightMenu(details.globalPosition);
+    };
+    // The bottom of the first match within the visible part of the list.
+    Offset? visibleMatch() {
+      final viewport =
+          Scrollable.of(context).context.findRenderObject()! as RenderBox;
+      final visible = MediaQuery.paddingOf(
+        context,
+      ).deflateRect(viewport.localToGlobal(Offset.zero) & viewport.size);
+      for (final (paragraph, lines) in _findHighlights(
+        context.findRenderObject()!,
+      )) {
+        final position = paragraph.localToGlobal(lines.first.bottomLeft);
+        if (visible.contains(position)) return position;
+      }
+      return null;
+    }
+
+    anchor
+      ..ensureVisible = () {
+        if (!context.mounted) return;
+        if (visibleMatch() != null) return;
+        _revealHighlight(context);
+        anchor.remember();
+      }
+      ..catchUp = () {
+        if (!context.mounted) return;
+        final position = Scrollable.of(context).position;
+        final shift = anchor.takeShift(position);
+        if (shift == 0) return;
+        position.jumpTo(
+          (position.pixels + shift).clamp(
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          ),
+        );
+      }
+      ..openMenu = () {
+        anchor.ensureVisible!();
+        // After the scroll is laid out, where the match now is.
+        WidgetsBinding.instance
+          ..addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            final position = visibleMatch();
+            if (position != null) showHighlightMenu(position);
+          })
+          ..ensureVisualUpdate();
+      };
+    anchor.measure = () {
+      if (!context.mounted) return const [];
+      final card = context.findRenderObject()!;
+      return [
+        for (final (paragraph, lines) in _findHighlights(card))
+          (
+            top: paragraph
+                .localToGlobal(lines.first.topLeft, ancestor: card)
+                .dy,
+            bottom: paragraph
+                .localToGlobal(lines.last.bottomLeft, ancestor: card)
+                .dy,
+          ),
+      ];
+    };
+    useEffect(() {
+      if (highlight == null) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        _revealHighlight(context);
+        anchor.remember();
+      });
+      return null;
+    }, [highlight]);
+    final pattern = searchPattern(highlight?.query ?? '');
+    final highlightStyle = searchHighlightStyle(colors, focused: focused);
+    TextSpan highlighted(String text) => TextSpan(
+      children: highlightSpans(
+        text,
+        pattern,
+        style: highlightStyle,
+        recognizer: tap,
+      ),
+    );
+    // Recognizers would split the text into links for screen readers. Read it
+    // whole instead, with clearing the highlight as its action.
+    Widget accessible(String text, Widget child, {String? label}) =>
+        pattern == null || !pattern.hasMatch(text)
+        ? child
+        : Semantics(
+            label: label ?? text,
+            hint: Copy.clearHighlight,
+            onTap: onClearHighlight,
+            excludeSemantics: true,
+            child: child,
+          );
     final paragraphStyle = TextStyle(
       fontFamily: readingFont,
       fontSize: fontSize,
@@ -347,46 +673,67 @@ class _PrayerCard extends HookWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Semantics(
                       header: true,
-                      child: Text(
+                      child: accessible(
                         label,
-                        textAlign: TextAlign.center,
-                        // Follows the reader's text size, a step above it.
-                        style: VavakaText.title.copyWith(
-                          fontSize: fontSize * 1.2,
-                          color: colors.text,
+                        Text.rich(
+                          highlighted(label),
+                          textAlign: TextAlign.center,
+                          // Follows the reader's text size, a step above it.
+                          style: VavakaText.title.copyWith(
+                            fontSize: fontSize * 1.2,
+                            color: colors.text,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 if (notes != null)
-                  Text(
+                  accessible(
                     notes,
-                    textAlign: TextAlign.center,
-                    style: instructionStyle,
+                    Text.rich(
+                      highlighted(notes),
+                      textAlign: TextAlign.center,
+                      style: instructionStyle,
+                    ),
                   ),
                 for (final (index, paragraph) in prayer.paragraphs.indexed)
                   Padding(
                     padding: EdgeInsets.only(
                       top: index == 0 && notes == null ? 0 : 18,
                     ),
-                    child: index == dropCapIndex
-                        ? _DropCapParagraph(
-                            text: paragraph,
-                            style: paragraphStyle,
-                          )
-                        : Text(
-                            paragraph,
-                            style: instructions.contains(index)
-                                ? instructionStyle
-                                : paragraphStyle,
-                          ),
+                    child: accessible(
+                      paragraph,
+                      index == dropCapIndex
+                          ? _DropCapParagraph(
+                              text: paragraph,
+                              style: paragraphStyle,
+                              pattern: pattern,
+                              highlightStyle: highlightStyle,
+                              recognizer: tap,
+                            )
+                          : Text.rich(
+                              highlighted(paragraph),
+                              style: instructions.contains(index)
+                                  ? instructionStyle
+                                  : paragraphStyle,
+                            ),
+                    ),
                   ),
                 Padding(
                   padding: const EdgeInsets.only(top: 24),
-                  child: Text(
-                    '— ${prayer.author}',
-                    textAlign: TextAlign.right,
-                    style: VavakaText.attribution.copyWith(color: colors.text),
+                  child: accessible(
+                    prayer.author,
+                    Text.rich(
+                      TextSpan(
+                        text: '— ',
+                        children: [highlighted(prayer.author)],
+                      ),
+                      textAlign: TextAlign.right,
+                      style: VavakaText.attribution.copyWith(
+                        color: colors.text,
+                      ),
+                    ),
+                    label: '— ${prayer.author}',
                   ),
                 ),
               ],
@@ -399,10 +746,21 @@ class _PrayerCard extends HookWidget {
 }
 
 class _DropCapParagraph extends HookWidget {
-  const _DropCapParagraph({required this.text, required this.style});
+  const _DropCapParagraph({
+    required this.text,
+    required this.style,
+    required this.pattern,
+    required this.highlightStyle,
+    required this.recognizer,
+  });
 
   final String text;
   final TextStyle style;
+
+  /// Search matches to highlight, which open a menu through [recognizer].
+  final RegExp? pattern;
+  final TextStyle highlightStyle;
+  final GestureRecognizer recognizer;
 
   @override
   Widget build(BuildContext context) {
@@ -410,12 +768,19 @@ class _DropCapParagraph extends HookWidget {
       () => _PrayerSelectionDelegate(separator: ''),
     );
     useEffect(() => selection.dispose, [selection]);
-    if (text.isEmpty || text.startsWith(RegExp(r'\s'))) {
-      return Text(text, style: style);
-    }
+    List<TextSpan> spans(int start, [int? end]) => highlightSpans(
+      text,
+      pattern,
+      style: highlightStyle,
+      recognizer: recognizer,
+      start: start,
+      end: end,
+    );
+    final plain = Text.rich(TextSpan(children: spans(0)), style: style);
+    if (text.isEmpty || text.startsWith(RegExp(r'\s'))) return plain;
 
     final initial = text.characters.first;
-    if (initial.length == text.length) return Text(text, style: style);
+    if (initial.length == text.length) return plain;
 
     final textScaler = MediaQuery.textScalerOf(context);
     final scaledFontSize = textScaler.scale(style.fontSize!);
@@ -430,12 +795,8 @@ class _DropCapParagraph extends HookWidget {
       text: initial,
       style: const TextStyle(fontSize: 0.01, color: Colors.transparent),
     );
-    TextSpan openingSpan(String rest) => TextSpan(
-      children: [
-        initialSpan,
-        TextSpan(text: rest),
-      ],
-    );
+    TextSpan openingSpan([int? end]) =>
+        TextSpan(children: [initialSpan, ...spans(initial.length, end)]);
 
     final direction = Directionality.of(context);
     final defaults = DefaultTextStyle.of(context);
@@ -455,14 +816,12 @@ class _DropCapParagraph extends HookWidget {
         );
         cap.dispose();
         final openingWidth = constraints.maxWidth - inset;
-        if (openingWidth < scaledFontSize * 3) {
-          return Text(text, style: style);
-        }
+        if (openingWidth < scaledFontSize * 3) return plain;
 
         final opening = TextPainter(
           text: TextSpan(
             style: defaults.style.merge(style),
-            children: [openingSpan(text.substring(initial.length))],
+            children: [openingSpan()],
           ),
           textDirection: direction,
           textScaler: textScaler,
@@ -486,7 +845,7 @@ class _DropCapParagraph extends HookWidget {
             ? lines[1].baseline
             : lines.first.baseline + lines.first.height;
         opening.dispose();
-        if (split <= initial.length) return Text(text, style: style);
+        if (split <= initial.length) return plain;
 
         return SelectionContainer(
           delegate: selection,
@@ -502,7 +861,7 @@ class _DropCapParagraph extends HookWidget {
                       bottom: lines.length == 1 ? lines.first.height : 0,
                     ),
                     child: Text.rich(
-                      openingSpan(text.substring(initial.length, split)),
+                      openingSpan(split),
                       style: style,
                       maxLines: 2,
                     ),
@@ -512,8 +871,22 @@ class _DropCapParagraph extends HookWidget {
                     top: baseline - capBaseline,
                     child: ExcludeSemantics(
                       child: SelectionContainer.disabled(
-                        child: Text(
-                          initial,
+                        child: Text.rich(
+                          TextSpan(
+                            children: highlightSpans(
+                              text,
+                              pattern,
+                              // Keeps the initial's own color.
+                              style: TextStyle(
+                                backgroundColor: highlightStyle.backgroundColor,
+                                decoration: highlightStyle.decoration,
+                                decorationThickness:
+                                    highlightStyle.decorationThickness,
+                              ),
+                              recognizer: recognizer,
+                              end: initial.length,
+                            ),
+                          ),
                           style: capStyle,
                           textScaler: TextScaler.noScaling,
                         ),
@@ -523,7 +896,7 @@ class _DropCapParagraph extends HookWidget {
                 ],
               ),
               if (split < text.length)
-                Text(text.substring(split), style: style),
+                Text.rich(TextSpan(children: spans(split)), style: style),
             ],
           ),
         );
