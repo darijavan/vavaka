@@ -9,6 +9,7 @@ import 'package:vavaka/copy.dart';
 import 'data/reminders_test.dart' show FakeScheduler;
 
 import 'fake_prayers.dart';
+import 'text_options.dart';
 
 /// Flutter's own accessibility guidelines on every page, in both themes, so
 /// screen readers get labelled, large enough and readable controls.
@@ -103,6 +104,34 @@ void main() {
         skip: kIsWeb, // Needs a screenshot, like the contrast check above.
       );
     }
+  }
+
+  for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets(
+      'text options meet accessibility guidelines in ${theme.name}',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({'theme_mode': theme.name});
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MyApp(
+            repository: fakePrayerRepository(),
+            initialLocation: '/prayers/maraina-01',
+            initialThemeMode: theme,
+            reminderScheduler: FakeScheduler(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await openTextOptions(tester);
+
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        if (!kIsWeb) {
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
+        semantics.dispose();
+      },
+      variant: platforms,
+    );
   }
 
   testWidgets('reminder dialog meets accessibility guidelines', (tester) async {

@@ -15,6 +15,7 @@ import 'package:vavaka/screens/category_list_screen.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
 import 'fake_prayers.dart';
+import 'text_options.dart';
 import 'find_highlights.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
@@ -103,7 +104,7 @@ void main() {
 
     expect(paragraphText().style?.fontSize, 18);
     final increaseButton = find.byTooltip(Copy.increaseTextSize);
-    await tester.ensureVisible(increaseButton);
+    await openTextOptions(tester);
     await tester.tap(increaseButton);
     await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);

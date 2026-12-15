@@ -11,6 +11,7 @@ import 'data/prayer_lists.dart';
 import 'data/prayer_repository.dart';
 import 'data/notification_scheduler.dart';
 import 'data/prayer_sharer.dart';
+import 'data/reader_font.dart';
 import 'data/recent_store.dart';
 import 'data/reminders.dart';
 import 'data/theme_mode_store.dart';
@@ -105,6 +106,8 @@ class MyApp extends HookWidget {
       });
       return () => active = false;
     }, [resolvedFontSizeStore]);
+    final readerFont = useMemoized(ReaderFontChoice.new);
+    useEffect(() => readerFont.dispose, [readerFont]);
     final resolvedThemeModeStore = useMemoized(
       () => themeModeStore ?? SharedPreferencesThemeModeStore(),
       [themeModeStore],
@@ -176,6 +179,7 @@ class MyApp extends HookWidget {
                 recentPrayers: recentPrayers,
                 fontSizeStore: resolvedFontSizeStore,
                 sharedFontSize: readerFontSize,
+                readerFont: readerFont,
                 prayerSharer: resolvedPrayerSharer,
                 searchHighlight: searchHighlight,
                 prayerId: prayerId,
@@ -211,6 +215,7 @@ class MyApp extends HookWidget {
                         builder: (context, state) => SettingsScreen(
                           fontSizeStore: resolvedFontSizeStore,
                           sharedFontSize: readerFontSize,
+                          readerFont: readerFont,
                           themeMode: themeMode,
                           onThemeModeChanged: (value) {
                             themeMode.value = value;
@@ -265,7 +270,7 @@ class MyApp extends HookWidget {
             ],
           ),
           // Outside the shell: the reader replaces the tab bar with its own
-          // font-size bar, as in the Figma "Prayer Reader" frames.
+          // button for the text options.
           GoRoute(
             path: '/prayers/:id',
             builder: (context, state) => SingleDisplayPane(
@@ -275,6 +280,7 @@ class MyApp extends HookWidget {
                 recentPrayers: recentPrayers,
                 fontSizeStore: resolvedFontSizeStore,
                 sharedFontSize: readerFontSize,
+                readerFont: readerFont,
                 prayerSharer: resolvedPrayerSharer,
                 searchHighlight: searchHighlight,
                 prayerId: state.pathParameters['id']!,

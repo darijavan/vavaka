@@ -11,6 +11,7 @@ import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/models/prayer.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 import 'package:vavaka/data/prayer_sharer.dart';
+import 'package:vavaka/data/reader_font.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
 import 'package:vavaka/theme.dart';
@@ -85,6 +86,7 @@ void main() {
               bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
               recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
               fontSizeStore: SharedPreferencesFontSizeStore(),
+              readerFont: ReaderFontChoice(),
               prayerSharer: _RecordingPrayerSharer(),
               prayerId: 'share-test',
             ),
@@ -92,7 +94,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final trigger = find.byType(PopupMenuButton<void>);
+        final trigger = find.ancestor(
+          of: find.byTooltip(Copy.moreOptions),
+          matching: find.byType(PopupMenuButton<void>),
+        );
         final colors = VavakaColors.of(tester.element(trigger));
         final buttonBottom = tester.getRect(trigger).bottom;
         await tester.tap(trigger);
@@ -133,6 +138,7 @@ void main() {
           bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
           recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
           fontSizeStore: SharedPreferencesFontSizeStore(),
+          readerFont: ReaderFontChoice(),
           prayerSharer: sharer,
           prayerId: 'share-test',
         ),
@@ -170,6 +176,7 @@ void main() {
             bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
             recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
             fontSizeStore: SharedPreferencesFontSizeStore(),
+            readerFont: ReaderFontChoice(),
             prayerId: 'share-test',
           ),
         ),
@@ -240,6 +247,7 @@ void main() {
           bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
           recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
           fontSizeStore: SharedPreferencesFontSizeStore(),
+          readerFont: ReaderFontChoice(),
           prayerId: 'share-test',
         ),
       ),
@@ -263,6 +271,7 @@ void main() {
           bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
           recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
           fontSizeStore: SharedPreferencesFontSizeStore(),
+          readerFont: ReaderFontChoice(),
           prayerSharer: sharer,
           prayerId: 'ankizy-01',
         ),

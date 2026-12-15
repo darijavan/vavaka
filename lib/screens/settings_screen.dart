@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../copy.dart';
 import '../data/font_size_store.dart';
+import '../data/reader_font.dart';
 import '../theme.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
@@ -18,12 +19,14 @@ class SettingsScreen extends HookWidget {
     super.key,
     required this.fontSizeStore,
     this.sharedFontSize,
+    required this.readerFont,
     required this.themeMode,
     required this.onThemeModeChanged,
   });
 
   final FontSizeStore fontSizeStore;
   final ValueNotifier<double?>? sharedFontSize;
+  final ReaderFontChoice readerFont;
   final ValueListenable<ThemeMode> themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
@@ -32,6 +35,7 @@ class SettingsScreen extends HookWidget {
     final localFontSize = useState<double?>(null);
     final fontSize = sharedFontSize ?? localFontSize;
     useValueListenable(fontSize);
+    final font = useValueListenable(readerFont);
     useEffect(() {
       if (sharedFontSize != null) return null;
       var active = true;
@@ -58,7 +62,7 @@ class SettingsScreen extends HookWidget {
           ),
         ],
       ),
-      body: (context) => fontSize.value == null
+      body: (context) => fontSize.value == null || font == null
           ? const SizedBox.shrink()
           : ListView(
               padding: EdgeInsets.only(
@@ -117,7 +121,7 @@ class SettingsScreen extends HookWidget {
                         child: Text(
                           'Ry Andriamanitro!',
                           style: TextStyle(
-                            fontFamily: readingFont,
+                            fontFamily: font.family,
                             fontSize: fontSize.value!,
                             color: colors.readerText,
                           ),

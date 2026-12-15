@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
@@ -11,6 +12,7 @@ import '../data/models/prayer.dart';
 import '../data/prayer_lists.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_sharer.dart';
+import '../data/reader_font.dart';
 import '../theme.dart';
 import '../widgets/error_message.dart';
 import '../widgets/frosted_surface.dart';
@@ -26,6 +28,7 @@ class PrayerDetailScreen extends HookWidget {
     required this.recentPrayers,
     required this.fontSizeStore,
     this.sharedFontSize,
+    required this.readerFont,
     this.prayerSharer = const PlatformPrayerSharer(),
     this.searchHighlight,
     required this.prayerId,
@@ -38,6 +41,7 @@ class PrayerDetailScreen extends HookWidget {
   final RecentPrayers recentPrayers;
   final FontSizeStore fontSizeStore;
   final ValueNotifier<double?>? sharedFontSize;
+  final ReaderFontChoice readerFont;
   final PrayerSharer prayerSharer;
   final String prayerId;
 
@@ -49,7 +53,6 @@ class PrayerDetailScreen extends HookWidget {
   final bool embedded;
   final VoidCallback? onBack;
 
-  static const _fontSizeStep = 2.0;
   static const _fontSizeAnimationDuration = Duration(milliseconds: 140);
 
   @override
@@ -57,6 +60,7 @@ class PrayerDetailScreen extends HookWidget {
     final localFontSize = useState<double?>(null);
     final fontSize = sharedFontSize ?? localFontSize;
     useValueListenable(fontSize);
+    final font = useValueListenable(readerFont);
     useListenable(searchHighlight);
     final touches = useRef(<int, Offset>{}).value;
     final pinch = useState<({double span, double fontSize})?>(null);
@@ -171,7 +175,7 @@ class PrayerDetailScreen extends HookWidget {
       }
     }
 
-    final canResize = prayer != null && fontSize.value != null;
+    final canResize = prayer != null && fontSize.value != null && font != null;
     final inset = embedded ? 40.0 : 16.0;
     final colors = VavakaColors.of(context);
     final highlight = searchHighlight?.value;
@@ -184,6 +188,7 @@ class PrayerDetailScreen extends HookWidget {
     Widget card(double size) => _PrayerCard(
       prayer: prayer!,
       fontSize: size,
+      fontFamily: font!.family,
       highlight: highlight?.prayerId == prayerId ? highlight : null,
       pinched: pinched,
       anchor: anchor,
@@ -245,8 +250,7 @@ class PrayerDetailScreen extends HookWidget {
         AsyncSnapshot(connectionState: ConnectionState.done)
             when prayer == null =>
           const Center(child: Text(Copy.prayerNotFound)),
-        _ when prayer == null || fontSize.value == null =>
-          const SizedBox.shrink(),
+        _ when !canResize => const SizedBox.shrink(),
         // Observe two touches without competing with the reader's drag gesture.
         _ => FocusableActionDetector(
           // Outside the list, which would otherwise scroll to an end of the
@@ -314,16 +318,18 @@ class PrayerDetailScreen extends HookWidget {
           inset + MediaQuery.paddingOf(context).right,
           20,
         ),
-        child: _FontSizeBar(
-          fontSize: fontSize.value,
-          onDecrease:
-              canResize && fontSize.value! > FontSizeStore.minimumFontSize
-              ? () => changeFontSize(-_fontSizeStep)
-              : null,
-          onIncrease:
-              canResize && fontSize.value! < FontSizeStore.maximumFontSize
-              ? () => changeFontSize(_fontSizeStep)
-              : null,
+        // Only the button takes touches; the prayer scrolls beside it.
+        child: Align(
+          alignment: AlignmentDirectional.bottomEnd,
+          heightFactor: 1,
+          child: _TextOptionsButton(
+            enabled: canResize,
+            panel: _TextOptionsPanel(
+              fontSize: fontSize,
+              onResize: changeFontSize,
+              readerFont: readerFont,
+            ),
+          ),
         ),
       ),
     );
@@ -466,7 +472,7 @@ class _AnchoredScrollPhysics extends ScrollPhysics {
   }
 }
 
-/// A third of the way down, clear of the app bar and the font-size bar.
+/// A third of the way down, clear of the app bar and the text options button.
 const _highlightAlignment = 0.3;
 
 /// Scrolls the first match into view.
@@ -487,6 +493,7 @@ class _PrayerCard extends HookWidget {
   const _PrayerCard({
     required this.prayer,
     required this.fontSize,
+    required this.fontFamily,
     required this.highlight,
     required this.pinched,
     required this.anchor,
@@ -496,6 +503,7 @@ class _PrayerCard extends HookWidget {
 
   final Prayer prayer;
   final double fontSize;
+  final String fontFamily;
   final SearchHighlight? highlight;
 
   /// Whether the latest touch was a pinch, which is not a tap on a match.
@@ -630,7 +638,7 @@ class _PrayerCard extends HookWidget {
             child: child,
           );
     final paragraphStyle = TextStyle(
-      fontFamily: readingFont,
+      fontFamily: fontFamily,
       fontSize: fontSize,
       height: 1.7,
       color: colors.readerText,
@@ -680,6 +688,7 @@ class _PrayerCard extends HookWidget {
                           textAlign: TextAlign.center,
                           // Follows the reader's text size, a step above it.
                           style: VavakaText.title.copyWith(
+                            fontFamily: fontFamily,
                             fontSize: fontSize * 1.2,
                             color: colors.text,
                           ),
@@ -730,6 +739,7 @@ class _PrayerCard extends HookWidget {
                       ),
                       textAlign: TextAlign.right,
                       style: VavakaText.attribution.copyWith(
+                        fontFamily: fontFamily,
                         color: colors.text,
                       ),
                     ),
@@ -924,57 +934,158 @@ class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
   }
 }
 
-class _FontSizeBar extends StatelessWidget {
-  const _FontSizeBar({
+/// The text options, over the [_TextOptionsButton] that opens them. They stay
+/// open while the prayer behind changes; a tap outside closes them.
+class _TextOptionsPanel extends PopupMenuEntry<void> {
+  const _TextOptionsPanel({
     required this.fontSize,
-    required this.onDecrease,
-    required this.onIncrease,
+    required this.onResize,
+    required this.readerFont,
   });
 
-  final double? fontSize;
-  final VoidCallback? onDecrease;
-  final VoidCallback? onIncrease;
+  final ValueListenable<double?> fontSize;
+  final ValueChanged<double> onResize;
+  final ReaderFontChoice readerFont;
+
+  /// Only places the menu around an initial value, which this one lacks.
+  @override
+  double get height => kMinInteractiveDimension;
+
+  @override
+  bool represents(void value) => false;
+
+  @override
+  State<_TextOptionsPanel> createState() => _TextOptionsPanelState();
+}
+
+class _TextOptionsPanelState extends State<_TextOptionsPanel> {
+  static const _step = 2.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = VavakaColors.of(context);
+    Widget sizeButton(
+      String label,
+      String tooltip,
+      double delta,
+      bool enabled,
+    ) => IconButton(
+      tooltip: tooltip,
+      onPressed: enabled ? () => widget.onResize(delta) : null,
+      icon: Text(
+        label,
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: enabled ? colors.text : colors.textSecondary,
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: ListenableBuilder(
+        listenable: Listenable.merge([widget.fontSize, widget.readerFont]),
+        builder: (context, _) {
+          final size = widget.fontSize.value!;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  sizeButton(
+                    'A−',
+                    Copy.decreaseTextSize,
+                    -_step,
+                    size > FontSizeStore.minimumFontSize,
+                  ),
+                  Text(
+                    size.round().toString(),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: colors.text,
+                    ),
+                  ),
+                  sizeButton(
+                    'A+',
+                    Copy.increaseTextSize,
+                    _step,
+                    size < FontSizeStore.maximumFontSize,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SegmentedButton<ReaderFont>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  foregroundColor: colors.text,
+                  selectedForegroundColor: colors.background,
+                  selectedBackgroundColor: colors.accentText,
+                  side: BorderSide(color: colors.dividerStrong),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                segments: [
+                  for (final font in ReaderFont.values)
+                    ButtonSegment(
+                      value: font,
+                      label: Text(
+                        font.label,
+                        style: TextStyle(fontFamily: font.family, fontSize: 16),
+                      ),
+                    ),
+                ],
+                selected: {widget.readerFont.value!},
+                onSelectionChanged: (fonts) =>
+                    widget.readerFont.choose(fonts.single),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Floats over the end of the page and expands into the [_TextOptionsPanel].
+class _TextOptionsButton extends StatelessWidget {
+  const _TextOptionsButton({required this.enabled, required this.panel});
+
+  final bool enabled;
+  final _TextOptionsPanel panel;
 
   @override
   Widget build(BuildContext context) {
     final colors = VavakaColors.of(context);
     final isLight = Theme.of(context).brightness == Brightness.light;
-    TextStyle labelStyle(VoidCallback? onPressed) => TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.w700,
-      color: onPressed == null ? colors.textSecondary : colors.text,
-    );
-
     return FrostedSurface(
       tint: colors.surfaceRaised,
       tintOpacity: isLight ? 0.86 : 0.80,
-      borderRadius: const BorderRadius.all(Radius.circular(8)),
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              tooltip: Copy.decreaseTextSize,
-              onPressed: onDecrease,
-              icon: Text('A−', style: labelStyle(onDecrease)),
+      borderRadius: const BorderRadius.all(Radius.circular(28)),
+      child: SizedBox.square(
+        dimension: 56,
+        child: PopupMenuButton<void>(
+          tooltip: Copy.textOptions,
+          enabled: enabled,
+          clipBehavior: Clip.antiAlias,
+          constraints: const BoxConstraints(minWidth: 248, maxWidth: 320),
+          icon: Text(
+            'Aa',
+            textScaler: MediaQuery.textScalerOf(
+              context,
+            ).clamp(maxScaleFactor: 1.4),
+            style: TextStyle(
+              fontFamily: readingFont,
+              fontSize: 22,
+              height: 1,
+              fontWeight: FontWeight.w600,
+              color: enabled ? colors.text : colors.textSecondary,
             ),
-            Text(
-              fontSize?.round().toString() ?? '',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: colors.text,
-              ),
-            ),
-            IconButton(
-              tooltip: Copy.increaseTextSize,
-              onPressed: onIncrease,
-              icon: Text('A+', style: labelStyle(onIncrease)),
-            ),
-          ],
+          ),
+          itemBuilder: (context) => [panel],
         ),
       ),
     );

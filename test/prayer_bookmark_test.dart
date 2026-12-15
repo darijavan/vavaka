@@ -6,6 +6,7 @@ import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/font_size_store.dart';
 import 'package:vavaka/data/prayer_lists.dart';
 import 'package:vavaka/data/prayer_repository.dart';
+import 'package:vavaka/data/reader_font.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
 import 'package:vavaka/theme.dart';
@@ -22,6 +23,7 @@ Future<void> _pumpReader(
         bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
         recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
         fontSizeStore: SharedPreferencesFontSizeStore(),
+        readerFont: ReaderFontChoice(),
         prayerId: 'ankizy-01',
       ),
     ),
