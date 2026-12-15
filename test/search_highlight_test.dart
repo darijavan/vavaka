@@ -11,6 +11,7 @@ import 'package:vavaka/widgets/prayer_row.dart';
 import 'package:vavaka/widgets/search_highlight.dart';
 
 import 'fake_prayers.dart';
+import 'text_options.dart';
 import 'find_highlights.dart';
 
 void main() {
@@ -154,6 +155,7 @@ void main() {
     double top() => findHighlights(tester, reader).first.$2.top;
     final before = top();
 
+    await openTextOptions(tester);
     for (final button in [
       Copy.increaseTextSize,
       Copy.increaseTextSize,
@@ -167,6 +169,8 @@ void main() {
       }
     }
 
+    await tester.tapAt(const Offset(5, 5)); // Closes the options.
+    await tester.pumpAndSettle();
     final still = await tester.startGesture(
       const Offset(150, 500),
       pointer: 21,
@@ -201,6 +205,7 @@ void main() {
         .position;
     scroll.jumpTo(100);
     await tester.pumpAndSettle();
+    await openTextOptions(tester);
     await tester.tap(find.byTooltip(Copy.increaseTextSize));
     await tester.pumpAndSettle();
     expect(scroll.pixels, 100);
@@ -307,6 +312,7 @@ void main() {
     await tester.pumpAndSettle();
     final paragraphTop = tester.getTopLeft(ninth).dy;
     final pieces = <int>{};
+    await openTextOptions(tester);
     for (final button in [
       for (var i = 0; i < 3; i++) Copy.decreaseTextSize,
       for (var i = 0; i < 10; i++) Copy.increaseTextSize,

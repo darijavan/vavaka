@@ -11,11 +11,12 @@ import '../data/models/prayer.dart';
 import '../data/prayer_lists.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_sharer.dart';
+import '../data/reader_font.dart';
 import '../theme.dart';
 import '../widgets/error_message.dart';
-import '../widgets/frosted_surface.dart';
 import '../widgets/prayer_row.dart';
 import '../widgets/search_highlight.dart';
+import '../widgets/text_options.dart';
 import '../widgets/vavaka_app_bar.dart';
 
 class PrayerDetailScreen extends HookWidget {
@@ -26,6 +27,7 @@ class PrayerDetailScreen extends HookWidget {
     required this.recentPrayers,
     required this.fontSizeStore,
     this.sharedFontSize,
+    required this.readerFont,
     this.prayerSharer = const PlatformPrayerSharer(),
     this.searchHighlight,
     required this.prayerId,
@@ -38,6 +40,7 @@ class PrayerDetailScreen extends HookWidget {
   final RecentPrayers recentPrayers;
   final FontSizeStore fontSizeStore;
   final ValueNotifier<double?>? sharedFontSize;
+  final ReaderFontChoice readerFont;
   final PrayerSharer prayerSharer;
   final String prayerId;
 
@@ -49,7 +52,6 @@ class PrayerDetailScreen extends HookWidget {
   final bool embedded;
   final VoidCallback? onBack;
 
-  static const _fontSizeStep = 2.0;
   static const _fontSizeAnimationDuration = Duration(milliseconds: 140);
 
   @override
@@ -57,6 +59,7 @@ class PrayerDetailScreen extends HookWidget {
     final localFontSize = useState<double?>(null);
     final fontSize = sharedFontSize ?? localFontSize;
     useValueListenable(fontSize);
+    final font = useValueListenable(readerFont);
     useListenable(searchHighlight);
     final touches = useRef(<int, Offset>{}).value;
     final pinch = useState<({double span, double fontSize})?>(null);
@@ -171,7 +174,7 @@ class PrayerDetailScreen extends HookWidget {
       }
     }
 
-    final canResize = prayer != null && fontSize.value != null;
+    final canResize = prayer != null && fontSize.value != null && font != null;
     final inset = embedded ? 40.0 : 16.0;
     final colors = VavakaColors.of(context);
     final highlight = searchHighlight?.value;
@@ -184,6 +187,7 @@ class PrayerDetailScreen extends HookWidget {
     Widget card(double size) => _PrayerCard(
       prayer: prayer!,
       fontSize: size,
+      fontFamily: font!.family,
       highlight: highlight?.prayerId == prayerId ? highlight : null,
       pinched: pinched,
       anchor: anchor,
@@ -193,8 +197,13 @@ class PrayerDetailScreen extends HookWidget {
 
     return VavakaScaffold(
       appBar: VavakaAppBar(
-        leading: embedded
-            ? null
+        title: embedded
+            ? PageTitle(
+                categoryName == null ? '' : 'Sokajy: $categoryName',
+                style: VavakaText.barLabel.copyWith(
+                  color: colors.textSecondary,
+                ),
+              )
             : BackAction(
                 label: categoryName,
                 onPressed:
@@ -207,36 +216,33 @@ class PrayerDetailScreen extends HookWidget {
                                 : '/categories/${prayer.category}',
                           )),
               ),
-        title: embedded
-            ? Text(
-                categoryName == null ? '' : 'Sokajy: $categoryName',
-                style: VavakaText.action.copyWith(color: colors.textSecondary),
-              )
-            : const BrandLockup(),
         actions: [
           if (prayer != null ||
               snapshot.connectionState != ConnectionState.done)
             BookmarkStar(
               bookmarks: bookmarks,
               prayerId: prayerId,
-              size: navigationIconSize(context, 24),
+              size: navigationIconSize(context, appBarIconSize),
             ),
-          PopupMenuButton<void>(
-            tooltip: Copy.moreOptions,
-            enabled: prayer != null,
-            icon: Icon(Icons.more_vert, size: navigationIconSize(context, 24)),
-            position: PopupMenuPosition.under,
-            offset: const Offset(0, 12),
-            clipBehavior: Clip.antiAlias,
-            constraints: const BoxConstraints(minWidth: 144),
-            itemBuilder: (context) => [
-              _menuItem(
-                colors,
-                icon: Icons.share_outlined,
-                label: 'Zarao',
-                onTap: isSharing.value ? null : () => share(prayer!),
+          IconButton(
+            tooltip: 'Zarao',
+            onPressed: prayer == null || isSharing.value
+                ? null
+                : () => share(prayer),
+            // Drawn taller than the other icons, so a little smaller in the
+            // same space.
+            icon: SizedBox.square(
+              dimension: navigationIconSize(context, appBarIconSize),
+              child: Icon(
+                Icons.ios_share,
+                size: navigationIconSize(context, appBarIconSize) * 0.9,
               ),
-            ],
+            ),
+          ),
+          TextOptionsButton(
+            fontSize: fontSize,
+            onResize: canResize ? changeFontSize : null,
+            readerFont: readerFont,
           ),
         ],
       ),
@@ -245,8 +251,7 @@ class PrayerDetailScreen extends HookWidget {
         AsyncSnapshot(connectionState: ConnectionState.done)
             when prayer == null =>
           const Center(child: Text(Copy.prayerNotFound)),
-        _ when prayer == null || fontSize.value == null =>
-          const SizedBox.shrink(),
+        _ when !canResize => const SizedBox.shrink(),
         // Observe two touches without competing with the reader's drag gesture.
         _ => FocusableActionDetector(
           // Outside the list, which would otherwise scroll to an end of the
@@ -303,29 +308,6 @@ class PrayerDetailScreen extends HookWidget {
           ),
         ),
       },
-      bottomNavigationBar: SafeArea(
-        top: false,
-        left: false,
-        right: false,
-        // Side insets are added to the margin, matching the prayer text above.
-        minimum: EdgeInsets.fromLTRB(
-          inset + MediaQuery.paddingOf(context).left,
-          0,
-          inset + MediaQuery.paddingOf(context).right,
-          20,
-        ),
-        child: _FontSizeBar(
-          fontSize: fontSize.value,
-          onDecrease:
-              canResize && fontSize.value! > FontSizeStore.minimumFontSize
-              ? () => changeFontSize(-_fontSizeStep)
-              : null,
-          onIncrease:
-              canResize && fontSize.value! < FontSizeStore.maximumFontSize
-              ? () => changeFontSize(_fontSizeStep)
-              : null,
-        ),
-      ),
     );
   }
 }
@@ -466,7 +448,7 @@ class _AnchoredScrollPhysics extends ScrollPhysics {
   }
 }
 
-/// A third of the way down, clear of the app bar and the font-size bar.
+/// A third of the way down, clear of the app bar.
 const _highlightAlignment = 0.3;
 
 /// Scrolls the first match into view.
@@ -487,6 +469,7 @@ class _PrayerCard extends HookWidget {
   const _PrayerCard({
     required this.prayer,
     required this.fontSize,
+    required this.fontFamily,
     required this.highlight,
     required this.pinched,
     required this.anchor,
@@ -496,6 +479,7 @@ class _PrayerCard extends HookWidget {
 
   final Prayer prayer;
   final double fontSize;
+  final String fontFamily;
   final SearchHighlight? highlight;
 
   /// Whether the latest touch was a pinch, which is not a tap on a match.
@@ -630,7 +614,7 @@ class _PrayerCard extends HookWidget {
             child: child,
           );
     final paragraphStyle = TextStyle(
-      fontFamily: readingFont,
+      fontFamily: fontFamily,
       fontSize: fontSize,
       height: 1.7,
       color: colors.readerText,
@@ -680,6 +664,7 @@ class _PrayerCard extends HookWidget {
                           textAlign: TextAlign.center,
                           // Follows the reader's text size, a step above it.
                           style: VavakaText.title.copyWith(
+                            fontFamily: fontFamily,
                             fontSize: fontSize * 1.2,
                             color: colors.text,
                           ),
@@ -730,6 +715,7 @@ class _PrayerCard extends HookWidget {
                       ),
                       textAlign: TextAlign.right,
                       style: VavakaText.attribution.copyWith(
+                        fontFamily: fontFamily,
                         color: colors.text,
                       ),
                     ),
@@ -921,62 +907,5 @@ class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
     return passages.isEmpty
         ? null
         : SelectedContent(plainText: passages.join(separator));
-  }
-}
-
-class _FontSizeBar extends StatelessWidget {
-  const _FontSizeBar({
-    required this.fontSize,
-    required this.onDecrease,
-    required this.onIncrease,
-  });
-
-  final double? fontSize;
-  final VoidCallback? onDecrease;
-  final VoidCallback? onIncrease;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = VavakaColors.of(context);
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    TextStyle labelStyle(VoidCallback? onPressed) => TextStyle(
-      fontSize: 20,
-      fontWeight: FontWeight.w700,
-      color: onPressed == null ? colors.textSecondary : colors.text,
-    );
-
-    return FrostedSurface(
-      tint: colors.surfaceRaised,
-      tintOpacity: isLight ? 0.86 : 0.80,
-      borderRadius: const BorderRadius.all(Radius.circular(8)),
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              tooltip: Copy.decreaseTextSize,
-              onPressed: onDecrease,
-              icon: Text('A−', style: labelStyle(onDecrease)),
-            ),
-            Text(
-              fontSize?.round().toString() ?? '',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: colors.text,
-              ),
-            ),
-            IconButton(
-              tooltip: Copy.increaseTextSize,
-              onPressed: onIncrease,
-              icon: Text('A+', style: labelStyle(onIncrease)),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

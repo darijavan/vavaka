@@ -30,23 +30,30 @@ class CategoryListScreen extends HookWidget {
       onPressed: () => context.go('/settings'),
       icon: Icon(
         Icons.settings_outlined,
-        size: navigationIconSize(context, 20),
+        size: navigationIconSize(context, appBarIconSize),
       ),
     );
     final searchButton = IconButton(
       tooltip: Copy.searchPrayers,
       onPressed: () => context.go('/search'),
-      icon: Icon(Icons.search, size: navigationIconSize(context, 22)),
+      icon: Icon(
+        Icons.search,
+        size: navigationIconSize(context, appBarIconSize),
+      ),
     );
 
     return VavakaScaffold(
       appBar: isInMasterPane(context)
-          ? VavakaAppBar(actions: [searchButton, settingsButton])
+          ? VavakaAppBar(
+              title: const BrandLockup(),
+              actions: [searchButton, settingsButton],
+            )
           : VavakaAppBar(
               leading: Padding(
                 padding: const EdgeInsetsDirectional.only(start: 12),
                 child: settingsButton,
               ),
+              title: const BrandLockup(),
               actions: [searchButton],
             ),
       body: (context) => switch (snapshot) {

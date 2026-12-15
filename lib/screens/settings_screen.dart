@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../copy.dart';
 import '../data/font_size_store.dart';
+import '../data/reader_font.dart';
 import '../theme.dart';
+import '../widgets/reader_font_picker.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
@@ -18,12 +20,14 @@ class SettingsScreen extends HookWidget {
     super.key,
     required this.fontSizeStore,
     this.sharedFontSize,
+    required this.readerFont,
     required this.themeMode,
     required this.onThemeModeChanged,
   });
 
   final FontSizeStore fontSizeStore;
   final ValueNotifier<double?>? sharedFontSize;
+  final ReaderFontChoice readerFont;
   final ValueListenable<ThemeMode> themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
@@ -32,6 +36,7 @@ class SettingsScreen extends HookWidget {
     final localFontSize = useState<double?>(null);
     final fontSize = sharedFontSize ?? localFontSize;
     useValueListenable(fontSize);
+    final font = useValueListenable(readerFont);
     useEffect(() {
       if (sharedFontSize != null) return null;
       var active = true;
@@ -46,6 +51,7 @@ class SettingsScreen extends HookWidget {
 
     return VavakaScaffold(
       appBar: VavakaAppBar(
+        title: const PageTitle(Copy.settings),
         actions: [
           IconButton(
             tooltip: 'Vita',
@@ -53,12 +59,12 @@ class SettingsScreen extends HookWidget {
             icon: Icon(
               Icons.check,
               color: colors.text,
-              size: navigationIconSize(context, 24),
+              size: navigationIconSize(context, appBarIconSize),
             ),
           ),
         ],
       ),
-      body: (context) => fontSize.value == null
+      body: (context) => fontSize.value == null || font == null
           ? const SizedBox.shrink()
           : ListView(
               padding: EdgeInsets.only(
@@ -113,11 +119,22 @@ class SettingsScreen extends HookWidget {
                         },
                       ),
                       Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        // As wide as the theme switcher.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ReaderFontPicker(readerFont),
+                          ),
+                        ),
+                      ),
+                      Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                         child: Text(
                           'Ry Andriamanitro!',
                           style: TextStyle(
-                            fontFamily: readingFont,
+                            fontFamily: font.family,
                             fontSize: fontSize.value!,
                             color: colors.readerText,
                           ),

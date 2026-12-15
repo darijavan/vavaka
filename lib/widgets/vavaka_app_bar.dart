@@ -6,64 +6,47 @@ import '../theme.dart';
 import 'frosted_surface.dart';
 import 'text_overflows.dart';
 
-/// Lets content scroll behind the app bar and any floating bottom bar.
-/// The body builder receives padding for the bars and system UI.
+/// Lets content scroll behind the app bar.
+/// The body builder receives padding for the bar and system UI.
 class VavakaScaffold extends StatelessWidget {
-  const VavakaScaffold({
-    super.key,
-    required this.appBar,
-    required this.body,
-    this.bottomNavigationBar,
-  });
+  const VavakaScaffold({super.key, required this.appBar, required this.body});
 
   final VavakaAppBar appBar;
   final WidgetBuilder body;
-  final Widget? bottomNavigationBar;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    extendBody: bottomNavigationBar != null,
     extendBodyBehindAppBar: true,
     appBar: appBar,
     body: Builder(builder: body),
-    bottomNavigationBar: bottomNavigationBar,
   );
 }
 
-/// App bar from the Figma "AppBar" component: an optional leading control,
-/// the brand lockup (or a custom [title]), and optional trailing actions.
+/// App bar from the Figma "AppBar" component: an optional leading control, a
+/// [title] and optional trailing actions. The title is a [PageTitle], the
+/// [BrandLockup] on the home page, or a labelled [BackAction], which starts at
+/// the edge in place of a leading control.
 class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
   const VavakaAppBar({
     super.key,
     this.leading,
-    this.title = const BrandLockup(),
+    required this.title,
     this.actions = const [],
-    this.titleSpacing = 16,
   });
 
   final Widget? leading;
   final Widget title;
   final List<Widget> actions;
-  final double titleSpacing;
 
   @override
-  Size get preferredSize => const Size.fromHeight(52);
+  Size get preferredSize => const Size.fromHeight(appBarHeight);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Only a centered brand needs room balanced around it; the wide list
-    // pane starts its title at the edge instead.
-    final branded =
-        title is BrandLockup && (theme.appBarTheme.centerTitle ?? true);
-    final padding = MediaQuery.paddingOf(context);
-    final width = MediaQuery.sizeOf(context).width - padding.horizontal;
-    // Reserve matching space for the reader's two actions and back label.
-    final sideWidth = switch (leading) {
-      BackAction(label: != null) => (width / 3).clamp(104.0, 140.0),
-      _ when actions.length > 1 => 104.0,
-      _ => 60.0,
-    };
+    // The wide list pane starts its titles at the edge instead.
+    final centered =
+        title is! BackAction && (theme.appBarTheme.centerTitle ?? true);
     return AppBar(
       backgroundColor: Colors.transparent,
       systemOverlayStyle:
@@ -78,28 +61,93 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: const SizedBox.expand(),
       ),
       automaticallyImplyLeading: false,
-      leadingWidth: sideWidth,
+      leadingWidth: 60,
       leading: leading == null
           ? null
           : Align(alignment: AlignmentDirectional.centerStart, child: leading),
-      titleSpacing: branded ? 0 : titleSpacing,
-      title: branded && actions.length > 1
-          ? SizedBox(
-              width: (width - 2 * sideWidth).clamp(0.0, width),
-              child: FittedBox(fit: BoxFit.scaleDown, child: title),
-            )
-          : title,
-      actions: [...actions, const SizedBox(width: 8)],
+      centerTitle: centered,
+      titleSpacing: switch (title) {
+        // Lines the chevron's stroke up with the prayer titles below:
+        // 4 + 12 button padding + 8 glyph inset = 16 + 8 row padding.
+        BackAction() => 4,
+        _ => leading == null ? 16 : 0,
+      },
+      title: title,
+      // The back button is not a heading; it marks its label when that is.
+      excludeHeaderSemantics: title is BackAction,
+      actions: [
+        ...actions,
+        // As wide as the leading control, so long titles stay centered.
+        SizedBox(
+          width: !centered || leading == null
+              ? 8
+              : actions.isEmpty
+              ? 60
+              : 12,
+        ),
+      ],
     );
   }
 }
 
+/// The name of the page, on two lines when it is long, and smaller when that
+/// is not enough. What is still cut off shows in full in a tooltip.
+class PageTitle extends StatelessWidget {
+  const PageTitle(
+    this.text, {
+    super.key,
+    this.style = const TextStyle(),
+    this.textAlign,
+  });
+
+  final String text;
+  final TextStyle style;
+
+  /// Follows the bar's own alignment by default.
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final full = DefaultTextStyle.of(context).style.merge(style);
+      bool overflows(TextStyle style) => textOverflows(
+        context,
+        text,
+        style,
+        maxWidth: constraints.maxWidth,
+        maxLines: 2,
+      );
+      final fitted = [
+        full,
+        for (final size in [17.0, 15.0])
+          if (size < full.fontSize!) full.copyWith(fontSize: size),
+      ];
+      final fitting = fitted.where((style) => !overflows(style)).firstOrNull;
+      final title = Text(
+        text,
+        maxLines: 2,
+        softWrap: true,
+        textAlign:
+            textAlign ??
+            ((Theme.of(context).appBarTheme.centerTitle ?? true)
+                ? TextAlign.center
+                : TextAlign.start),
+        style: fitting ?? fitted.last,
+      );
+      return fitting == null
+          ? Tooltip(message: text, excludeFromSemantics: true, child: title)
+          : title;
+    },
+  );
+}
+
+/// The logo and app name, for the home page only.
 class BrandLockup extends StatelessWidget {
   const BrandLockup({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = navigationIconSize(context, 22);
+    final size = navigationIconSize(context, 28);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -111,13 +159,13 @@ class BrandLockup extends StatelessWidget {
             height: size,
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: 8),
         Flexible(
           child: Text(
             'Vavaka',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: VavakaText.brand.copyWith(
+            style: VavakaText.barTitle.copyWith(
               color: VavakaColors.of(context).text,
             ),
           ),
@@ -128,19 +176,19 @@ class BrandLockup extends StatelessWidget {
 }
 
 /// Back chevron with an optional context label, e.g. the category name.
-/// A label cut off with an ellipsis shows in full in a tooltip, on hover or
-/// long-press.
 class BackAction extends StatelessWidget {
   const BackAction({
     super.key,
     required this.onPressed,
     this.label,
-    this.maxLines = 1,
+    this.labelIsTitle = false,
   });
 
   final VoidCallback onPressed;
   final String? label;
-  final int maxLines;
+
+  /// Whether the label names this page, rather than the one to go back to.
+  final bool labelIsTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -164,36 +212,25 @@ class BackAction extends StatelessWidget {
               children: [
                 Icon(
                   Icons.chevron_left,
-                  size: navigationIconSize(context, 24),
+                  size: navigationIconSize(context, appBarIconSize),
                   color: color,
                 ),
                 if (label != null) ...[
                   const SizedBox(width: 4),
                   Flexible(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final style = VavakaText.action.copyWith(color: color);
-                        final text = Text(
-                          label!,
-                          maxLines: maxLines,
-                          overflow: TextOverflow.ellipsis,
-                          style: style,
-                        );
-                        final overflows = textOverflows(
-                          context,
-                          label!,
-                          style,
-                          maxWidth: constraints.maxWidth,
-                          maxLines: maxLines,
-                        );
-                        return overflows
-                            ? Tooltip(
-                                message: label,
-                                excludeFromSemantics: true,
-                                child: text,
-                              )
-                            : text;
-                      },
+                    child: Semantics(
+                      container: labelIsTitle,
+                      header: labelIsTitle,
+                      namesRoute: labelIsTitle,
+                      child: PageTitle(
+                        label!,
+                        style:
+                            (labelIsTitle
+                                    ? VavakaText.barTitle
+                                    : VavakaText.barLabel)
+                                .copyWith(color: color),
+                        textAlign: TextAlign.start,
+                      ),
                     ),
                   ),
                 ],

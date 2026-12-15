@@ -115,6 +115,12 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
 const readingFont = 'Spectral';
 const uiFont = 'HankenGrotesk';
 
+/// Tall enough for two-line titles.
+const appBarHeight = 64.0;
+
+/// App bar glyphs, before the text size setting.
+const appBarIconSize = 26.0;
+
 ThemeData buildVavakaTheme(Brightness brightness) {
   final colors = brightness == Brightness.dark
       ? VavakaColors.dark
@@ -151,6 +157,11 @@ ThemeData buildVavakaTheme(Brightness brightness) {
           )
         : null,
     materialTapTargetSize: MaterialTapTargetSize.padded,
+    // Every icon gets the same circle, easy to hit (WCAG 2.5.5). Text
+    // labels can outgrow it at large text sizes.
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(minimumSize: const Size.square(44)),
+    ),
     extensions: [colors],
     dividerTheme: DividerThemeData(color: colors.divider, thickness: 1),
     appBarTheme: AppBarTheme(
@@ -160,7 +171,8 @@ ThemeData buildVavakaTheme(Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      toolbarHeight: 52,
+      toolbarHeight: appBarHeight,
+      titleTextStyle: VavakaText.barTitle.copyWith(color: colors.text),
       shape: Border(bottom: BorderSide(color: colors.border, width: 0.5)),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -216,10 +228,17 @@ abstract final class VavakaText {
     fontWeight: FontWeight.w600,
     fontStyle: FontStyle.italic,
   );
-  static const brand = TextStyle(
+  static const barTitle = TextStyle(
     fontFamily: uiFont,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: FontWeight.w600,
+    height: 1.2,
+  );
+  static const barLabel = TextStyle(
+    fontFamily: uiFont,
+    fontSize: 17,
+    fontWeight: FontWeight.w500,
+    height: 1.2,
   );
   static const listItem = TextStyle(
     fontFamily: uiFont,

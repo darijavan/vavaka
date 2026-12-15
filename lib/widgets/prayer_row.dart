@@ -149,11 +149,6 @@ class BookmarkStar extends StatelessWidget {
         final bookmarked = ids?.contains(prayerId) ?? false;
         return IconButton(
           tooltip: bookmarked ? Copy.removeBookmark : Copy.bookmark,
-          // At least 44 px across, so it's easy to hit (WCAG 2.5.5).
-          constraints: BoxConstraints.tight(
-            Size.square(size + 12 < 44 ? 44 : size + 12),
-          ),
-          padding: EdgeInsets.zero,
           iconSize: size,
           onPressed: ids == null
               ? null

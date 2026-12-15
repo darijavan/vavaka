@@ -15,6 +15,7 @@ import 'package:vavaka/screens/category_list_screen.dart';
 import 'package:vavaka/widgets/vavaka_app_bar.dart';
 
 import 'fake_prayers.dart';
+import 'text_options.dart';
 import 'find_highlights.dart';
 
 class _MissingCategoryRepository extends PrayerRepository {
@@ -103,7 +104,7 @@ void main() {
 
     expect(paragraphText().style?.fontSize, 18);
     final increaseButton = find.byTooltip(Copy.increaseTextSize);
-    await tester.ensureVisible(increaseButton);
+    await openTextOptions(tester);
     await tester.tap(increaseButton);
     await tester.pumpAndSettle();
     expect(paragraphText().style?.fontSize, 20);
@@ -151,6 +152,65 @@ void main() {
     expect(find.byType(BackAction), findsNothing);
   });
 
+  testWidgets('only the home page shows the logo', (tester) async {
+    for (final (page, title) in [
+      ('/', null),
+      ('/categories/ankizy', 'Ankizy'),
+      ('/search', Copy.searchPrayers),
+      ('/settings', Copy.settings),
+      ('/settings/privacy', Copy.privacyPolicy),
+      ('/favorites', 'Tiana'),
+      ('/recent', 'Vao haingana'),
+      ('/reminders', 'Tsiahy'),
+      ('/prayers/ankizy-01', 'Ankizy'),
+    ]) {
+      await tester.pumpWidget(
+        MyApp(
+          key: ValueKey(page),
+          repository: fakePrayerRepository(),
+          initialLocation: page,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(BrandLockup),
+        title == null ? findsOneWidget : findsNothing,
+        reason: page,
+      );
+      if (title == null) continue;
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text(title)),
+        findsOneWidget,
+        reason: page,
+      );
+    }
+  });
+
+  testWidgets('a category name starts beside the back arrow, as the heading', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        repository: fakePrayerRepository(),
+        initialLocation: '/categories/ankizy',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final name = find.text('Ankizy');
+    final chevron = tester.getRect(find.byIcon(Icons.chevron_left));
+    expect(tester.getRect(name).left, chevron.right + 4);
+    expect(
+      tester.getSemantics(name),
+      isSemantics(label: 'Ankizy', isHeader: true, namesRoute: true),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('back chevron and labels have balanced horizontal padding', (
     tester,
   ) async {
@@ -160,7 +220,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             appBar: VavakaAppBar(
-              leading: BackAction(label: label, onPressed: () {}),
+              title: BackAction(label: label, onPressed: () {}),
             ),
           ),
         ),

@@ -14,8 +14,9 @@ abstract final class Copy {
   static const bookmark = 'Tahirizo';
   static const removeBookmark = 'Esory amin’ny tiana';
   static const bookmarkFailed = 'Tsy voatahiry ny fanovana.';
-  static const moreOptions = 'Safidy hafa';
   static const shareFailed = 'Tsy nety ny fizarana ny vavaka.';
+  static const textOptions = 'Endriky ny soratra';
+  static const font = 'Endri-tsoratra';
   static const decreaseTextSize = 'Hampihena ny haben’ny soratra';
   static const increaseTextSize = 'Hampitombo ny haben’ny soratra';
   static const prayerNotFound = 'Tsy hita ny vavaka.';
