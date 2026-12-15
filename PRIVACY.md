@@ -45,6 +45,7 @@ can manage any backup copy in your Google account.
 ### Changes and contact
 
 Changes to this policy are published on this page with a new date. For any question about privacy,
+write to the contact email on Vavaka’s Google Play page, or
 [open an issue](https://github.com/darijavan/vavaka/issues). Issues are public, so please don’t
 include personal information in them.
 
@@ -95,6 +96,6 @@ copie de sauvegarde dans votre compte Google.
 ### Modifications et contact
 
 Toute modification de cette politique est publiée sur cette page avec une nouvelle date. Pour toute
-question sur la confidentialité,
-[ouvrez un ticket](https://github.com/darijavan/vavaka/issues). Les tickets sont publics : n’y
+question sur la confidentialité, écrivez à l’adresse e-mail indiquée sur la page Google Play de
+Vavaka ou [ouvrez un ticket](https://github.com/darijavan/vavaka/issues). Les tickets sont publics : n’y
 indiquez pas d’informations personnelles.

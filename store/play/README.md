@@ -20,13 +20,13 @@ Vavaka Bahá’í : prières
 Short description:
 
 ```text
-117 prières bahá’íes en malgache, à lire hors connexion, avec des rappels.
+Plus de 110 prières bahá’íes en malgache, hors connexion et avec des rappels.
 ```
 
 Full description:
 
 ```text
-Vavaka réunit 117 prières bahá’íes en langue malgache, révélées par Bahá’u’lláh, le Báb et ‘Abdu’l-Bahá. Les prières et l’interface de l’application sont en malgache.
+Vavaka réunit plus de 110 prières bahá’íes en langue malgache, révélées par Bahá’u’lláh, le Báb et ‘Abdu’l-Bahá. Les prières et l’interface de l’application sont en malgache.
 
 TROUVER UNE PRIÈRE
 • 31 catégories : matin, soir, guérison, protection, unité, mariage, enfants, jeûne et bien d’autres
@@ -62,13 +62,13 @@ Vavaka Bahá’í: Prayers
 Short description:
 
 ```text
-117 Bahá’í prayers in Malagasy, to read offline, with reminders.
+More than 110 Bahá’í prayers in Malagasy, to read offline, with reminders.
 ```
 
 Full description:
 
 ```text
-Vavaka brings together 117 Bahá’í prayers in the Malagasy language, revealed by Bahá’u’lláh, the Báb and ‘Abdu’l-Bahá. The prayers and the app’s interface are in Malagasy.
+Vavaka brings together more than 110 Bahá’í prayers in the Malagasy language, revealed by Bahá’u’lláh, the Báb and ‘Abdu’l-Bahá. The prayers and the app’s interface are in Malagasy.
 
 FIND A PRAYER
 • 31 categories: morning, evening, healing, protection, unity, marriage, children, fasting and more
@@ -117,8 +117,9 @@ both the 7-inch and the 10-inch tablet screenshots.
 
 ## Store settings
 
-- App or game: app. Category: Books & Reference. Price: free.
-- Contact email: required, and shown publicly on the listing.
+- App or game: app. Category: Books and Reference. Price: free.
+- Contact email: required, and shown publicly on the listing. **Still to choose.** The privacy policy
+  sends people to it.
 - Website: leave empty while vavaka.app is behind a login.
 
 ## App content
@@ -138,7 +139,7 @@ permission, an account or a third-party SDK.
 | Government, financial and health features | None |
 
 Google also requires the privacy policy inside the app, as a link or as text. The app doesn't have
-it yet, so add it before applying for production.
+it yet, so add it before the closed test.
 
 ## Getting to production
 

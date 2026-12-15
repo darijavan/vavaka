@@ -99,7 +99,7 @@ void main() {
         SharedPreferencesBookmarkStore.preferenceKey: [
           'ankizy-01',
           'fahasitranana-01',
-          'firaisankina-01',
+          'firaisankina-02',
           'maraina-01',
           'takelak-i-ahmad-01',
         ],
@@ -153,7 +153,7 @@ void main() {
   );
   shot('tablet-1-reader', tablet, '/?prayer=maraina-01');
   shot('tablet-2-prayers', tablet, '/categories/fiarovana?prayer=fiarovana-01');
-  shot('tablet-3-saved', tablet, '/favorites?prayer=firaisankina-01');
+  shot('tablet-3-saved', tablet, '/favorites?prayer=firaisankina-02');
   shot(
     'tablet-4-reader-dark',
     tablet,
