@@ -63,7 +63,20 @@ class PrayerDetailScreen extends HookWidget {
     // Whether the current or latest touch became a pinch.
     final pinched = useRef(false);
     final anchor = useMemoized(_HighlightAnchor.new);
+    final highlightFocus = useFocusNode();
     final highlightFocused = useState(false);
+    useEffect(() {
+      void update() {
+        // Not hasFocus: selecting the prayer text focuses a descendant.
+        final focused = highlightFocus.hasPrimaryFocus;
+        if (focused == highlightFocused.value) return;
+        highlightFocused.value = focused;
+        if (focused) anchor.ensureVisible?.call();
+      }
+
+      highlightFocus.addListener(update);
+      return () => highlightFocus.removeListener(update);
+    }, [highlightFocus]);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
@@ -240,18 +253,17 @@ class PrayerDetailScreen extends HookWidget {
           // prayer when it gets the focus.
           enabled: highlight?.prayerId == prayerId,
           includeFocusSemantics: false,
-          onShowFocusHighlight: (focused) {
-            highlightFocused.value = focused;
-            if (focused) anchor.ensureVisible?.call();
-          },
+          focusNode: highlightFocus,
           actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) => anchor.openMenu?.call(),
-            ),
-            // What Enter sends on the web.
-            ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-              onInvoke: (_) => anchor.openMenu?.call(),
-            ),
+            if (highlightFocused.value) ...{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) => anchor.openMenu?.call(),
+              ),
+              // What Enter sends on the web.
+              ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+                onInvoke: (_) => anchor.openMenu?.call(),
+              ),
+            },
           },
           child: Listener(
             onPointerDown: trackTouch,
@@ -543,6 +555,7 @@ class _PrayerCard extends HookWidget {
 
     anchor
       ..ensureVisible = () {
+        if (!context.mounted) return;
         if (visibleMatch() != null) return;
         _revealHighlight(context);
         anchor.remember();
@@ -866,6 +879,9 @@ class _DropCapParagraph extends HookWidget {
                               // Keeps the initial's own color.
                               style: TextStyle(
                                 backgroundColor: highlightStyle.backgroundColor,
+                                decoration: highlightStyle.decoration,
+                                decorationThickness:
+                                    highlightStyle.decorationThickness,
                               ),
                               recognizer: recognizer,
                               end: initial.length,

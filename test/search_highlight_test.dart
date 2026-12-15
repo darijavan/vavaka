@@ -224,6 +224,16 @@ void main() {
     // The focused match is on screen.
     expect(scroll.pixels, closeTo(opened, 1));
 
+    // The underline follows the focus.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(underlined(), isFalse);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await tester.pumpAndSettle();
+    expect(underlined(), isTrue);
+
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.text(Copy.clearHighlight), findsOneWidget);
@@ -315,6 +325,30 @@ void main() {
       await tester.pumpAndSettle();
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'a mouse press on the text does not scroll to the match',
+    (tester) async {
+      await search(tester, 1194, 'andininy 9 amin’ny vavaka $longPrayerId');
+      await tester.tap(find.byType(PrayerRow), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      final scroll = tester
+          .state<ScrollableState>(
+            find.descendant(of: reader, matching: find.byType(Scrollable)),
+          )
+          .position;
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(800, 400), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(scroll.pixels, 0);
+      // Nor do the keys open the menu from there.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text(Copy.clearHighlight), findsNothing);
+    },
+    variant: TargetPlatformVariant.desktop(),
   );
 
   testWidgets('a pinch resting on the highlight does not open the menu', (
