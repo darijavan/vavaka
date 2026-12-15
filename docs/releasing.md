@@ -9,15 +9,14 @@ bumps it by the Conventional Commit subjects (the squash-merged PR titles) since
 change (`feat!:`, or a `BREAKING CHANGE:` footer) bumps the major version, `feat` the minor, and
 `fix` or `perf` the patch. Other types leave it as is. Once tagging is on (below), CI's `release`
 job tags the result on every push to `main` and publishes a GitHub release with notes from the
-merged PRs. Every build (web, Android, iOS, macOS) uses the version as its version name and in
+merged PRs. Every build (Android, iOS, macOS) uses the version as its version name and in
 Settings. So the PR title decides the bump: the repository squash-merges with the PR title as the
 commit title and the PR description as its body. A line starting with `BREAKING CHANGE:` in the
-description makes a major bump. PR previews show the version their branch's own commits would give.
+description makes a major bump.
 
 The store uploads (Google Play and TestFlight) run only for pushes whose PRs change the app:
 `feat`, `fix`, `perf` or a breaking change. A push whose PRs are all `docs`, `ci`, `chore`,
-`refactor`, `test` or `style` ships nothing to the stores, though the web still deploys. To ship
-such a change to the stores anyway, title its PR `fix:` or `perf:`. CI judges the commits since the
+`refactor`, `test` or `style` ships nothing to the stores. To ship such a change anyway, title its PR `fix:` or `perf:`. CI judges the commits since the
 last one it shipped, which the `shipped` branch marks. So a change whose tests or `release` job
 were cancelled or failed still ships with the next push. An upload job that fails doesn't get that
 second chance: use "Re-run failed jobs" on it ("Re-run all jobs" would find nothing left to ship).
@@ -44,7 +43,7 @@ Build numbers are the current Unix time, so they always increase.
 
 | Platform | Destination | How | Automatic? |
 |---|---|---|---|
-| Web | Cloudflare Pages (vavaka.app) | CI `deploy-web` job | Every push to `main`, plus a preview for each PR |
+| Web | Cloudflare Pages (vavaka.app) | [darijavan/vavaka-web](https://github.com/darijavan/vavaka-web) | See that repository |
 | Android | Google Play | `scripts/play.sh` | CI `upload-play` job uploads each push to `main` that changes the app to internal testing, once enabled |
 | iOS, macOS | TestFlight (App Store Connect) | `scripts/testflight.sh` | CI `upload-testflight` job uploads each push to `main` that changes the app, once enabled |
 | Windows, Linux | None yet | n/a | n/a |
@@ -205,13 +204,12 @@ The development certificate expires after a year. Export the renewed one and upd
 export ever fails for lack of a Mac Installer Distribution certificate, export that identity too
 and import it alongside the development one in the job.
 
-## Web: Cloudflare Pages
+## Web: vavaka.app
 
-CI's `deploy-web` job builds `flutter build web --release --wasm --no-web-resources-cdn` and deploys
-it to the Cloudflare Pages project `vavaka`. Pushes to `main` go to vavaka.app, and each pull request
-from this repo goes to `pr-<number>.vavaka.pages.dev`. All of it sits behind the "Vavaka"
-Cloudflare Access application while the app is in review. The job uses the
-`CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID` variable.
+The website is a separate Next.js app in [darijavan/vavaka-web](https://github.com/darijavan/vavaka-web),
+whose CI deploys it to the Cloudflare Pages project `vavaka`. It reads the prayers in `data/` from this
+repository, pinned as a submodule, so a changed prayer reaches the site once that submodule is
+updated there (Dependabot opens the pull request).
 
 ## Windows and Linux
 

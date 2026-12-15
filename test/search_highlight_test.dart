@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -436,10 +435,7 @@ void main() {
       Future<void> check() async {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        // Needs a screenshot, which browser tests can't take.
-        if (!kIsWeb) {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-        }
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
       }
 
       await search(tester, 390, 'amin’ny vavaka maraina-01');

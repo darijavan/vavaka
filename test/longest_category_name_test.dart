@@ -1,5 +1,5 @@
 // Its own file: the real font it loads stays loaded for the whole isolate.
-@TestOn('vm') // Reads the font files.
+// Reads the font files.
 library;
 
 import 'dart:io';

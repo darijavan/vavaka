@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +16,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(rootBundle.clear);
 
-  // Desktop browsers report a desktop platform, with denser defaults.
   final platforms = TargetPlatformVariant({
     TargetPlatform.android,
     TargetPlatform.macOS,
@@ -61,11 +59,7 @@ void main() {
               meetsGuideline(labeledTapTargetGuideline),
             );
             await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-            // Needs a screenshot, which browser tests can't take; colours don't
-            // depend on the renderer, so the native run covers it.
-            if (!kIsWeb) {
-              await expectLater(tester, meetsGuideline(textContrastGuideline));
-            }
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
             semantics.dispose();
           },
           variant: platforms,
@@ -101,7 +95,6 @@ void main() {
           }
           semantics.dispose();
         },
-        skip: kIsWeb, // Needs a screenshot, like the contrast check above.
       );
     }
   }
@@ -125,9 +118,7 @@ void main() {
 
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        if (!kIsWeb) {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-        }
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
         semantics.dispose();
       },
       variant: platforms,
@@ -150,11 +141,7 @@ void main() {
 
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    // Needs a screenshot, which browser tests can't take; colours don't
-    // depend on the renderer, so the native run covers it.
-    if (!kIsWeb) {
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
   }, variant: platforms);
 }

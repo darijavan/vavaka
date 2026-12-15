@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vavaka/app.dart';
@@ -18,10 +17,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final row = find.text(Copy.privacyPolicy);
-    if (kIsWeb) {
-      expect(row, findsNothing);
-      return;
-    }
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
     await tester.tap(row);

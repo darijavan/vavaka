@@ -148,19 +148,15 @@ class SettingsScreen extends HookWidget {
                   color: colors.surface,
                   child: Column(
                     children: [
-                      // The policy covers the installed apps: a website's
-                      // host also sees its visitors' requests.
-                      if (!kIsWeb) ...[
-                        ListTile(
-                          title: Text(Copy.privacyPolicy, style: rowStyle),
-                          trailing: Icon(
-                            Icons.chevron_right,
-                            color: colors.textSecondary,
-                          ),
-                          onTap: () => context.go('/settings/privacy'),
+                      ListTile(
+                        title: Text(Copy.privacyPolicy, style: rowStyle),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: colors.textSecondary,
                         ),
-                        const Divider(height: 1, indent: 8, endIndent: 8),
-                      ],
+                        onTap: () => context.go('/settings/privacy'),
+                      ),
+                      const Divider(height: 1, indent: 8, endIndent: 8),
                       ListTile(
                         title: Text('Dikan-teny', style: rowStyle),
                         trailing: Text(
