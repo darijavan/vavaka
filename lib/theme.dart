@@ -163,6 +163,17 @@ ThemeData buildVavakaTheme(Brightness brightness) {
       toolbarHeight: 52,
       shape: Border(bottom: BorderSide(color: colors.border, width: 0.5)),
     ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colors.surface,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.black.withValues(alpha: 0.12),
+      elevation: 3,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: colors.divider),
+      ),
+      menuPadding: EdgeInsets.zero,
+    ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStatePropertyAll(colors.background),
       trackColor: WidgetStateProperty.resolveWith(

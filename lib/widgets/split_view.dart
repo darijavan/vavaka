@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme.dart';
+import 'search_highlight.dart';
 import 'vavaka_tab_bar.dart';
 
 const _splitViewWidth = 720.0;
@@ -87,10 +88,14 @@ class PrayerSelection extends InheritedNotifier<ValueNotifier<String?>> {
     super.key,
     required super.notifier,
     required this.enabled,
+    required this.searchHighlight,
     required super.child,
   });
 
   final bool enabled;
+
+  /// What the reader highlights, whichever way it is opened.
+  final ValueNotifier<SearchHighlight?> searchHighlight;
 
   static ValueNotifier<String?>? maybeOf(BuildContext context) {
     final selection = context
@@ -106,7 +111,14 @@ class PrayerSelection extends InheritedNotifier<ValueNotifier<String?>> {
 bool isInMasterPane(BuildContext context) =>
     PrayerSelection.maybeOf(context) != null;
 
-void openPrayer(BuildContext context, String prayerId) {
+/// Opens a prayer, highlighting the search [query] it was found with, if any.
+void openPrayer(BuildContext context, String prayerId, {String query = ''}) {
+  context
+      .getInheritedWidgetOfExactType<PrayerSelection>()
+      ?.searchHighlight
+      .value = query.isEmpty
+      ? null
+      : SearchHighlight(prayerId: prayerId, query: query);
   final selection = PrayerSelection.maybeOf(context);
   if (selection != null) {
     selection.value = prayerId;
@@ -121,6 +133,7 @@ class AdaptiveShell extends HookWidget {
     required this.shell,
     required this.location,
     required this.selection,
+    required this.searchHighlight,
     required this.readerBuilder,
     this.initialMasterPaneWidth,
   });
@@ -132,6 +145,7 @@ class AdaptiveShell extends HookWidget {
 
   /// The prayer open in the reader pane, if any.
   final ValueNotifier<String?> selection;
+  final ValueNotifier<SearchHighlight?> searchHighlight;
   final Widget Function(String prayerId, bool embedded, VoidCallback onBack)
   readerBuilder;
 
@@ -242,6 +256,7 @@ class AdaptiveShell extends HookWidget {
                       child: PrayerSelection(
                         notifier: selection,
                         enabled: inPane,
+                        searchHighlight: searchHighlight,
                         child: Scaffold(
                           extendBody: true,
                           body: shell,

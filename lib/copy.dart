@@ -9,6 +9,7 @@ abstract final class Copy {
   static const searchPrayers = 'Hikaroka vavaka';
   static const searchPrompt = 'Soraty ny teny tadiavina.';
   static const noResults = 'Tsy nisy vavaka hita.';
+  static const clearHighlight = 'Esory ny fanasongadinana';
   static const favoritesEmpty = 'Tsindrio ny kintana mba hitahiry vavaka eto.';
   static const bookmark = 'Tahirizo';
   static const removeBookmark = 'Esory amin’ny tiana';
