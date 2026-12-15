@@ -52,7 +52,10 @@ class VavakaAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final branded = title is BrandLockup;
+    // Only a centered brand needs room balanced around it; the wide list
+    // pane starts its title at the edge instead.
+    final branded =
+        title is BrandLockup && (theme.appBarTheme.centerTitle ?? true);
     final padding = MediaQuery.paddingOf(context);
     final width = MediaQuery.sizeOf(context).width - padding.horizontal;
     // Reserve matching space for the reader's two actions and back label.
