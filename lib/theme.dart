@@ -85,9 +85,31 @@ class VavakaColors extends ThemeExtension<VavakaColors> {
   @override
   VavakaColors copyWith() => this;
 
+  /// Blends every color, so they all fade with the rest of the theme.
   @override
-  VavakaColors lerp(VavakaColors? other, double t) =>
-      t < 0.5 || other == null ? this : other;
+  VavakaColors lerp(VavakaColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return VavakaColors(
+      background: mix(background, other.background),
+      surface: mix(surface, other.surface),
+      surfaceRaised: mix(surfaceRaised, other.surfaceRaised),
+      text: mix(text, other.text),
+      readerText: mix(readerText, other.readerText),
+      textSecondary: mix(textSecondary, other.textSecondary),
+      textMuted: mix(textMuted, other.textMuted),
+      accent: mix(accent, other.accent),
+      accentText: mix(accentText, other.accentText),
+      divider: mix(divider, other.divider),
+      dividerStrong: mix(dividerStrong, other.dividerStrong),
+      border: mix(border, other.border),
+      tabSelected: mix(tabSelected, other.tabSelected),
+      tabSelectedBackground: mix(
+        tabSelectedBackground,
+        other.tabSelectedBackground,
+      ),
+    );
+  }
 }
 
 const readingFont = 'Spectral';
