@@ -135,8 +135,9 @@ class MyApp extends HookWidget {
       () => GoRouter(
         initialLocation: initialLocation,
         overridePlatformDefaultLocation: true,
-        // The address opens a prayer on the first load; after that the open prayer decides it, since tabs come back
-        // with the address they were left at.
+        // The address opens a prayer on the first load; after that the open
+        // prayer decides it, since tabs come back with the address they were
+        // left at.
         redirect: (context, state) {
           final uri = state.uri;
           final firstLoad = !addressRead.value;

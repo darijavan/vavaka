@@ -1,7 +1,4 @@
 // Its own file: the real font it loads stays loaded for the whole isolate.
-// Reads the font files.
-library;
-
 import 'dart:io';
 
 import 'package:flutter/rendering.dart';
