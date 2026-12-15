@@ -57,7 +57,7 @@ class PrayerRow extends StatelessWidget {
                       prefix: prayer.label,
                       text: prayer.title,
                       query: highlight,
-                      maxLines: 2,
+                      maxLines: 3,
                       style: VavakaText.rowTitle.copyWith(color: colors.text),
                     ),
                     const SizedBox(height: 6),
@@ -65,7 +65,7 @@ class PrayerRow extends StatelessWidget {
                       meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: VavakaText.caption.copyWith(
+                      style: VavakaText.footnote.copyWith(
                         color: colors.textSecondary,
                       ),
                     ),
