@@ -132,6 +132,65 @@ void main() {
     expect(findHighlights(tester, reader), isNotEmpty);
   });
 
+  testWidgets('resizing the text keeps the match in place', (tester) async {
+    await search(tester, 390, 'andininy 9 amin’ny vavaka $longPrayerId');
+    await tester.tap(find.byType(PrayerRow));
+    await tester.pumpAndSettle();
+    double top() => findHighlights(tester, reader).first.$2.top;
+    final before = top();
+
+    for (final button in [
+      Copy.increaseTextSize,
+      Copy.increaseTextSize,
+      Copy.decreaseTextSize,
+    ]) {
+      await tester.tap(find.byTooltip(button));
+      // Every frame of the animation, not only the last.
+      for (var frame = 0; frame < 12; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(top(), closeTo(before, 12));
+      }
+    }
+
+    final still = await tester.startGesture(
+      const Offset(150, 500),
+      pointer: 21,
+    );
+    final moving = await tester.startGesture(
+      const Offset(250, 500),
+      pointer: 22,
+    );
+    await tester.pump();
+    for (var step = 0; step < 4; step++) {
+      await moving.moveBy(const Offset(10, 0));
+      await tester.pump();
+      expect(top(), closeTo(before, 12));
+    }
+    expect(top(), closeTo(before, 12));
+    await moving.up();
+    await still.up();
+    await tester.pumpAndSettle();
+    expect(top(), closeTo(before, 12));
+  });
+
+  testWidgets('resizing away from the matches does not scroll to them', (
+    tester,
+  ) async {
+    await search(tester, 390, 'andininy 9 amin’ny vavaka $longPrayerId');
+    await tester.tap(find.byType(PrayerRow));
+    await tester.pumpAndSettle();
+    final scroll = tester
+        .state<ScrollableState>(
+          find.descendant(of: reader, matching: find.byType(Scrollable)),
+        )
+        .position;
+    scroll.jumpTo(100);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(Copy.increaseTextSize));
+    await tester.pumpAndSettle();
+    expect(scroll.pixels, 100);
+  });
+
   testWidgets('a pinch resting on the highlight does not open the menu', (
     tester,
   ) async {

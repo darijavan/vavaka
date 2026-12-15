@@ -62,6 +62,7 @@ class PrayerDetailScreen extends HookWidget {
     final pinch = useState<({double span, double fontSize})?>(null);
     // Whether the current or latest touch became a pinch.
     final pinched = useRef(false);
+    final anchor = useMemoized(_HighlightAnchor.new);
     final isSharing = useState(false);
     final future = useMemoized(() => repository.findPrayerById(prayerId), [
       repository,
@@ -165,6 +166,7 @@ class PrayerDetailScreen extends HookWidget {
       fontSize: size,
       highlight: highlight?.prayerId == prayerId ? highlight : null,
       pinched: pinched,
+      anchor: anchor,
       onClearHighlight: () => searchHighlight?.value = null,
     );
 
@@ -231,9 +233,12 @@ class PrayerDetailScreen extends HookWidget {
           onPointerUp: endTouch,
           onPointerCancel: endTouch,
           child: ListView(
-            physics: pinch.value == null
-                ? null
-                : const NeverScrollableScrollPhysics(),
+            physics: _AnchoredScrollPhysics(
+              anchor,
+              parent: pinch.value == null
+                  ? null
+                  : const NeverScrollableScrollPhysics(),
+            ),
             padding: EdgeInsets.fromLTRB(
               inset + MediaQuery.paddingOf(context).left,
               MediaQuery.paddingOf(context).top + (embedded ? 48 : 16),
@@ -314,11 +319,13 @@ PopupMenuItem<void> _menuItem(
   ),
 );
 
-/// Scrolls the first text that responds to [recognizer] into view.
-void _revealHighlight(BuildContext context, GestureRecognizer recognizer) {
-  (RenderParagraph, Rect)? match;
+/// Where each text that responds to [recognizer] is, in reading order.
+List<(RenderParagraph, Rect)> _findHighlights(
+  RenderObject root,
+  GestureRecognizer recognizer,
+) {
+  final matches = <(RenderParagraph, Rect)>[];
   void visit(RenderObject node) {
-    if (match != null) return;
     if (node is RenderParagraph) {
       var offset = 0;
       node.text.visitChildren((span) {
@@ -328,8 +335,7 @@ void _revealHighlight(BuildContext context, GestureRecognizer recognizer) {
           final boxes = node.getBoxesForSelection(
             TextSelection(baseOffset: offset, extentOffset: end),
           );
-          if (boxes.isNotEmpty) match = (node, boxes.first.toRect());
-          return false;
+          if (boxes.isNotEmpty) matches.add((node, boxes.first.toRect()));
         }
         offset = end;
         return true;
@@ -338,17 +344,88 @@ void _revealHighlight(BuildContext context, GestureRecognizer recognizer) {
     node.visitChildren(visit);
   }
 
-  visit(context.findRenderObject()!);
-  if (match case (final paragraph, final rect)) {
-    final position = Scrollable.of(context).position;
-    // A third of the way down, clear of the app bar and the font-size bar.
-    final target = RenderAbstractViewport.of(
-      paragraph,
-    ).getOffsetToReveal(paragraph, 0.3, rect: rect).offset;
-    position.jumpTo(
-      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+  visit(root);
+  return matches;
+}
+
+/// Remembers where the matches are in the prayer, so the one being read can
+/// stay in place when the text is resized.
+class _HighlightAnchor {
+  /// Measures the top of every match within the prayer.
+  List<double> Function()? measure;
+  List<double> _tops = const [];
+
+  void remember() => _tops = measure?.call() ?? const [];
+
+  /// How far the match nearest the reading position has moved since the last
+  /// layout: 0 when none was on screen.
+  double takeShift(ScrollMetrics old) {
+    final before = _tops;
+    remember();
+    if (before.length != _tops.length) return 0;
+    final reading = old.viewportDimension * _highlightAlignment;
+    double? nearest;
+    var shift = 0.0;
+    for (final (index, top) in before.indexed) {
+      final y = top - old.pixels;
+      if (y < 0 || y >= old.viewportDimension) continue;
+      final distance = (y - reading).abs();
+      if (nearest != null && distance >= nearest) continue;
+      nearest = distance;
+      shift = _tops[index] - top;
+    }
+    return shift;
+  }
+}
+
+/// Corrects the offset during layout, so the match doesn't jump for a frame.
+class _AnchoredScrollPhysics extends ScrollPhysics {
+  const _AnchoredScrollPhysics(this.anchor, {super.parent});
+
+  final _HighlightAnchor anchor;
+
+  @override
+  _AnchoredScrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _AnchoredScrollPhysics(anchor, parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({
+    required ScrollMetrics oldPosition,
+    required ScrollMetrics newPosition,
+    required bool isScrolling,
+    required double velocity,
+  }) {
+    final shift = anchor.takeShift(oldPosition);
+    if (shift == 0 || oldPosition.outOfRange) {
+      return super.adjustPositionForNewDimensions(
+        oldPosition: oldPosition,
+        newPosition: newPosition,
+        isScrolling: isScrolling,
+        velocity: velocity,
+      );
+    }
+    return (newPosition.pixels + shift).clamp(
+      newPosition.minScrollExtent,
+      newPosition.maxScrollExtent,
     );
   }
+}
+
+/// A third of the way down, clear of the app bar and the font-size bar.
+const _highlightAlignment = 0.3;
+
+/// Scrolls the first match into view.
+void _revealHighlight(BuildContext context, GestureRecognizer recognizer) {
+  final matches = _findHighlights(context.findRenderObject()!, recognizer);
+  if (matches.isEmpty) return;
+  final (paragraph, rect) = matches.first;
+  final position = Scrollable.of(context).position;
+  final target = RenderAbstractViewport.of(
+    paragraph,
+  ).getOffsetToReveal(paragraph, _highlightAlignment, rect: rect).offset;
+  position.jumpTo(
+    target.clamp(position.minScrollExtent, position.maxScrollExtent),
+  );
 }
 
 class _PrayerCard extends HookWidget {
@@ -357,6 +434,7 @@ class _PrayerCard extends HookWidget {
     required this.fontSize,
     required this.highlight,
     required this.pinched,
+    required this.anchor,
     required this.onClearHighlight,
   });
 
@@ -366,6 +444,7 @@ class _PrayerCard extends HookWidget {
 
   /// Whether the latest touch was a pinch, which is not a tap on a match.
   final ObjectRef<bool> pinched;
+  final _HighlightAnchor anchor;
   final VoidCallback onClearHighlight;
 
   @override
@@ -408,10 +487,20 @@ class _PrayerCard extends HookWidget {
         if (position != null && pinched.value) return;
         showHighlightMenu(position);
       };
+    anchor.measure = () {
+      if (!context.mounted) return const [];
+      final card = context.findRenderObject()!;
+      return [
+        for (final (paragraph, rect) in _findHighlights(card, tap))
+          paragraph.localToGlobal(rect.topLeft, ancestor: card).dy,
+      ];
+    };
     useEffect(() {
       if (highlight == null) return null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) _revealHighlight(context, tap);
+        if (!context.mounted) return;
+        _revealHighlight(context, tap);
+        anchor.remember();
       });
       return null;
     }, [highlight]);
