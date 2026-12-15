@@ -95,6 +95,8 @@ App ID: `com.darijavan.vavaka`. Release builds are signed with the upload key na
    needs: privacy policy URL, data safety form, content rating, target audience, ads declaration,
    and the store listing (description, 512×512 icon, 1024×500 feature graphic, phone screenshots).
    Wider tracks require all of them.
+   The texts, images and form answers are in [store/play](../store/play/README.md), and the
+   privacy policy is [PRIVACY.md](../PRIVACY.md).
 7. **Service account for uploads.**
    1. In the [Google Cloud console](https://console.cloud.google.com), pick or create a project.
       Enable the **Google Play Android Developer API** for it.
