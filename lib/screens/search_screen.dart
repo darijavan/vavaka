@@ -41,15 +41,20 @@ class SearchScreen extends HookWidget {
       return timer.cancel;
     }, [query.value]);
     final focusNode = useFocusNode();
+    // Browsers may only open the keyboard right after a tap, and desktops have
+    // none to wait for.
+    final autofocus = kIsWeb || isDesktop;
     // The keyboard resizes the whole app on every frame it slides in, so it
     // waits for the page transition, or both stutter.
     useEffect(() {
-      if (kIsWeb) return null;
+      if (autofocus) return null;
       Animation<double>? transition;
       void focusWhenShown(AnimationStatus status) {
         if (!status.isCompleted) return;
         transition?.removeStatusListener(focusWhenShown);
-        focusNode.requestFocus();
+        // Unless a reminder has opened a prayer over the app meanwhile.
+        final shell = Navigator.of(context).context;
+        if (ModalRoute.isCurrentOf(shell) ?? true) focusNode.requestFocus();
       }
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -59,7 +64,7 @@ class SearchScreen extends HookWidget {
         focusWhenShown(transition?.status ?? AnimationStatus.completed);
       });
       return () => transition?.removeStatusListener(focusWhenShown);
-    }, [focusNode]);
+    }, [focusNode, autofocus]);
     final colors = VavakaColors.of(context);
 
     return Scaffold(
@@ -78,8 +83,7 @@ class SearchScreen extends HookWidget {
             ),
             child: TextField(
               focusNode: focusNode,
-              // Browsers may only open the keyboard right after a tap.
-              autofocus: kIsWeb,
+              autofocus: autofocus,
               style: VavakaText.callout.copyWith(color: colors.text),
               decoration: InputDecoration(
                 hintText: Copy.searchPrayers,
