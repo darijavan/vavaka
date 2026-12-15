@@ -51,7 +51,7 @@ void main() {
     expect(address().toString(), '/?prayer=ankizy-01');
     expect(find.byType(PrayerDetailScreen), findsOneWidget);
 
-    // A reload reopens it.
+    // Starting at that location reopens it.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       MyApp(

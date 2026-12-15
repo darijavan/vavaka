@@ -109,7 +109,7 @@ void main() {
     expect(paragraphText().style?.fontSize, 20);
   });
 
-  testWidgets('a pushed reader puts its path in the address bar', (
+  testWidgets('a pushed reader puts its path in the location', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
