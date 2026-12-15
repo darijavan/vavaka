@@ -17,6 +17,7 @@ import '../theme.dart';
 import '../widgets/error_message.dart';
 import '../widgets/frosted_surface.dart';
 import '../widgets/prayer_row.dart';
+import '../widgets/reader_font_picker.dart';
 import '../widgets/search_highlight.dart';
 import '../widgets/vavaka_app_bar.dart';
 
@@ -1019,29 +1020,7 @@ class _TextOptionsPanelState extends State<_TextOptionsPanel> {
                 ],
               ),
               const SizedBox(height: 8),
-              SegmentedButton<ReaderFont>(
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  foregroundColor: colors.text,
-                  selectedForegroundColor: colors.background,
-                  selectedBackgroundColor: colors.accentText,
-                  side: BorderSide(color: colors.dividerStrong),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-                segments: [
-                  for (final font in ReaderFont.values)
-                    ButtonSegment(
-                      value: font,
-                      label: Text(
-                        font.label,
-                        style: TextStyle(fontFamily: font.family, fontSize: 16),
-                      ),
-                    ),
-                ],
-                selected: {widget.readerFont.value!},
-                onSelectionChanged: (fonts) =>
-                    widget.readerFont.choose(fonts.single),
-              ),
+              ReaderFontPicker(widget.readerFont),
             ],
           );
         },

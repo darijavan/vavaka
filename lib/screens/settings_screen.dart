@@ -7,6 +7,7 @@ import '../copy.dart';
 import '../data/font_size_store.dart';
 import '../data/reader_font.dart';
 import '../theme.dart';
+import '../widgets/reader_font_picker.dart';
 import '../widgets/section_label.dart';
 import '../widgets/vavaka_app_bar.dart';
 
@@ -115,6 +116,10 @@ class SettingsScreen extends HookWidget {
                           fontSize.value = value;
                           fontSizeStore.saveFontSize(value);
                         },
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        child: ReaderFontPicker(readerFont),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),

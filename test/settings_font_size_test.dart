@@ -60,5 +60,14 @@ void main() {
       find.text(store.savedValues.last.round().toString()),
       findsOneWidget,
     );
+
+    await tester.tap(find.text(ReaderFont.serif.label));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(preview).style?.fontFamily, readingFont);
+    final preferences = await SharedPreferences.getInstance();
+    expect(
+      preferences.getString(ReaderFontChoice.preferenceKey),
+      ReaderFont.serif.name,
+    );
   });
 }

@@ -103,7 +103,7 @@ The data in this repo feeds a Flutter app with the following planned screens:
 - **CategoryDetail** — prayer list within a category
 - **PrayerDetail** — reader with a floating Aa button for the font size and font (serif or sans serif), share, and bookmark
 - **Search** — local full-text search across all prayers
-- **Settings** — theme (follow the device, light or dark) and the reader's font size, persisted via SharedPreferences
+- **Settings** — theme (follow the device, light or dark) and the reader's font size and font, persisted via SharedPreferences
 
 State management: Riverpod or Provider. Navigation: go_router.
 This context is useful when deciding how to structure the JSON schema.
