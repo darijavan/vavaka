@@ -68,8 +68,8 @@ abstract final class Copy {
   static const privacyIntro =
       'Ity politika ity dia momba ny Vavaka apetraka amin’ny fitaovanao. '
       'Tsy manangona, tsy mandray, tsy mivarotra ary tsy mizara angona momba '
-      'anao ny mpamorona azy. Tsy misy kaonty, tsy misy dokam-barotra ary tsy '
-      'misy fanaraha-maso ny fampiasana.';
+      'anao ny mpamorona azy (darijavan). Tsy misy kaonty, tsy misy '
+      'dokam-barotra ary tsy misy fanaraha-maso ny fampiasana.';
   static const privacySections = [
     (
       'Ny angona voatahiry',
@@ -82,7 +82,10 @@ abstract final class Copy {
           'mety hadika any amin’ny kaontinao manokana, toy ny Google na '
           'iCloud, ny angon’ny Vavaka. Tsy afaka mijery izany ny mpamorona.\n\n'
           'Rehefa mizara vavaka ianao, dia alefa any amin’ny app nofidinao ny '
-          'lahatsorany. Ny politikan’io app io no mihatra avy eo.',
+          'lahatsorany. Ny politikan’io app io no mihatra avy eo.\n\n'
+          'Raha mampiasa Vavaka amin’ny Apple Watch ianao, dia mifampita '
+          'mivantana amin’ny iPhone izy: ny vavaka tianao, ny novakinao farany '
+          'ary ny fampahatsiahivana.',
     ),
     (
       'Fampahatsiahivana',
@@ -92,17 +95,21 @@ abstract final class Copy {
     (
       'Famafana ny angona',
       'Azonao esorina ao amin’ny Vavaka ny vavaka tiana sy ny '
-          'fampahatsiahivana. Raha hamafa ny angona rehetra ianao, dia esory '
-          'amin’ny fitaovanao ny Vavaka. Ny dika tahiry, raha misy, dia '
-          'fafana ao amin’ny kaontinao.',
+          'fampahatsiahivana. Raha te hamafa ny angona rehetra amin’ny '
+          'finday na takelaka ianao, dia esory ny Vavaka. Amin’ny Android, '
+          'azonao fafana ao amin’ny fikiran’ny fitaovana koa ny angony. Raha '
+          'misy dika tahiry, dia fafao ao amin’ny kaontinao izany.',
     ),
     (
       'Fanontaniana',
-      'Raha misy fanontaniana, dia manorata ao amin’ny '
-          'https://github.com/darijavan/vavaka/issues. Hitan’ny rehetra ny '
-          'hafatra ao, ka aza asiana mombamomba anao manokana.\n\n'
-          'Ny politika feno, amin’ny teny anglisy sy frantsay: '
-          'https://github.com/darijavan/vavaka/blob/main/PRIVACY.md',
+      'Raha misy fanontaniana, dia manorata any amin’ny mailaka hita ao '
+          'amin’ny pejin’ny Vavaka ao amin’ny Google Play, na ao amin’ity '
+          'pejy ity (hitan’ny rehetra ny hafatra ao, ka aza asiana ny '
+          'mombamomba anao):\n'
+          'https://github.com/darijavan/vavaka/issues\n\n'
+          'Ny politika feno, amin’ny teny anglisy sy frantsay:\n'
+          'https://github.com/darijavan/vavaka/blob/main/PRIVACY.md\n\n'
+          'Fanavaozana farany: 15 Desambra 2026',
     ),
   ];
 }
