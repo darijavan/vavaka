@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart'
@@ -15,10 +14,9 @@ import '../data/prayer_sharer.dart';
 import '../data/reader_font.dart';
 import '../theme.dart';
 import '../widgets/error_message.dart';
-import '../widgets/frosted_surface.dart';
 import '../widgets/prayer_row.dart';
-import '../widgets/reader_font_picker.dart';
 import '../widgets/search_highlight.dart';
+import '../widgets/text_options.dart';
 import '../widgets/vavaka_app_bar.dart';
 
 class PrayerDetailScreen extends HookWidget {
@@ -199,10 +197,16 @@ class PrayerDetailScreen extends HookWidget {
 
     return VavakaScaffold(
       appBar: VavakaAppBar(
-        leading: embedded
-            ? null
+        title: embedded
+            ? Text(
+                categoryName == null ? '' : 'Sokajy: $categoryName',
+                style: VavakaText.barLabel.copyWith(
+                  color: colors.textSecondary,
+                ),
+              )
             : BackAction(
                 label: categoryName,
+                maxLines: 2,
                 onPressed:
                     onBack ??
                     (() => context.canPop()
@@ -213,36 +217,28 @@ class PrayerDetailScreen extends HookWidget {
                                 : '/categories/${prayer.category}',
                           )),
               ),
-        title: embedded
-            ? Text(
-                categoryName == null ? '' : 'Sokajy: $categoryName',
-                style: VavakaText.action.copyWith(color: colors.textSecondary),
-              )
-            : const BrandLockup(),
         actions: [
           if (prayer != null ||
               snapshot.connectionState != ConnectionState.done)
             BookmarkStar(
               bookmarks: bookmarks,
               prayerId: prayerId,
-              size: navigationIconSize(context, 24),
+              size: navigationIconSize(context, appBarIconSize),
             ),
-          PopupMenuButton<void>(
-            tooltip: Copy.moreOptions,
-            enabled: prayer != null,
-            icon: Icon(Icons.more_vert, size: navigationIconSize(context, 24)),
-            position: PopupMenuPosition.under,
-            offset: const Offset(0, 12),
-            clipBehavior: Clip.antiAlias,
-            constraints: const BoxConstraints(minWidth: 144),
-            itemBuilder: (context) => [
-              _menuItem(
-                colors,
-                icon: Icons.share_outlined,
-                label: 'Zarao',
-                onTap: isSharing.value ? null : () => share(prayer!),
-              ),
-            ],
+          IconButton(
+            tooltip: 'Zarao',
+            onPressed: prayer == null || isSharing.value
+                ? null
+                : () => share(prayer),
+            icon: Icon(
+              Icons.ios_share,
+              size: navigationIconSize(context, appBarIconSize),
+            ),
+          ),
+          TextOptionsButton(
+            fontSize: fontSize,
+            onResize: canResize ? changeFontSize : null,
+            readerFont: readerFont,
           ),
         ],
       ),
@@ -308,31 +304,6 @@ class PrayerDetailScreen extends HookWidget {
           ),
         ),
       },
-      bottomNavigationBar: SafeArea(
-        top: false,
-        left: false,
-        right: false,
-        // Side insets are added to the margin, matching the prayer text above.
-        minimum: EdgeInsets.fromLTRB(
-          inset + MediaQuery.paddingOf(context).left,
-          0,
-          inset + MediaQuery.paddingOf(context).right,
-          20,
-        ),
-        // Only the button takes touches; the prayer scrolls beside it.
-        child: Align(
-          alignment: AlignmentDirectional.bottomEnd,
-          heightFactor: 1,
-          child: _TextOptionsButton(
-            enabled: canResize,
-            panel: _TextOptionsPanel(
-              fontSize: fontSize,
-              onResize: changeFontSize,
-              readerFont: readerFont,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -473,7 +444,7 @@ class _AnchoredScrollPhysics extends ScrollPhysics {
   }
 }
 
-/// A third of the way down, clear of the app bar and the text options button.
+/// A third of the way down, clear of the app bar.
 const _highlightAlignment = 0.3;
 
 /// Scrolls the first match into view.
@@ -932,141 +903,5 @@ class _PrayerSelectionDelegate extends StaticSelectionContainerDelegate {
     return passages.isEmpty
         ? null
         : SelectedContent(plainText: passages.join(separator));
-  }
-}
-
-/// The text options, over the [_TextOptionsButton] that opens them. They stay
-/// open while the prayer behind changes; a tap outside closes them.
-class _TextOptionsPanel extends PopupMenuEntry<void> {
-  const _TextOptionsPanel({
-    required this.fontSize,
-    required this.onResize,
-    required this.readerFont,
-  });
-
-  final ValueListenable<double?> fontSize;
-  final ValueChanged<double> onResize;
-  final ReaderFontChoice readerFont;
-
-  /// Only places the menu around an initial value, which this one lacks.
-  @override
-  double get height => kMinInteractiveDimension;
-
-  @override
-  bool represents(void value) => false;
-
-  @override
-  State<_TextOptionsPanel> createState() => _TextOptionsPanelState();
-}
-
-class _TextOptionsPanelState extends State<_TextOptionsPanel> {
-  static const _step = 2.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = VavakaColors.of(context);
-    Widget sizeButton(
-      String label,
-      String tooltip,
-      double delta,
-      bool enabled,
-    ) => IconButton(
-      tooltip: tooltip,
-      onPressed: enabled ? () => widget.onResize(delta) : null,
-      icon: Text(
-        label,
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: enabled ? colors.text : colors.textSecondary,
-        ),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.all(12),
-      child: ListenableBuilder(
-        listenable: Listenable.merge([widget.fontSize, widget.readerFont]),
-        builder: (context, _) {
-          final size = widget.fontSize.value!;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  sizeButton(
-                    'A−',
-                    Copy.decreaseTextSize,
-                    -_step,
-                    size > FontSizeStore.minimumFontSize,
-                  ),
-                  Text(
-                    size.round().toString(),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: colors.text,
-                    ),
-                  ),
-                  sizeButton(
-                    'A+',
-                    Copy.increaseTextSize,
-                    _step,
-                    size < FontSizeStore.maximumFontSize,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ReaderFontPicker(widget.readerFont),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Floats over the end of the page and expands into the [_TextOptionsPanel].
-class _TextOptionsButton extends StatelessWidget {
-  const _TextOptionsButton({required this.enabled, required this.panel});
-
-  final bool enabled;
-  final _TextOptionsPanel panel;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = VavakaColors.of(context);
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    return FrostedSurface(
-      tint: colors.surfaceRaised,
-      tintOpacity: isLight ? 0.86 : 0.80,
-      borderRadius: const BorderRadius.all(Radius.circular(28)),
-      child: SizedBox.square(
-        dimension: 56,
-        child: PopupMenuButton<void>(
-          tooltip: Copy.textOptions,
-          enabled: enabled,
-          clipBehavior: Clip.antiAlias,
-          constraints: const BoxConstraints(minWidth: 248, maxWidth: 320),
-          icon: Text(
-            'Aa',
-            textScaler: MediaQuery.textScalerOf(
-              context,
-            ).clamp(maxScaleFactor: 1.4),
-            style: TextStyle(
-              fontFamily: readingFont,
-              fontSize: 22,
-              height: 1,
-              fontWeight: FontWeight.w600,
-              color: enabled ? colors.text : colors.textSecondary,
-            ),
-          ),
-          itemBuilder: (context) => [panel],
-        ),
-      ),
-    );
   }
 }

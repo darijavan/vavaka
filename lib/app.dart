@@ -269,8 +269,7 @@ class MyApp extends HookWidget {
               ),
             ],
           ),
-          // Outside the shell: the reader replaces the tab bar with its own
-          // button for the text options.
+          // Outside the shell: the reader has no tab bar.
           GoRoute(
             path: '/prayers/:id',
             builder: (context, state) => SingleDisplayPane(

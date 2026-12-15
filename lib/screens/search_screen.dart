@@ -70,6 +70,7 @@ class SearchScreen extends HookWidget {
     return Scaffold(
       appBar: VavakaAppBar(
         leading: BackAction(onPressed: () => Navigator.maybePop(context)),
+        title: const PageTitle(Copy.searchPrayers),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

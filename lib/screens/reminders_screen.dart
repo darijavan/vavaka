@@ -51,7 +51,7 @@ class RemindersScreen extends HookWidget {
     final addButton = _AddReminderButton(onPressed: edit);
 
     return VavakaScaffold(
-      appBar: const VavakaAppBar(),
+      appBar: const VavakaAppBar(title: PageTitle('Tsiahy')),
       body: (context) => switch (items) {
         null => const SizedBox.shrink(),
         [] => EmptyState(
@@ -509,7 +509,7 @@ class _PrayerPicker extends HookWidget {
       child: Scaffold(
         appBar: VavakaAppBar(
           leading: BackAction(onPressed: () => Navigator.of(context).pop()),
-          title: const Text(Copy.choosePrayer),
+          title: const PageTitle(Copy.choosePrayer),
         ),
         body: SafeArea(
           top: false,

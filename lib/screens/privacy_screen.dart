@@ -17,6 +17,7 @@ class PrivacyScreen extends StatelessWidget {
     return VavakaScaffold(
       appBar: VavakaAppBar(
         leading: BackAction(onPressed: () => Navigator.maybePop(context)),
+        title: const PageTitle(Copy.privacyPolicy),
       ),
       // Selectable, so the addresses can be copied.
       body: (context) => SelectionArea(
@@ -25,14 +26,6 @@ class PrivacyScreen extends StatelessWidget {
               const EdgeInsets.fromLTRB(16, 16, 16, 24) +
               MediaQuery.paddingOf(context),
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                Copy.privacyPolicy,
-                style: VavakaText.title.copyWith(color: colors.text),
-              ),
-            ),
-            const SizedBox(height: 12),
             Text(Copy.privacyIntro, style: body),
             for (final (heading, text) in Copy.privacySections) ...[
               const SizedBox(height: 24),

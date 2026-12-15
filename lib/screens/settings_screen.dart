@@ -51,6 +51,7 @@ class SettingsScreen extends HookWidget {
 
     return VavakaScaffold(
       appBar: VavakaAppBar(
+        title: const PageTitle(Copy.settings),
         actions: [
           IconButton(
             tooltip: 'Vita',
@@ -58,7 +59,7 @@ class SettingsScreen extends HookWidget {
             icon: Icon(
               Icons.check,
               color: colors.text,
-              size: navigationIconSize(context, 24),
+              size: navigationIconSize(context, appBarIconSize),
             ),
           ),
         ],

@@ -28,6 +28,7 @@ class FavoritesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PrayerIdList(
+      title: 'Tiana',
       repository: repository,
       bookmarks: bookmarks,
       ids: bookmarks,
@@ -62,6 +63,7 @@ class RecentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _PrayerIdList(
+      title: 'Vao haingana',
       repository: repository,
       bookmarks: bookmarks,
       ids: recentPrayers,
@@ -83,6 +85,7 @@ class RecentScreen extends StatelessWidget {
 
 class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
   const _PrayerIdList({
+    required this.title,
     required this.repository,
     required this.bookmarks,
     required this.ids,
@@ -91,6 +94,7 @@ class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
     this.label,
   });
 
+  final String title;
   final PrayerRepository repository;
   final Bookmarks bookmarks;
   final ValueNotifier<T?> ids;
@@ -106,7 +110,7 @@ class _PrayerIdList<T extends Iterable<String>> extends HookWidget {
     final currentIds = useValueListenable(ids);
 
     return VavakaScaffold(
-      appBar: const VavakaAppBar(),
+      appBar: VavakaAppBar(title: PageTitle(title)),
       body: (context) => switch (snapshot) {
         AsyncSnapshot(:final error?) => ErrorMessage(error: error),
         AsyncSnapshot(data: final List<PrayerCategory> categories)

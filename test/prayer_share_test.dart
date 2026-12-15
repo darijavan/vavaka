@@ -61,9 +61,7 @@ class _ShareRepository extends PrayerRepository {
 }
 
 Future<void> _tapShare(WidgetTester tester) async {
-  await tester.tap(find.byTooltip(Copy.moreOptions));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Zarao'));
+  await tester.tap(find.byTooltip('Zarao'));
   await tester.pumpAndSettle();
 }
 
@@ -73,56 +71,6 @@ void main() {
     rootBundle.clear();
     SharedPreferences.setMockInitialValues({});
   });
-
-  for (final brightness in Brightness.values) {
-    testWidgets(
-      'reader menu uses the ${brightness.name} palette below the button',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: buildVavakaTheme(brightness),
-            home: PrayerDetailScreen(
-              repository: _ShareRepository(),
-              bookmarks: Bookmarks(SharedPreferencesBookmarkStore()),
-              recentPrayers: RecentPrayers(SharedPreferencesRecentStore()),
-              fontSizeStore: SharedPreferencesFontSizeStore(),
-              readerFont: ReaderFontChoice(),
-              prayerSharer: _RecordingPrayerSharer(),
-              prayerId: 'share-test',
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        final trigger = find.ancestor(
-          of: find.byTooltip(Copy.moreOptions),
-          matching: find.byType(PopupMenuButton<void>),
-        );
-        final colors = VavakaColors.of(tester.element(trigger));
-        final buttonBottom = tester.getRect(trigger).bottom;
-        await tester.tap(trigger);
-        await tester.pumpAndSettle();
-
-        final menu = find
-            .ancestor(
-              of: find.byType(PopupMenuItem<void>),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is Material &&
-                    widget.shape is RoundedRectangleBorder,
-              ),
-            )
-            .first;
-        expect(tester.widget<Material>(menu).color, colors.surface);
-        expect(tester.getRect(menu).top, greaterThanOrEqualTo(buttonBottom));
-        expect(tester.getSize(menu).height, kMinInteractiveDimension);
-        expect(
-          tester.widget<Text>(find.text('Zarao')).style?.fontFamily,
-          uiFont,
-        );
-      },
-    );
-  }
 
   testWidgets('shares the loaded prayer title, author, and all paragraphs', (
     tester,
@@ -282,19 +230,9 @@ void main() {
     await _tapShare(tester);
     expect(sharer.calls, hasLength(1));
 
-    // While the first share is pending, the menu entry is disabled.
-    await tester.tap(find.byTooltip(Copy.moreOptions));
-    await tester.pumpAndSettle();
-    final shareItem = find.ancestor(
-      of: find.text('Zarao'),
-      matching: find.byType(PopupMenuItem<void>),
-    );
-    expect(tester.widget<PopupMenuItem<void>>(shareItem).enabled, isFalse);
-    await tester.tap(find.text('Zarao'), warnIfMissed: false);
-    await tester.pumpAndSettle();
+    // While the first share is pending, the button is disabled.
+    await _tapShare(tester);
     expect(sharer.calls, hasLength(1));
-    await tester.tapAt(const Offset(8, 8));
-    await tester.pumpAndSettle();
 
     sharer.calls.single.completeError(Exception('share failed'));
     await tester.pumpAndSettle();

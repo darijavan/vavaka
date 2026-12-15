@@ -152,6 +152,40 @@ void main() {
     expect(find.byType(BackAction), findsNothing);
   });
 
+  testWidgets('only the home page shows the logo', (tester) async {
+    for (final (page, title) in [
+      ('/', null),
+      ('/categories/ankizy', 'Ankizy'),
+      ('/search', Copy.searchPrayers),
+      ('/settings', Copy.settings),
+      ('/settings/privacy', Copy.privacyPolicy),
+      ('/favorites', 'Tiana'),
+      ('/recent', 'Vao haingana'),
+      ('/reminders', 'Tsiahy'),
+      ('/prayers/ankizy-01', 'Ankizy'),
+    ]) {
+      await tester.pumpWidget(
+        MyApp(
+          key: ValueKey(page),
+          repository: fakePrayerRepository(),
+          initialLocation: page,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(BrandLockup),
+        title == null ? findsOneWidget : findsNothing,
+        reason: page,
+      );
+      if (title == null) continue;
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text(title)),
+        findsOneWidget,
+        reason: page,
+      );
+    }
+  });
+
   testWidgets('back chevron and labels have balanced horizontal padding', (
     tester,
   ) async {
@@ -161,7 +195,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             appBar: VavakaAppBar(
-              leading: BackAction(label: label, onPressed: () {}),
+              title: BackAction(label: label, onPressed: () {}),
             ),
           ),
         ),

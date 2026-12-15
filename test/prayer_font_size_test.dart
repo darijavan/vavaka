@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vavaka/app.dart';
 import 'package:vavaka/copy.dart';
 import 'package:vavaka/data/bookmark_store.dart';
 import 'package:vavaka/data/font_size_store.dart';
@@ -12,7 +13,7 @@ import 'package:vavaka/data/reader_font.dart';
 import 'package:vavaka/data/recent_store.dart';
 import 'package:vavaka/screens/prayer_detail_screen.dart';
 import 'package:vavaka/theme.dart';
-import 'package:vavaka/widgets/frosted_surface.dart';
+import 'package:vavaka/widgets/reader_font_picker.dart';
 
 import 'fake_prayers.dart';
 import 'text_options.dart';
@@ -70,81 +71,50 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets(
-    'the floating text button leaves the end of the prayer readable',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 400);
+  for (final width in [390.0, 1194.0]) {
+    testWidgets('the text options grow out of their button to the middle, '
+        'under the app bar, at $width', (tester) async {
+      tester.view.physicalSize = Size(width, 844);
       tester.view.devicePixelRatio = 1;
-      tester.view.padding = const FakeViewPadding(bottom: 34);
       addTearDown(tester.view.reset);
-
-      final store = _MemoryFontSizeStore(18);
-      store.loadCompleter.complete(store.fontSize);
-      await _pumpReader(tester, store, prayerId: longPrayerId);
+      await tester.pumpWidget(
+        MyApp(
+          repository: fakePrayerRepository(),
+          initialLocation: width < 720
+              ? '/prayers/ankizy-01'
+              : '/?prayer=ankizy-01',
+        ),
+      );
       await tester.pumpAndSettle();
-
-      final reader = find.byType(ListView);
-      final toolbar = find.ancestor(
-        of: find.byTooltip(Copy.textOptions),
-        matching: find.byType(FrostedSurface),
-      );
-      final toolbarRect = tester.getRect(toolbar);
-      expect(tester.getRect(reader).bottom, 400);
-      expect(toolbarRect.bottom, 400 - 34);
-      final filter = find.descendant(
-        of: toolbar,
-        matching: find.byType(BackdropFilter),
-      );
-      expect(tester.widget<BackdropFilter>(filter).enabled, isTrue);
-      // The options only show once asked for.
       expect(find.byTooltip(Copy.increaseTextSize), findsNothing);
-      final author = find.text("— Bahá'u'lláh");
-      final position = tester
-          .state<ScrollableState>(find.byType(Scrollable))
-          .position;
-      position.jumpTo(tester.getCenter(author).dy - toolbarRect.center.dy);
+      final reader = tester.getRect(find.byType(PrayerDetailScreen));
+      final button = tester.getRect(find.byTooltip(Copy.textOptions));
+      expect(button.right, closeTo(reader.right - 8, 1));
+
+      await tester.tap(find.byTooltip(Copy.textOptions));
+      await tester.pump();
+      final panel = find
+          .ancestor(
+            of: find.byType(ReaderFontPicker),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Material && widget.shape is RoundedRectangleBorder,
+            ),
+          )
+          .last;
+      expect(tester.getRect(panel).center, button.center);
+      expect(tester.getRect(panel).width, closeTo(button.width, 20));
       await tester.pumpAndSettle();
-      expect(toolbarRect.overlaps(tester.getRect(author)), isTrue);
+      final open = tester.getRect(panel);
+      expect(open.center.dx, closeTo(reader.center.dx, 1));
+      expect(open.top, appBarHeight + 8);
+      expect(open.width, 304);
 
-      position.jumpTo(position.maxScrollExtent);
+      // Turning the device moves the button, so the panel closes.
+      tester.view.physicalSize = Size(width, 700);
       await tester.pumpAndSettle();
-      expect(tester.getBottomLeft(author).dy, lessThan(toolbarRect.top - 16));
-    },
-  );
-
-  for (final brightness in Brightness.values) {
-    testWidgets('the text button stays readable in ${brightness.name} mode', (
-      tester,
-    ) async {
-      final store = _MemoryFontSizeStore(18);
-      store.loadCompleter.complete(store.fontSize);
-      await _pumpReader(tester, store, theme: buildVavakaTheme(brightness));
-      await tester.pumpAndSettle();
-
-      final toolbar = find.ancestor(
-        of: find.byTooltip(Copy.textOptions),
-        matching: find.byType(FrostedSurface),
-      );
-      final material = tester.widget<Material>(
-        find.descendant(of: toolbar, matching: find.byType(Material)).first,
-      );
-      final tint = material.color!;
-      expect(tint.a, lessThan(1));
-
-      final isLight = brightness == Brightness.light;
-      // Use a stronger backdrop than even an unblurred line of prayer text.
-      final background = Color.alphaBlend(
-        tint,
-        isLight ? Colors.black : Colors.white,
-      ).computeLuminance();
-      final text = tester.widget<Text>(
-        find.descendant(of: toolbar, matching: find.text('Aa')),
-      );
-      final foreground = text.style!.color!.computeLuminance();
-      final contrast = isLight
-          ? (background + 0.05) / (foreground + 0.05)
-          : (foreground + 0.05) / (background + 0.05);
-      expect(contrast, greaterThanOrEqualTo(4.5));
+      expect(find.byType(ReaderFontPicker), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   }
 
@@ -223,12 +193,9 @@ void main() {
     expect(find.textContaining(fakeParagraph('ankizy-01', 2)), findsNothing);
     final optionsButton = find.ancestor(
       of: find.byTooltip(Copy.textOptions),
-      matching: find.byType(PopupMenuButton<void>),
+      matching: find.byType(IconButton),
     );
-    expect(
-      tester.widget<PopupMenuButton<void>>(optionsButton).enabled,
-      isFalse,
-    );
+    expect(tester.widget<IconButton>(optionsButton).onPressed, isNull);
     expect(store.savedValues, isEmpty);
 
     store.loadCompleter.complete(store.fontSize);
