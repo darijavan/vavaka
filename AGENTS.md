@@ -110,8 +110,11 @@ This context is useful when deciding how to structure the JSON schema.
 
 Web: the website, vavaka.app, is a Next.js app in
 [darijavan/vavaka-web](https://github.com/darijavan/vavaka-web), not a Flutter build. It mirrors this app's
-design, texts and animations and reads its prayers from `data/` here through a submodule. When
-changing the app's UI or copy, note in the pull request that the website needs the same change.
+design, texts and animations, so every change to the app's UI, copy or animations needs a matching pull
+request there: open both and link them to each other. Changes in `data/` reach the website by themselves
+within about a day: it reads them through a submodule, which Dependabot updates there, and its CI merges
+and deploys the update. If its tests fail, for example after adding a category, that pull request stays
+open and needs fixing there.
 
 `test/accessibility_test.dart` checks every page against Flutter's tap-target, label and contrast
 guidelines, so keep it passing when changing UI. Tests that only need some prayers use the in-memory

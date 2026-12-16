@@ -209,8 +209,8 @@ and import it alongside the development one in the job.
 
 The website is a separate Next.js app in [darijavan/vavaka-web](https://github.com/darijavan/vavaka-web),
 whose CI deploys it to the Cloudflare Pages project `vavaka`. It reads the prayers in `data/` from this
-repository, pinned as a submodule, so a changed prayer reaches the site once that submodule is
-updated there (Dependabot opens the pull request).
+repository, pinned as a submodule. Dependabot looks for changes there once a day, and CI merges and
+deploys them when its tests pass.
 
 ## Windows and Linux
 
