@@ -47,7 +47,7 @@ CATEGORY_NAMES: dict[str, str] = {
     "takela-pahatsiarovana": "Takela pahatsiarovana",
     "toetra-ara-panahy": "Toetra ara-panahy",
     "vavaka-fahasitranana-lava": "Vavaka fahasitranana lava",
-    "vavaka-ho-an-ny-firenen-drehetra": "Vavaka ho an'ny firenena drehetra",
+    "vavaka-ho-an-ny-firenen-drehetra": "Vavaka ho an'ny firenen-drehetra",
     "vavaka-tsy-maintsy-atao": "Vavaka tsy maintsy atao",
     "misasak-alina": "Misasak'alina",
     "takelaky-ny-afo": "Takelaky ny Afo",

@@ -136,7 +136,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(position.pixels, greaterThan(0));
 
-      final lastCategory = find.text("Vavaka ho an'ny firenena drehetra");
+      final lastCategory = find.text("Vavaka ho an'ny firenen-drehetra");
       await tester.scrollUntilVisible(
         lastCategory,
         300,

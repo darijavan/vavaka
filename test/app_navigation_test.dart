@@ -214,7 +214,7 @@ void main() {
     tester,
   ) async {
     const chevron = Icons.chevron_left;
-    for (final label in [null, 'Ankizy', "Vavaka ho an'ny firenena drehetra"]) {
+    for (final label in [null, 'Ankizy', "Vavaka ho an'ny firenen-drehetra"]) {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

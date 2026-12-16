@@ -43,7 +43,7 @@ const fakeCategories = [
   ("takela-pahatsiarovana", "Takela pahatsiarovana", 2),
   ("toetra-ara-panahy", "Toetra ara-panahy", 14),
   ("vavaka-fahasitranana-lava", "Vavaka fahasitranana lava", 1),
-  ("vavaka-ho-an-ny-firenen-drehetra", "Vavaka ho an'ny firenena drehetra", 1),
+  ("vavaka-ho-an-ny-firenen-drehetra", "Vavaka ho an'ny firenen-drehetra", 1),
 ];
 
 /// Every prayer's author, except [longPrayerId]'s.
