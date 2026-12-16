@@ -34,7 +34,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Vavolombelona isika fa marina tokoa tsy misy Andriamanitra hafa afa-tsy Izy. Miaiky ny maha- Tokana Azy, isika miaiky ny maha-Iray ihany Azy. Hatrizay hatrizay teo amin'ny havoana tsy azo aleha Izy, teo amin'ny tendron'ny fahamboniana tsy hay holazaina sy masina amin'ny fanononana rehetra afa-tsy Izy irery ihany, mahaleo tena amin'ny filazalazana ny maha-Izy Azy amin'ny Tenany Ihany."
+                "value": "Vavolombelona isika fa marina tokoa tsy misy Andriamanitra hafa afa-tsy Izy. Miaiky ny maha-Tokana Azy, isika miaiky ny maha-Iray ihany Azy. Hatrizay hatrizay teo amin'ny havoana tsy azo aleha Izy, teo amin'ny tendron'ny fahamboniana tsy hay holazaina sy masina amin'ny fanononana rehetra afa-tsy Izy irery ihany, mahaleo tena amin'ny filazalazana ny maha-Izy Azy amin'ny Tenany Ihany."
               }
             ]
           },
@@ -104,7 +104,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "\"Nomeny lalana malalaka ny ranomasimbe roa mba hikambana. Amin'izy roa dia misy faritra izay tokony tsy azony hihoarana. Iza amin'ny soa avy"
+                "value": "\"Nomeny lalana malalaka ny ranomasimbe roa mba hikambana. Amin'izy roa dia misy faritra izay tokony tsy azony hihoarana. Iza amin'ny soa avy amin'Andriamanitra no holavinareo? Avy amin'ny tsirairay amin'izy ireo dia mamoaka vatosoa lehibe sy madinika Izy.\" (1)"
               }
             ]
           },
@@ -117,15 +117,6 @@
                 "marks": [
                   "emphasis"
                 ]
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "type": "span",
-                "value": "amin'Andriamanitra no holavinareo? Avy amin'ny tsirairay amin'izy ireo dia mamoaka vatosoa lehibe sy madinika Izy. (1)"
               }
             ]
           },

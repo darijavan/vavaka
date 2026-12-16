@@ -6,7 +6,7 @@ Mitodika tanteraka Aminao aho, mitalaho fatratra Aminao, amin’ny foko rehetra,
 
 Hiantrao ny osa, ry Tompo, sitrano ny marary ary toneo ny hetaheta mandoro ny mangetaheta. Ampifalio ny any anaty izay mikotrika ny afom-pitiavanao ary ampireheto izy amin’ny lelafon’ny Fitiavanao mivaivay sy ny fanahin-danitrao.
 
-Tafio amin’ny akajom-pahamasinanao ny taberinakelin’ny Maha-Iray Anao ary apetraho eo amin’ny lohako ny satro-boninahitry ny Fahasoavanao.
+Tafio amin’ny akanjom-pahamasinanao ny taberinakelin’ny Maha-Iray Anao ary apetraho eo amin’ny lohako ny satro-boninahitry ny Fahasoavanao.
 
 Hampamirapirato ny tarehiko amin’ny tana-masoandron’ny Foiben’ny hatsaram-panahinao ary ampio am-pitiavana aho hanompo eo an-Tokonanao masina. Aoka hitosaka fitiavana ny foko ho an’ny voaharinao ary aoka ho tonga famantarana ny Famindramponao aho, tandindon’ ny fahasoavanao, mpitondra fihavanana eo amin’ny Olon-tianao, hanokan-tena ho Anao, hiloabava ny Fahatsiarovanao ary hanadino ny tenako, fa hitandrina mandrakariva izay Anao.
 

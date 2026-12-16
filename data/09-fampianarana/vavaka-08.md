@@ -6,7 +6,7 @@ Ry Tompo, vahao ny lelany mba hankalazany Anao eo amin’ny vahoakanao, avelao n
 
 Marina tokoa, Ianao Ilay Mahery, Ilay Tena ambony, Ilay Malemy fanahy, Ilay Mpamindra fo.
 
-Ry Andriamanitro ô! Andriamanitro! Hitanao ity olona malemy izay miandrandra ny herin’ny Fanjakanao, ity olo-mahantra mitalaho Aminao hanome azy ny soan’ny lanitrao. Ity mangetaheta maniry fatratra hahita ny loharano izay hitsotsorian’ny ranon’ny fiainana mandrakizay, ity marary mangataka avy amin’ny fangoraham-ponao tsy hita lany ny fahasitranana tanteraka izay natokanao manokana ho an’ny mpanom-ponao voafidy ao amin’ny fanjakanao Ambony indrindra.
+Ry Andriamanitro ô! Andriamanitro! Hitanao ity olona malemy izay miandrandra ny herin’ny Fanjakanao, ity olo-mahantra mitalaho Aminao hanome azy ny soan’ny lanitrao. Ity mangetaheta maniry fatratra hahita ny loharano izay hitsotsorian’ny ranon’ny fiainana mandrakizay, ity marary mangataka avy amin’ny fangoraham-ponao tsy hita lany ny fahasitranana tanteraka izay natokanao manokana ho an’ny mpanomponao voafidy ao amin’ny fanjakanao Ambony indrindra.
 
 Ry Tompo ô! Tsy manan-kianteherana afa-tsy Aminao aho, tsy manana mpampionona na mpiahy aho afa-tsy Ianao! Ampio amin’ireo anjelinao aho amin’ny fampielezana ny hanitrao masina sy ny fanitarana ny fampianaranao eo amin’ny olom-boafidinao.
 

@@ -61,7 +61,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Ny vatan'ireo izay voafidinao dia mitsitra miala aina ery ambony fasika lavitra dia lavitra: Aiza ny anomasimben'ny fanatrehanao, ry Mpamalifalin'izao tontolo izao ô?"
+                "value": "Ny vatan'ireo izay voafidinao dia mitsitra miala aina ery ambony fasika lavitra dia lavitra: Aiza ny ranomasimben'ny fanatrehanao, ry Mpamalifalin'izao tontolo izao ô?"
               }
             ]
           },
@@ -133,7 +133,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mipaka hatrany amin'ny fara hantsana ny fahambaniana: Aiza avy ny famantarana ny ny voninahitrao, ry Voninahitr'izao tontolo izao ô?"
+                "value": "Mipaka hatrany amin'ny fara hantsana ny fahambaniana: Aiza avy ny famantarana ny voninahitrao, ry Voninahitr'izao tontolo izao ô?"
               }
             ]
           },
@@ -295,7 +295,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Indro fa mijanona ny peniko, ry Malalan'ny tany ô! Ny rantsan'ny Hazo masina dia nitsitra voatapatapaky ny rivo-maherin'ny lahatra: Aiza ny fanevan'ny famonjenao, ry Mpiaro an'izao tontolo izao ô"
+                "value": "Indro fa mijanona ny peniko, ry Malalan'ny tany ô! Ny rantsan'ny Hazo masina dia nitsitra voatapatapaky ny rivo-maherin'ny lahatra: Aiza ny fanevan'ny famonjenao, ry Mpiaro an'izao tontolo izao ô?"
               }
             ]
           },
@@ -322,16 +322,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Ny asan'ny olombelona dia tsy nampanonja ny ranomasimben'ny famelàna:"
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "type": "span",
-                "value": "Aiza ny onjan'ny fahalalaham-ponao, ry Fanirian'ny tany ô?"
+                "value": "Ny asan'ny olombelona dia tsy nampanonja ny ranomasimben'ny famelàna: Aiza ny onjan'ny fahalalaham-ponao, ry Fanirian'ny tany ô?"
               }
             ]
           },
@@ -376,7 +367,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "O ry Penina vo indrindra, henonay ao amin'ny fanjakan'ny mandrakizay ny antsonao kanto indrindra: Manongilàna sofina amin'izay lazain'ny Lelan'ny halehibe, ry Tra-boinan'izao rehetra izao ô!"
+                "value": "O ry Penina avo indrindra, henonay ao amin'ny fanjakan'ny mandrakizay ny antsonao kanto indrindra: Manongilàna sofina amin'izay lazain'ny Lelan'ny halehibe, ry Tra-boinan'izao rehetra izao ô!"
               }
             ]
           },
@@ -466,7 +457,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Mitomany ve hianao sa izaho no tsy maintsy handatsaka izany?, Izaho no tokony hitomany amin'ny havitsin'ireo mpiaro anao, Iianao, fototry ny toreon'izao tontolo izao ô!"
+                "value": "Mitomany ve hianao sa izaho no tsy maintsy handatsaka izany? Izaho no tokony hitomany amin'ny havitsin'ireo mpiaro anao, Ianao, fototry ny toreon'izao tontolo izao ô!"
               }
             ]
           },
@@ -475,7 +466,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Eny, henoko ny antsonao, O ry Malala tena Be voninahitra! Ankehitriny ny hafanan'ny fanenjehana ary ny afon'ny teninao mamirapiratra dia mampirehitra ny Endrik'i Bahà., Indro izy, mahatoky, eo amin'ny toeram-panaovanan-tsorona, maniry fatratra ny hafalianao, ry Mpandahatra izao rehetra izao ô!"
+                "value": "Eny, henoko ny antsonao, O ry Malala tena Be voninahitra! Ankehitriny ny hafanan'ny fanenjehana ary ny afon'ny teninao mamirapiratra dia mampirehitra ny Endrik'i Bahà. Indro izy, mahatoky, eo amin'ny toeram-panaovanan-tsorona, maniry fatratra ny hafalianao, ry Mpandahatra izao rehetra izao ô!"
               }
             ]
           },

@@ -16,7 +16,7 @@ Tsy misy Andriamanitra hafa afa-tsy Ianao, Izay mamela heloka mandrakariva, Ilay
 
 -Isika rehetra, marina tokoa, nanokantena ho an’Andriamanitra.
 
--Isika rehetra, marina tokoa, midera an’ Andriamanitra
+-Isika rehetra, marina tokoa, midera an’ Andriamanitra.
 
 -Isika rehetra, marina tokoa, mankasitraka an’ Andriamanitra.
 

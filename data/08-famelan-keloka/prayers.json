@@ -138,7 +138,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Ry Tompo mpamindra fo ô! Ianao no Fieren'ny mpanomponao rehetra. Fantatrao ny tsiambaratelo ary fantatrao ny zavatra saro-pantarina tsy takatry ny saina. Tsy misy azo ianteherana izahay rehetra ary Ianao no Mahery Indrindra, Mahefa ny zavatra rehetra. Mpanota avokoa izahay rehetra ary Ianao no Mapmela heloka, Ilay be indrafo, Ilay Malemy Fanahy."
+                "value": "Ry Tompo mpamindra fo ô! Ianao no Fieren'ny mpanomponao rehetra. Fantatrao ny tsiambaratelo ary fantatrao ny zavatra saro-pantarina tsy takatry ny saina. Tsy misy azo ianteherana izahay rehetra ary Ianao no Mahery Indrindra, Mahefa ny zavatra rehetra. Mpanota avokoa izahay rehetra ary Ianao no Mpamela heloka, Ilay be indrafo, Ilay Malemy Fanahy."
               }
             ]
           },
@@ -299,7 +299,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Izaho, ry Andriamanitro, ilay izay nampitodika ny tavako eny Aminao sy nametraka ny fanantenako tao amin'ireo zava-mahagagan'ny Fahasoavanao sy ny fanambarana ny Fahalalan-tananao. Miangavy Anao aho, aza avela aho hanalavitra amim-pahadisoam-panantenana ny varavaran'ny Indrafonao ary aza mandao ahy eo am-pelantanan-ireo voaharinao izay nandà ny Fototrao."
+                "value": "Izaho, ry Andriamanitro, ilay izay nampitodika ny tavako eny Aminao sy nametraka ny fanantenako tao amin'ireo zava-mahagagan'ny Fahasoavanao sy ny fanambarana ny Fahalalan-tananao. Miangavy Anao aho, aza avela aho hanalavitra amim-pahadisoam-panantenana ny varavaran'ny Indrafonao ary aza mandao ahy eo am-pelatanan'ireo voaharinao izay nandà ny Fototrao."
               }
             ]
           },
@@ -318,7 +318,7 @@
   },
   {
     "id": "famelan-keloka-09",
-    "title": "Ry Tsitoaha! Mpanota aho, nefa Ianao Ilay izay mamela…",
+    "title": "Ry Tsitoha! Mpanota aho, nefa Ianao Ilay izay mamela…",
     "category": "famelan-keloka",
     "author": "'Abdu'l-Bahá",
     "notes": null,
@@ -333,7 +333,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Ry Tsitoaha! Mpanota aho, nefa Ianao Ilay izay mamela heloka! Malemy aho eo anatrehan'ny fakampanahy, nefa Ianao Ilay izay Mpangoraka! Ao anaty aizim-piton'ny fahadisoana aho, nefa Ianao no fahazavan'ny famotsorana!"
+                "value": "Ry Tsitoha! Mpanota aho, nefa Ianao Ilay izay mamela heloka! Malemy aho eo anatrehan'ny fakampanahy, nefa Ianao Ilay izay Mpangoraka! Ao anaty aizim-piton'ny fahadisoana aho, nefa Ianao no fahazavan'ny famotsorana!"
               }
             ]
           },
@@ -342,7 +342,7 @@
             "children": [
               {
                 "type": "span",
-                "value": "Ianao, ry Andriamanitra be fitiavana, mamela ny heloko, omeo ahy ny tolotrao, mamindra fo amin'ny fahadisoaka, aoka ho fialofako Ianao, asitrio ao amin'ny loharanom-paharetanao aho ary sitrano amin'ny fangirifiriana sy ny aretina rehetra."
+                "value": "Ianao, ry Andriamanitra be fitiavana, mamela ny heloko, omeo ahy ny tolotrao, mamindra fo amin'ny fahadisoako, aoka ho fialofako Ianao, asitrio ao amin'ny loharanom-paharetanao aho ary sitrano amin'ny fangirifiriana sy ny aretina rehetra."
               }
             ]
           },
