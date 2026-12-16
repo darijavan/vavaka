@@ -26,7 +26,7 @@ Aoka Ianao hahatoky fa, marina tokoa, izay mihodina amin’io Hatsaran-tarehy io
 
 Ataovy vita sikotra eo amin’ny fonao ity Takelaka ity, ry Ahmad ô! Hirao mandrapahatapitry ny andronao ary aza mihataka aminy. Satria, marina tokoa, Andriamanitra dia nanokana ho an’izay mihira azy ny valim-pitian’ny maritiora zato sy ny tombontsoa ao amin’ny tontolo roa.
 
-Foinay ho anao izany tombotsoa izany mba ho mariky ny halemempanahy sy ny famidram-ponay, ary mba hahatonga anao ho isan’ireo izay mahay makasitraka.
+Foinay ho anao izany tombotsoa izany mba ho mariky ny halemempanahy sy ny famindram-ponay, ary mba hahatonga anao ho isan’ireo izay mahay mankasitraka.
 
 Amin’ny alalan’Andriamanitra! Izay ory sy malahelo ka mamaky ity Takelaka ity amim-pahatsoranana tokoa, hanala ny alahelony Andriamanitra, hadamina ny fahasahiranany Izy, ary hanafaka azy amin’ny fahavoazany.
 

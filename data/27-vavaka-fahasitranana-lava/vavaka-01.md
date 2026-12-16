@@ -18,17 +18,17 @@ Miantso Anao aho, eny Ianao ilay Tiana Indrindra, Ianao ilay Tia fatratra mihits
 
 Miantso Anao aho, eny Ianao ilay Mahery Indrindra, Ianao ilay azo iankinana, Ianao ilay Tsitoha : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao ilay Mandrakizay !
 
-Miantso Anao aho, eny Ianao ilay Mpifehy ny rehetra, Ianao ilay Tsy refesi-mandidy, Ilay Mahay ny zavatra rehetra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana Ianao Ilay Mandrakizay, eny Ianao ilay Mandrakizay !
+Miantso Anao aho, eny Ianao ilay Mpifehy ny rehetra, Ianao ilay Tsy refesi-mandidy, Ilay Mahay ny zavatra rehetra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao Ilay Mandrakizay, eny Ianao ilay Mandrakizay !
 
 Miantso Anao aho, eny Ianao ry Fanahy tsara, Ilay Fahazavana, Ianao ilay Miharihary amin’ny rehetra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
 
-Miantso Anao aho, eny Ianao Mpiara-dia amin’ny rehetra, ilay Fantatry ny rehetra, Ianao ilay Takona amin’ny rehetra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana,  Ianao Ilay Mandra-kizay, eny Ianao ilay Mandrakizay !
+Miantso Anao aho, eny Ianao Mpiara-dia amin’ny rehetra, ilay Fantatry ny rehetra, Ianao ilay Takona amin’ny rehetra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana,  Ianao Ilay Mandrakizay, eny Ianao ilay Mandrakizay !
 
-Miantso Anao aho, eny Ianao ilay Tsy Hita maso, Ianao ilay Mpandresy, Ianao ilay Mpizara : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao Ilay Mandra-kizay !
+Miantso Anao aho, eny Ianao ilay Tsy Hita maso, Ianao ilay Mpandresy, Ianao ilay Mpizara : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
 
-Miantso Anao aho, eny Ianao ilay Tsitoha, Ilay Mpamonjy, Ilay Mpitana ny Tsiambaratelo :Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao Ilay Mandra-kizay !
+Miantso Anao aho, eny Ianao ilay Tsitoha, Ilay Mpamonjy, Ilay Mpitana ny Tsiambaratelo : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
 
-Miantso Anao aho, eny Ianao ilay Mpanamboatra, Ianao ilay Mpanasoa, ilay Mpaningotra ny ratsy : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianaoilay Mandrakizay, eny Ianao ilay Mandrakizay !
+Miantso Anao aho, eny Ianao ilay Mpanamboatra, Ianao ilay Mpanasoa, ilay Mpaningotra ny ratsy : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao ilay Mandrakizay !
 
 Miantso Anao aho, eny Ianao ilay Mpanandratra, ilay Mpampikambana, Ianao ilay Mpandrisika : Ianao ilay manan’ ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
 
@@ -52,7 +52,7 @@ Miantso Anao aho, eny Ianao ilay Fialofan’ny rehetra, ilay Fieren’izao rehet
 
 Miantso anao aho, eny Ianao ilay Italahoan’ny rehetra, ilay Mpamonjy, Ianao ilay Mpamelombelona : Ianao ilay manan’ampy ho an’ny rehetra, Ianao Ilay Mpanasitrana, Ianao Ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
 
-Miantso anao aho, eny Ianao ilay Mpanambara, ilay Mpandravona, Ianao ilay Be fangorahana in-drindra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao Ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
+Miantso anao aho, eny Ianao ilay Mpanambara, ilay Mpandravona, Ianao ilay Be fangorahana indrindra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao Ilay Mandrakizay, eny Ianao Ilay Mandrakizay !
 
 Miantso Anao aho, eny Ianao ilay Fanahiko,  ilay Mamiko indrindra, Ianao ilay Inoako : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao ilay Mandrakizay !
 
@@ -80,17 +80,17 @@ Miantso Anao aho, eny Ianao ilay Mahay indrindra, ilay Mahatsinjo, Ianao ilay To
 
 Miantso Anao aho, eny Ianao Miharihary anefa takona, Tsy Hita maso anefa malaza, Ilay Vavolombelona katsahin’ny rehetra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao ilay Mandrakizay !
 
-Miantso Anao aho, eny Ianao ilay mandripaka ny sakaiza ratsy, Ianao Andriamanitra be Indrafo ho an’ireo sompatra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Man-drakizay, eny Ianao ilay Mandrakizay.
+Miantso Anao aho, eny Ianao ilay mandripaka ny sakaiza ratsy, Ianao Andriamanitra be Indrafo ho an’ireo sompatra : Ianao ilay manan’ampy ho an’ny rehetra, Ianao ilay Mpanasitrana, Ianao ilay Mandrakizay, eny Ianao ilay Mandrakizay.
 
 Ry Mpizara fahasoavana ô, miantso Anao aho, ô ry Mpizara fahasoavana ô !
 
 Ry Mpanasitrana ô, miantso Anao aho, ô ry Mpanasitrana ô !
 
-Ry Tsy miova ô, miantso Anao aho, ô ry Tsi-miova ô !
+Ry Tsy miova ô, miantso Anao aho, ô ry Tsy miova ô !
 
 Ianao Ilay Mandrakizay, eny Ianao Ilay Mandrakizay ô !
 
-Hoamasinina anie Ianao, Ry Andriamanitra ô !
+Hohamasinina anie Ianao, Ry Andriamanitra ô !
 
 Mitalaho Aminao aho noho ny hamoram-ponao izay namoha ny varavaran’ny Sitrakao sy ny Hasoavanao ka nahatonga ny Tempolin’ny Fahamasinana hiorina eo amin’ny Sezan’ny Mandrakizay. Mitalaho Aminao, amin’izao ora izay ambaran’ny Fahefam-piandriananao sy ny Fahalehibiazanao, amin’izao maraina izay ihariharian’ny Fahefanao tsitoha ; noho ny hamoram-ponao namory ny voahary rehetra hanodidina ny latabatry ny fiantranao sy ny fanomezanao ; noho ny fitiavanao ka nahatonga anao hamaly am-po mangina ‘Eny ary !’, hoan’ireo rehetra any an-danitra sy eto an-tany.
 
@@ -98,6 +98,6 @@ Dia mbola mitalaho Aminao aho, avy amin’ireo Anarana soa indrindra, avy amin�
 
 Noho ity takela-pivavahana ity, dia tahio izy ireo, hibebaka ao amin‘ny lalam-pamonjena sy ao amin’ny lalan’ny famotsoran-keloka ary handray ny fahasoavanao.
 
-Ianao marina tokoa no Ilay Tsitoha, ilay Mpitsinjara ho an’ny rehetra, Mpanasitrana, Mpiaro, Mpana-soa, ilay Antra olona, ilay Be fitiavana, Ilay Tena be Hamoram-po.
+Ianao marina tokoa no Ilay Tsitoha, ilay Mpitsinjara ho an’ny rehetra, Mpanasitrana, Mpiaro, Mpanasoa, ilay Antra olona, ilay Be fitiavana, Ilay Tena be Hamoram-po.
 
 —Bahá'u'lláh

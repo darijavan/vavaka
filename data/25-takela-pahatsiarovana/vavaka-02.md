@@ -12,7 +12,7 @@ Ry Tompo! Ity ny mpanomponao mahantra sy tsy mendrika, mankatò sy mitalaho Amin
 
 Ry Tompo, ampisotroy amin’ny kapoakam-pandavan-tena aho, ampitafio ny fitafiany aho ary arobohy lalina ao amin’ny ranomasimbeny aho. Ataovy toy ny vovoka eny amin’ny Lalan’ny olo-malalanao aho ary aoka mba hanolotra ny fanahiko ho amin’ny tany feno fahamendrehana izay nodiavin’ny olom-boafidinao eo amin’ny lalanao, ry Tompon’ny Voninahitra Avo Indrindra”.
 
-Miantso Anao amin’ity vavaka ity, amin’ny mangirandratsy sy amin’ny alina ny mpanomponao. Tateraho ny fanirian’ny fony, ry Tompo ô! Hazavao ny fony, ampifalio ny fanahiny, areheto ny fanaovan-jirony, mba hanompoany ny Fototrao sy ny mpanomponao.
+Miantso Anao amin’ity vavaka ity, amin’ny mangirandratsy sy amin’ny alina ny mpanomponao. Tanteraho ny fanirian’ny fony, ry Tompo ô! Hazavao ny fony, ampifalio ny fanahiny, areheto ny fanaovan-jirony, mba hanompoany ny Fototrao sy ny mpanomponao.
 
 Ianao Ilay Mpanome, Ilay Malemy Fanahy, Ilay Onena olona, Ilay Be Indrafo, Ilay Manam-pitiavana.
 

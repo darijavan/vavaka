@@ -14,7 +14,7 @@ Ao amin’ny fanahin’ny Fitiavanao arovy ho matotra mandrakariva aho, ry Tohak
 
 Ao amin’ny sahan’ny fisianao mandrakizay, amin’ny fanatrehanao, avelao aho honina mandrakizay, ô Ianao, izay mamindra fo amiko ô, ary eo amin’ny sezam-boninahitrao, aoreno aho, ô Ianao Ilay Manana ahy ô!
 
-Eny amin’ny lanitry ny fitiavanao, asandrato aho, ô Ianao, Ilay mpanetsiketsika ahy ô, ary eny amin’ny Kintana marainan’ny fitarihinao, tariho aho, ô Ianao Ilay mahatarika ahy ô.
+Eny amin’ny lanitry ny fitiavanao, asandrato aho, ô Ianao, Ilay mpanetsiketsika ahy ô, ary eny amin’ny Kintana marainan’ny fitarihanao, tariho aho, ô Ianao Ilay mahatarika ahy ô.
 
 Tamin’ny fanehoana ny Fanahinao tsy hita maso, meteza hiantso ahy, ô Ianao izay fototry ny fisiako sy Anton’ny faniriako fatratra ô ary any amin’ny fototry ny hanitry ny hatsaran-tarehinao izay tianao haseho, ataovy izay hiverenako, ô Ianao, Ilay Andriamanitro ô!
 

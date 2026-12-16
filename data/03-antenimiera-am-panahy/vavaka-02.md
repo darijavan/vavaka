@@ -4,7 +4,7 @@
 
 Ry Andriamanitro ô, Andriamanitro!
 
-Mpanomponao izahay ary mitodika amim-paniriana eny amin’ny Endrikao Masina, mihataka izay rehetra tsy Ianao amin’ity Andro be voninahita ity. Mivory amin’ity Antenimiera Am-panahy ity izahay, miray fijery sy eritreritra, amin’ny fikasàna hiaraka hankalaza ny Teninao eo amin’ny zanak’olombelona.
+Mpanomponao izahay ary mitodika amim-paniriana eny amin’ny Endrikao Masina, mihataka izay rehetra tsy Ianao amin’ity Andro be voninahitra ity. Mivory amin’ity Antenimiera Am-panahy ity izahay, miray fijery sy eritreritra, amin’ny fikasàna hiaraka hankalaza ny Teninao eo amin’ny zanak’olombelona.
 
 Ry Tompo ô! Andriamanitray ô! Ataovy ho famantarana ny fitarihan-danitrao izahay, ho fakan-tahaka ny Finoanao mendrika tokoa eo amin’ny olona, mpanompo ny Fanekenao Mahery, Ianao Tomponay Ilay Avo Indrindra, ataovy ho fanehoana ny firaisan-danitrao ao amin’ny Fanjakan’i Abhá izahay, ho kintana mazava izay mamirapiratra eran’ny tany rehetra.
 
