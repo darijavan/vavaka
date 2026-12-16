@@ -122,8 +122,8 @@ both the 7-inch and the 10-inch tablet screenshots.
 ## Store settings
 
 - App or game: app. Category: Books and Reference. Price: free.
-- Contact email: required, and shown publicly on the listing. **Still to choose.** The privacy policy
-  sends people to it.
+- Contact email: `support@vavaka.app`, shown publicly on the listing. The privacy policy sends people
+  to it. Cloudflare Email Routing forwards it to the developer's inbox.
 - Website: leave empty while vavaka.app is behind a login.
 
 ## App content
