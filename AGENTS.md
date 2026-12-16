@@ -8,7 +8,7 @@ It is intentionally tool-agnostic and can be used with Claude Code, OpenAI Codex
 ## Project overview
 
 **Vavaka** is the data repository for the **Bahá'í Prayer App (Malagasy) — v2**, a Flutter app
-targeting Android, iOS, macOS, Windows, Linux and the web. The v1 codebase was lost; this repo is the result of Phase 0 (data recovery):
+targeting Android, iOS, macOS, Windows and Linux. The v1 codebase was lost; this repo is the result of Phase 0 (data recovery):
 prayer texts were extracted from the original APK (via ADB + apktool) and converted into structured
 Markdown files grouped by category. This dataset is the source of truth for the new Flutter app.
 
@@ -108,40 +108,14 @@ The data in this repo feeds a Flutter app with the following planned screens:
 State management: Riverpod or Provider. Navigation: go_router.
 This context is useful when deciding how to structure the JSON schema.
 
-Web: `flutter build web --release --wasm --no-web-resources-cdn` writes a static site to `build/web`. Flutter serves
-the WebAssembly build only to Chromium by default; `web/flutter_bootstrap.js` opts Safari in too
-(26.2+, not tested in Flutter's CI), and other browsers get the JavaScript build. The site serves the engine
-itself. It is deliberately not cross-origin isolated: Flutter's multi-threaded Wasm renderer, used
-when it is, shows the previous screen for a frame after Safari's swipe back. Nor does the app force
-on its accessibility tree (screen readers turn it on with Flutter's hidden "Enable accessibility"
-button): keeping it built made scrolling stutter in Safari. CI deploys `main` to the
-Cloudflare Pages project `vavaka` (vavaka.app) after the tests pass, and each pull request from this
-repo to a preview at `pr-<number>.vavaka.pages.dev` (linked from the PR); all of it sits behind a
-Cloudflare Access login (the "Vavaka" Access application, which also covers every
-`*.vavaka.pages.dev` hostname) while it is in review.
+Web: the website, vavaka.app, is a Next.js app in
+[darijavan/vavaka-web](https://github.com/darijavan/vavaka-web), not a Flutter build. It mirrors this app's
+design, texts and animations and reads its prayers from `data/` here through a submodule. When
+changing the app's UI or copy, note in the pull request that the website needs the same change.
 
-On web the app marks its content as Malagasy
-(`lang="mg"`), and paints the page background and `theme-color` to match the theme so browser bars
-blend in (`lib/platform/page_background.dart`, plus an inline script in `web/index.html` that
-paints the dark theme before Flutter starts when it is saved, or when the theme follows the device and the browser prefers dark; `test/web_page_colors_test.dart` keeps both and
-`web/manifest.json` in step with `lib/theme.dart`); `test/accessibility_test.dart` checks every page against Flutter's tap-target, label
-and contrast guidelines, so keep it passing when changing UI. Reminders on web only fire while the
-tab is open, because browsers can't schedule notifications.
-
-iOS Safari keeps a full-page Flutter app above its floating toolbar, since only scrolling page
-content may go under it. So in iPhone and iPad browser tabs `web/flutter_bootstrap.js` runs the app embedded in
-`#app`, sized to reach under the toolbar (on iPhones, to the bottom of the screen, since the
-toolbar never minimizes), in a page kept scrolled by 2px.
-`lib/platform/safe_area.dart` then supplies what the web engine reports as zero: the safe area,
-the toolbar (so the floating tab bar stays above it while lists scroll under it) and the keyboard.
-Opened from the Home Screen there is no toolbar; the status bar keeps style `default`
-(`black-translucent` would draw under it too, but always with white text).
-
-CI also runs `flutter test --platform chrome`, since the web engine lays out text differently.
-The browser test runner doesn't serve bundled assets, so tests that need prayers use the
-in-memory stand-in from `test/fake_prayers.dart` (`MyApp(repository: fakePrayerRepository())`).
-Only tests that check the real bundled data, or read files, are native-only (`@TestOn('vm')`
-or `skip: kIsWeb`).
+`test/accessibility_test.dart` checks every page against Flutter's tap-target, label and contrast
+guidelines, so keep it passing when changing UI. Tests that only need some prayers use the in-memory
+stand-in from `test/fake_prayers.dart` (`MyApp(repository: fakePrayerRepository())`).
 
 Flutter UI convention: use `flutter_hooks` for screen and component lifecycle/local state. Prefer
 `HookWidget` for hook-driven widgets, and `HookConsumerWidget` when Riverpod is introduced. Keep

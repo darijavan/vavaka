@@ -24,20 +24,6 @@ jobs:
       - run: flutter test
       - run: scripts/version_test.sh
 
-  # The web engine lays out text differently; catch that in a real browser.
-  # Tests of the real bundled data run only in the job above.
-  test-chrome:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2.23.0
-        with:
-          flutter-version: 3.44.9
-          cache: true
-      - run: flutter pub get
-      - run: flutter test --platform chrome
-      - run: flutter test --platform chrome --wasm
-
   # Decides whether a push to main ships to the stores: only when the commits
   # since the last shipped one (the "shipped" branch, which it then moves)
   # change the app (feat, fix, perf or breaking), so docs, ci, chore, refactor,
@@ -48,7 +34,7 @@ jobs:
   # v1 is published; see docs/releasing.md).
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, test-chrome]
+    needs: test
     runs-on: ubuntu-latest
     outputs:
       ship: ${{ steps.tag.outputs.ship }}
@@ -97,50 +83,6 @@ jobs:
           else
             gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
           fi
-
-  # Publishes main to Cloudflare Pages (vavaka.app) once both test jobs pass,
-  # and each pull request to a preview at pr-<number>.vavaka.pages.dev. Both sit
-  # behind Cloudflare Access, whose policy covers *.vavaka.pages.dev. Pull
-  # requests from forks and Dependabot get no secrets, so skip them.
-  deploy-web:
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
-       github.actor != 'dependabot[bot]')
-    needs: [test, test-chrome]
-    runs-on: ubuntu-latest
-    environment:
-      name: ${{ github.event_name == 'push' && 'production' || 'preview' }}
-      url: ${{ github.event_name == 'push' && 'https://vavaka.app' || steps.deploy.outputs.pages-deployment-alias-url }}
-    concurrency:
-      group: deploy-web-${{ github.event.number || 'main' }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-    steps:
-      # Build the PR's own commit, not GitHub's merge with main, so the
-      # preview matches the commit hash it is labelled with.
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0  # scripts/version.sh reads the tags and commits
-      - uses: subosito/flutter-action@v2.23.0
-        with:
-          flutter-version: 3.44.9
-          cache: true
-      - run: flutter pub get
-      - run: >-
-          flutter build web --release --wasm --no-web-resources-cdn
-          --build-name="$(scripts/version.sh)" --dart-define=APP_VERSION="$(scripts/version.sh)"
-      - id: deploy
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4"
-          command: >-
-            pages deploy build/web --project-name=vavaka
-            --branch=${{ github.event.number && format('pr-{0}', github.event.number) || 'main' }}
-            --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
 
   # Uploads main to the internal testing track on Google Play when the release
   # job says the push ships, with scripts/play.sh. Off until the repository variable

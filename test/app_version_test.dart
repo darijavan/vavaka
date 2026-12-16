@@ -1,7 +1,3 @@
-// Reads pubspec.yaml from disk, which browser tests can't.
-@TestOn('vm')
-library;
-
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

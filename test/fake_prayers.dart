@@ -5,8 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:vavaka/data/prayer_repository.dart';
 
 /// A [PrayerRepository] over stand-in prayer data held in memory, in the
-/// same JSON shape as `data/`. Browser tests (`--platform chrome`) can't
-/// load the bundled data, so tests that only need some prayers use this.
+/// same JSON shape as `data/`, for tests that only need some prayers.
 PrayerRepository fakePrayerRepository() =>
     PrayerRepository(assetBundle: _FakePrayerBundle());
 

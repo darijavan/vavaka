@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -110,7 +109,7 @@ void main() {
     expect(paragraphText().style?.fontSize, 20);
   });
 
-  testWidgets('a pushed reader puts its path in the address bar', (
+  testWidgets('a pushed reader puts its path in the location', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp(initialLocation: '/categories/ankizy'));
@@ -258,7 +257,7 @@ void main() {
     expect(frames, greaterThan(5));
     await tester.pump();
     expect(tester.testTextInput.isVisible, isTrue);
-  }, skip: kIsWeb); // Browsers may only open it right after the tap.
+  });
 
   testWidgets('search does not open the keyboard over a prayer opened '
       'meanwhile', (tester) async {
@@ -274,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Hazavao ny foko'), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
-  }, skip: kIsWeb);
+  });
 
   testWidgets(
     'desktop search takes typing during the transition',

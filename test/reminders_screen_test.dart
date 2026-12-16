@@ -216,7 +216,6 @@ void main() {
       of: find.text('23:00'),
       matching: find.byType(InkWell),
     );
-    // Web renews reminders at launch, so compare with what's scheduled now.
     final before = scheduler.scheduled;
     await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pumpAndSettle();

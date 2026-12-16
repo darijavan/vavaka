@@ -156,7 +156,7 @@ class AdaptiveShell extends HookWidget {
   Widget build(BuildContext context) {
     useListenable(selection);
     // Opening or closing a prayer replaces the address rather than adding to
-    // the browser history.
+    // the back stack.
     final latestLocation = useRef(location)..value = location;
     useEffect(() {
       void reflect() {

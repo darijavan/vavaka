@@ -1,16 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'data/theme_mode_store.dart';
-import 'platform/browser_history.dart';
-import 'platform/safe_area.dart';
 import 'widgets/split_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (kIsWeb) enableEdgeToEdge();
-  if (kIsWeb) listenForBrowserNavigation();
   // Read the saved theme before the first frame; the native splash stays up
   // meanwhile, so a saved dark theme doesn't flash light on launch.
   // The dragged list pane width is read the same way, so it doesn't jump.

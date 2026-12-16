@@ -329,8 +329,7 @@ void main() {
   });
 
   testWidgets('favorites tab lists bookmarked prayers', (tester) async {
-    // The colours checked below are the light theme's; the app follows the
-    // device, and a browser test runner reports the host's brightness.
+    // The colours checked below are the light theme's.
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     SharedPreferences.setMockInitialValues({

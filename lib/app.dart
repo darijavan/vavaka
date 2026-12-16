@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -16,8 +14,6 @@ import 'data/recent_store.dart';
 import 'data/reminders.dart';
 import 'data/theme_mode_store.dart';
 import 'data/watch_sync.dart';
-import 'platform/page_background.dart';
-import 'platform/safe_area.dart';
 import 'screens/category_detail_screen.dart';
 import 'screens/category_list_screen.dart';
 import 'screens/prayer_detail_screen.dart';
@@ -91,7 +87,7 @@ class MyApp extends HookWidget {
     );
     useEffect(() => reminders.dispose, [reminders]);
     useEffect(() {
-      if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return null;
+      if (defaultTargetPlatform != TargetPlatform.iOS) return null;
       return WatchSync(bookmarks, recentPrayers, reminders).dispose;
     }, [bookmarks, recentPrayers, reminders]);
     final resolvedFontSizeStore = useMemoized(
@@ -124,12 +120,10 @@ class MyApp extends HookWidget {
       () => prayerSharer ?? const PlatformPrayerSharer(),
       [prayerSharer],
     );
-    // Pushed pages, like the reader, put their path in the address bar too,
-    // so a reload reopens them rather than the page below.
+    // Pushed pages, like the reader, count as the current location too.
     GoRouter.optionURLReflectsImperativeAPIs = true;
     // The prayer open beside the list in wide windows. It is kept in the
-    // address bar as ?prayer=, so a reload reopens it, and carried along
-    // while browsing the list.
+    // location as ?prayer=, and carried along while browsing the list.
     final prayerSelection = useMemoized(() => ValueNotifier<String?>(null));
     useEffect(() => prayerSelection.dispose, [prayerSelection]);
     final searchHighlight = useMemoized(
@@ -140,11 +134,10 @@ class MyApp extends HookWidget {
     final router = useMemoized(
       () => GoRouter(
         initialLocation: initialLocation,
-        // On web the address bar wins, so links and reloads keep their page.
-        overridePlatformDefaultLocation: !kIsWeb,
-        // The address opens a prayer on the first load (a reload or a
-        // link); after that the open prayer decides it, since tabs come back
-        // with the address they were left at.
+        overridePlatformDefaultLocation: true,
+        // The address opens a prayer on the first load; after that the open
+        // prayer decides it, since tabs come back with the address they were
+        // left at.
         redirect: (context, state) {
           final uri = state.uri;
           final firstLoad = !addressRead.value;
@@ -307,12 +300,10 @@ class MyApp extends HookWidget {
       });
       return null;
     }, [scheduler, router]);
-    // Windows schedules four weeks ahead, and Linux and web only while
-    // running, so they renew at launch and whenever the app comes back to
-    // the front.
+    // Windows schedules four weeks ahead, and Linux only while running, so
+    // they renew at launch and whenever the app comes back to the front.
     void renewReminders() {
-      if (kIsWeb ||
-          defaultTargetPlatform == TargetPlatform.windows ||
+      if (defaultTargetPlatform == TargetPlatform.windows ||
           defaultTargetPlatform == TargetPlatform.linux) {
         reminders.reschedule().catchError(
           (Object e) => debugPrint('Reminder scheduling failed: $e'),
@@ -329,18 +320,6 @@ class MyApp extends HookWidget {
     });
     final lightTheme = useMemoized(() => buildVavakaTheme(Brightness.light));
     final darkTheme = useMemoized(() => buildVavakaTheme(Brightness.dark));
-    final platformBrightness = usePlatformBrightness();
-    final isDark = switch (themeMode.value) {
-      ThemeMode.dark => true,
-      ThemeMode.light => false,
-      ThemeMode.system => platformBrightness == Brightness.dark,
-    };
-    useEffect(() {
-      setPageBackground(
-        isDark ? VavakaColors.dark.background : VavakaColors.light.background,
-      );
-      return null;
-    }, [isDark]);
 
     return MaterialApp.router(
       title: 'Vavaka',
@@ -349,56 +328,7 @@ class MyApp extends HookWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       routerConfig: router,
-      // The UI and prayers are Malagasy, but Material only has English
-      // strings, so the app locale stays English. Tell screen readers the
-      // language here instead: this sets lang="mg" on the page content.
-      // Web only: mobile and desktop screen readers have no Malagasy voice.
-      // Web also supplies the safe-area padding and, in iOS browser tabs, the
-      // toolbar and keyboard, which the engine reports as zero.
-      builder: kIsWeb
-          ? (context, child) => ValueListenableBuilder(
-              valueListenable: browserInsets,
-              child: Semantics(
-                localeForSubtree: const Locale('mg'),
-                container: true,
-                child: child!,
-              ),
-              builder: (context, insets, app) {
-                final mediaQuery = MediaQuery.of(context);
-                // Take the larger of the engine's and the browser's value on
-                // each side, and always wrap, so the tree keeps its shape.
-                EdgeInsets larger(EdgeInsets a, EdgeInsets b) =>
-                    EdgeInsets.fromLTRB(
-                      max(a.left, b.left),
-                      max(a.top, b.top),
-                      max(a.right, b.right),
-                      max(a.bottom, b.bottom),
-                    );
-                // The engine reports the keyboard in full-page mode, the
-                // browser in embedded mode (iOS tabs).
-                final keyboard = max(
-                  mediaQuery.viewInsets.bottom,
-                  insets.keyboard,
-                );
-                return MediaQuery(
-                  data: mediaQuery.copyWith(
-                    // Like native iOS, the keyboard covers the bottom inset.
-                    padding: larger(
-                      mediaQuery.padding,
-                      insets.padding.copyWith(
-                        bottom: max(0, insets.padding.bottom - keyboard),
-                      ),
-                    ),
-                    viewPadding: larger(mediaQuery.viewPadding, insets.padding),
-                    viewInsets: mediaQuery.viewInsets.copyWith(
-                      bottom: keyboard,
-                    ),
-                  ),
-                  child: app!,
-                );
-              },
-            )
-          : isDesktop
+      builder: isDesktop
           ? (context, child) {
               // The type sizes come from the phone design, but a laptop
               // screen is read from about twice as far away, so desktop text

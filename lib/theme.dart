@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'widgets/history_transitions.dart';
-
 /// Vavaka design tokens from the Figma "Foundations" frame.
 @immutable
 class VavakaColors extends ThemeExtension<VavakaColors> {
@@ -144,18 +142,9 @@ ThemeData buildVavakaTheme(Brightness brightness) {
     colorScheme: scheme,
     fontFamily: uiFont,
     scaffoldBackgroundColor: colors.background,
-    // Desktop (and desktop browsers) default to compact, 40 px controls;
-    // keep touch-size targets everywhere.
+    // Desktop defaults to compact, 40 px controls; keep touch-size targets
+    // everywhere.
     visualDensity: VisualDensity.standard,
-    pageTransitionsTheme: kIsWeb
-        ? PageTransitionsTheme(
-            builders: {
-              for (final MapEntry(:key, :value)
-                  in const PageTransitionsTheme().builders.entries)
-                key: HistoryAwareTransitionsBuilder(value),
-            },
-          )
-        : null,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     // Every icon gets the same circle, easy to hit (WCAG 2.5.5). Text
     // labels can outgrow it at large text sizes.
@@ -273,8 +262,7 @@ abstract final class VavakaText {
   );
 }
 
-/// macOS, Windows or Linux, in the browser too: read from further away
-/// than a phone.
+/// macOS, Windows or Linux: read from further away than a phone.
 bool get isDesktop =>
     defaultTargetPlatform == TargetPlatform.macOS ||
     defaultTargetPlatform == TargetPlatform.windows ||

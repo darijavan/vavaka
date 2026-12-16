@@ -18,6 +18,3 @@ build/
 
 # App Store Connect API keys
 *.p8
-
-# Cloudflare Wrangler
-.wrangler/

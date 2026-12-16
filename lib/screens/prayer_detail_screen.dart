@@ -264,10 +264,6 @@ class PrayerDetailScreen extends HookWidget {
               ActivateIntent: CallbackAction<ActivateIntent>(
                 onInvoke: (_) => anchor.openMenu?.call(),
               ),
-              // What Enter sends on the web.
-              ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-                onInvoke: (_) => anchor.openMenu?.call(),
-              ),
             },
           },
           child: Listener(
@@ -815,8 +811,7 @@ class _DropCapParagraph extends HookWidget {
           textHeightBehavior: defaults.textHeightBehavior,
         )..layout(maxWidth: openingWidth);
         final lines = opening.computeLineMetrics();
-        // The third line's first character. Not via getLineBoundary: on web
-        // it returns the previous line for a position at a line start.
+        // The third line's first character.
         final split = lines.length > 2
             ? opening
                   .getPositionForOffset(

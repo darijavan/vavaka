@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -41,9 +40,8 @@ class SearchScreen extends HookWidget {
       return timer.cancel;
     }, [query.value]);
     final focusNode = useFocusNode();
-    // Browsers may only open the keyboard right after a tap, and desktops have
-    // none to wait for.
-    final autofocus = kIsWeb || isDesktop;
+    // Desktops have no on-screen keyboard to wait for.
+    final autofocus = isDesktop;
     // The keyboard resizes the whole app on every frame it slides in, so it
     // waits for the page transition, or both stutter.
     useEffect(() {
