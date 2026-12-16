@@ -123,7 +123,7 @@ both the 7-inch and the 10-inch tablet screenshots.
 
 - App or game: app. Category: Books and Reference. Price: free.
 - Contact email: `support@vavaka.app`, shown publicly on the listing. The privacy policy sends people
-  to it. Cloudflare Email Routing forwards it to the developer's inbox.
+  to it. Its mailbox is iCloud Mail, with vavaka.app as a custom email domain.
 - Website: leave empty while vavaka.app is behind a login.
 
 ## App content
