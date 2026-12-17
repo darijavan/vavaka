@@ -29,7 +29,7 @@ void main() {
           .toList();
 
       expect(categories, hasLength(31));
-      expect(prayers, hasLength(117));
+      expect(prayers, hasLength(116));
       expect(categories.first.slug, 'andro-manelanelana');
       expect(categories.first.prayerCount, 1);
       expect(categories[1].slug, 'ankizy');

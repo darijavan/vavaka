@@ -179,39 +179,5 @@
         ]
       }
     }
-  },
-  {
-    "id": "fahasitranana-05",
-    "title": "Ny Anaranao no fahasitranako, ry Andriamanitro ô, ary ny…",
-    "category": "fahasitranana",
-    "author": "Bahá'u'lláh",
-    "notes": null,
-    "transliteration": null,
-    "content": {
-      "schema": "dast",
-      "document": {
-        "type": "root",
-        "children": [
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "type": "span",
-                "value": "Ny Anaranao no fahasitranako, ry Andriamanitro ô, ary ny fahatsiarovanao no fanafodiko. Eo akaikinao no fanantenako ary ny fitiavako Anao no sakaizako. Ny famindramponao no fahasitranako sy fiankinako amin'ity tany ity sy any an-koatra."
-              }
-            ]
-          },
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "type": "span",
-                "value": "Ianao tokoa no tena Ilay Andriamanitry ny Hamorampo rehetra, Ilay Mpahalala ny zavatra rehetra, Ilay Hendry Indrindra."
-              }
-            ]
-          }
-        ]
-      }
-    }
   }
 ]
