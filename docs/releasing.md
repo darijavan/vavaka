@@ -172,6 +172,11 @@ share: if the first upload after they were added fails on signing, add the App G
 in the Apple Developer portal (Identifiers) and run it again. App Store review (not TestFlight) also needs Apple Watch screenshots for
 the version.
 
+The iPhone (6.9" and 6.1"), iPad (13") and Mac screenshots are in `store/app-store/images`,
+rendered from the app by `scripts/store_images.sh` at the sizes App Store Connect asks for. The
+Apple Watch app is native SwiftUI, so its screenshots come from a watch simulator in Xcode instead,
+for example a Series 10 46 mm at 416 × 496.
+
 ### Automatic uploads from CI
 
 The `upload-testflight` job in `.github/workflows/flutter-checks.yml` runs `scripts/testflight.sh`
